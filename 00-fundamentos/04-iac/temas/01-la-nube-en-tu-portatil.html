@@ -73,11 +73,12 @@
 <div class="cmd"><pre><code>winget install -e --id Amazon.AWSCLI
 winget install -e --id Hashicorp.Terraform</code></pre></div>
 <p class="so">macOS · Terminal</p>
-<div class="cmd"><pre><code>curl -o AWSCLIV2.pkg https://awscli.amazonaws.com/AWSCLIV2.pkg
-sudo installer -pkg AWSCLIV2.pkg -target /
+<div class="cmd"><pre><code>curl -o ~/Downloads/AWSCLIV2.pkg https://awscli.amazonaws.com/AWSCLIV2.pkg
+sudo installer -pkg ~/Downloads/AWSCLIV2.pkg -target /
+rm ~/Downloads/AWSCLIV2.pkg
 brew tap hashicorp/tap
 brew install hashicorp/tap/terraform</code></pre></div>
-<p>En macOS, la CLI de AWS va con el instalador oficial de Amazon (<code>sudo</code> te pide la contraseña de tu Mac) y Terraform con el repositorio de HashiCorp en Homebrew: <code>brew install terraform</code> a secas ya no existe, y el <code>awscli</code> de Homebrew puede fallar en las versiones recientes de macOS. En Linux, sigue las guías oficiales: <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">CLI de AWS</a> y <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
+<p>En macOS, la CLI de AWS va con el instalador oficial de Amazon: se descarga en tu carpeta Descargas, <code>sudo</code> te pide la contraseña de tu Mac y al final se borra el instalador. Terraform va con el repositorio de HashiCorp en Homebrew: <code>brew install terraform</code> a secas ya no existe, y el <code>awscli</code> de Homebrew puede fallar en las versiones recientes de macOS. En Linux, sigue las guías oficiales: <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">CLI de AWS</a> y <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
 <p>En Windows, <code>winget</code> cambia el <code>PATH</code>, pero la terminal abierta no se entera: <b>cierra VS Code entero y vuelve a abrirlo</b> (abrir otra pestaña de terminal no basta). Después comprueba que los dos programas responden:</p>
 <div class="cmd"><pre><code>aws --version
 terraform version</code></pre></div>
