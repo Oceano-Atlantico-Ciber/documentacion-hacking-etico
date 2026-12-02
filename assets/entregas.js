@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-11-26T17:32+00:00",
+ "actualizado": "2026-12-02T18:07+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -98,12 +98,12 @@ window.ENTREGAS = {
     "lord999w": {
      "e1": "bien",
      "e2": "bien",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "manuelciordiamartinez-glitch": {
      "e1": "bien",
@@ -137,13 +137,13 @@ window.ENTREGAS = {
     },
     "rubenalondiaz2-hash": {
      "e1": "bien",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "umbreon0197": {
      "e1": "mal",
@@ -312,13 +312,13 @@ window.ENTREGAS = {
    "alumnos": {
     "adrian47gg": {
      "e1": "bien",
-     "e2": "mal",
-     "e3": "mal",
+     "e2": "bien",
+     "e3": "bien",
      "e4": "bien",
-     "e5": "mal",
+     "e5": "bien",
      "e6": "bien",
      "e7": "bien",
-     "e8": "mal"
+     "e8": "bien"
     },
     "agracia90": {
      "e1": "bien",
@@ -367,8 +367,8 @@ window.ENTREGAS = {
      "e4": "mal",
      "e5": "mal",
      "e6": "bien",
-     "e7": "sin",
-     "e8": "sin"
+     "e7": "bien",
+     "e8": "mal"
     },
     "jancand": {
      "e1": "bien",
@@ -462,28 +462,6 @@ window.ENTREGAS = {
     }
    },
    "detalle": {
-    "adrian47gg": {
-     "e2": [
-      {
-       "resumen": "falta fundamentos/docker/e2/Dockerfile, fundamentos/docker/e2/sondeo.txt"
-      }
-     ],
-     "e3": [
-      {
-       "resumen": "falta fundamentos/docker/e3/.dockerignore"
-      }
-     ],
-     "e5": [
-      {
-       "resumen": "La etiqueta no es anotada: bórrala y créala con git tag -a"
-      }
-     ],
-     "e8": [
-      {
-       "resumen": "informe.md tiene 0 filas y hay al menos 10 fallos: una fila por fallo"
-      }
-     ]
-    },
     "igormillan": {
      "e4": [
       {
@@ -493,6 +471,11 @@ window.ENTREGAS = {
      "e5": [
       {
        "resumen": "falta fundamentos/docker/e5/levantar.sh, fundamentos/docker/e5/consulta.txt, fundamentos/docker/e5/web/index.html"
+      }
+     ],
+     "e8": [
+      {
+       "resumen": "falta fundamentos/docker/e8/.env.ejemplo, fundamentos/docker/e8/informe.md"
       }
      ]
     },
@@ -567,7 +550,7 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "alfaro-cmd": {
-     "e1": "sin",
+     "e1": "bien",
      "e2": "sin",
      "e3": "sin",
      "e4": "sin",
@@ -588,7 +571,7 @@ window.ENTREGAS = {
     },
     "hugocampos646": {
      "e1": "bien",
-     "e2": "sin",
+     "e2": "bien",
      "e3": "sin",
      "e4": "sin",
      "e5": "sin",
