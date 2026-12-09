@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-09T18:29+00:00",
+ "actualizado": "2026-12-09T19:03+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -46,10 +46,10 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "dayx33": {
-     "e1": "mal",
+     "e1": "bien",
      "e2": "bien",
      "e3": "bien",
-     "e4": "mal",
+     "e4": "bien",
      "e5": "bien",
      "e6": "bien",
      "e7": "bien",
@@ -149,7 +149,7 @@ window.ENTREGAS = {
      "e1": "mal",
      "e2": "bien",
      "e3": "mal",
-     "e4": "mal",
+     "e4": "bien",
      "e5": "bien",
      "e6": "bien",
      "e7": "bien",
@@ -167,24 +167,6 @@ window.ENTREGAS = {
     }
    },
    "detalle": {
-    "dayx33": {
-     "e1": [
-      {
-       "resumen": "se esperaban 3 commits en e1/ y hay 7 (40a1545 «docs(e1): objetivo de la auditoría», 7ec6453 «docs(e1): herramientas de la auditoría», 74e209b «docs(e1): notas de la auditoría», b04a5fe «Eliminar ficheros mal hechos», 7cd0561 «docs(e1): objetivo de la auditoría», 1966037 «docs(e1): notas de la audi…"
-      },
-      {
-       "resumen": "b04a5fe debe cambiar un solo fichero de e1/ y cambia 3: e1/herramientas.md, e1/notas.md, e1/objetivo.md"
-      },
-      {
-       "resumen": "b04a5fe: el mensaje «Eliminar ficheros mal hechos» no sigue Conventional Commits, tipo(ámbito): descripción, con tipo feat, fix, docs, style, refactor, test o chore"
-      }
-     ],
-     "e4": [
-      {
-       "resumen": "puertos.txt no sigue la regla: no está ordenado por número de puerto: «53 dns» debe ir antes que «5432 postgresql»"
-      }
-     ]
-    },
     "igormillan": {
      "e4": [
       {
@@ -248,10 +230,7 @@ window.ENTREGAS = {
     "pabloba1710": {
      "e1": [
       {
-       "resumen": "se esperaban 3 commits en e1/ y hay 1 (8cf0951 «Añadir archivos del ejercicio 1 de fundamentos»): cada fichero va en su propio commit"
-      },
-      {
-       "resumen": "8cf0951 debe cambiar un solo fichero de e1/ y cambia 3: e1/herramientas.md, e1/notas.md, e1/objetivo.md"
+       "resumen": "8cf0951 debe cambiar un solo fichero de e1/ y cambia 3: e1/herramientas.md, e1/notas.md, e1/objetivo.md. Cada fichero va en su propio commit"
       },
       {
        "resumen": "8cf0951: el mensaje «Añadir archivos del ejercicio 1 de fundamentos» no sigue Conventional Commits, tipo(ámbito): descripción, con tipo feat, fix, docs, style, refactor, test o chore"
@@ -261,10 +240,10 @@ window.ENTREGAS = {
     "umbreon0197": {
      "e1": [
       {
-       "resumen": "se esperaban 3 commits en e1/ y hay 1 (3d357fd «docs(e1): objetivo de la auditoría»): cada fichero va en su propio commit"
+       "resumen": "sin commit: fundamentos/git/e1/herramientas.md: ningún commit lo añade"
       },
       {
-       "resumen": "sin commit: fundamentos/git/e1/herramientas.md, fundamentos/git/e1/notas.md: ningún commit lo añade"
+       "resumen": "sin commit: fundamentos/git/e1/notas.md: ningún commit lo añade"
       },
       {
        "resumen": "falta fundamentos/git/e1/herramientas.md: no está en el commit evaluado"
@@ -279,11 +258,6 @@ window.ENTREGAS = {
       },
       {
        "resumen": "falta fundamentos/git/e3/noff.txt: no está en el commit evaluado"
-      }
-     ],
-     "e4": [
-      {
-       "resumen": "puertos.txt no sigue la regla: no está ordenado por número de puerto: «22 ssh» debe ir antes que «9200 elasticsearch»"
       }
      ],
      "e8": [
