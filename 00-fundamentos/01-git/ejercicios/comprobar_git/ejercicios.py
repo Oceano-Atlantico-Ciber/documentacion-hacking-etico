@@ -78,22 +78,22 @@ def _contenido(ctx: Contexto, ref: str, ej: str, nombre: str, esperado: str) -> 
 
 
 def e1(ctx: Contexto, ref: str) -> list[str]:
+    """Cuenta el último commit de cada fichero: el que lo deja como está. Los anteriores (un intento que luego se
+    deshizo o se repitió) no restan, siempre que el resultado final sea el correcto."""
     esperados = p.e1(ctx.usuario).sueltos
     rutas = {p.ruta("e1", n) for n in esperados}
-    commits = ctx.repo.commits(ref, rutas=(f"{p.RAIZ}/e1",))
-    fallos = []
-    if len(commits) != 3:
-        lista = ", ".join(_commit(ctx, s) for s in reversed(commits))
-        porque = ("cada commit que tocó e1/ sigue en la historia aunque después lo deshagas" if len(commits) > 3
-                  else "cada fichero va en su propio commit")
-        fallos.append(f"se esperaban 3 commits en e1/ y hay {len(commits)}" + (f" ({lista})" if lista else "") + f": {porque}")
-    tocados = set()
-    for sha in commits:
+    fallos, ultimos = [], []
+    for ruta in sorted(rutas):
+        if not (sha := ctx.repo.commits(ref, "-n1", rutas=(ruta,))):
+            fallos.append(f"sin commit: {ruta}: ningún commit lo añade")
+        elif sha[0] not in ultimos:
+            ultimos.append(sha[0])
+    for sha in ultimos:
         corto, cambiados = sha[:7], ctx.repo.cambiados(sha)
         if len(cambiados) != 1 or not cambiados <= rutas:
             nombres = ", ".join(sorted(c.removeprefix(f"{p.RAIZ}/") for c in cambiados))
-            fallos.append(f"{corto} debe cambiar un solo fichero de e1/ y cambia {len(cambiados)}: {nombres}")
-        tocados |= cambiados
+            fallos.append(f"{corto} debe cambiar un solo fichero de e1/ y cambia {len(cambiados)}: {nombres}. "
+                          "Cada fichero va en su propio commit")
         if not p.CONVENTIONAL.match(asunto := ctx.repo.asunto(sha)):
             fallos.append(f"{corto}: el mensaje «{asunto}» no sigue Conventional Commits, tipo(ámbito): descripción, "
                           f"con tipo {TIPOS}")
@@ -108,8 +108,6 @@ def e1(ctx: Contexto, ref: str) -> list[str]:
             donde = "ninguna cuenta" if autor is None else f"la cuenta {autor}"
             fallos.append(f"{corto}: GitHub no asocia el correo del autor a tu cuenta: {correo} pertenece a {donde}. "
                           "Verifícalo en Settings → Emails o usa tu correo …@users.noreply.github.com")
-    if faltan := rutas - tocados:
-        fallos.append(f"sin commit: {', '.join(sorted(faltan))}: ningún commit lo añade")
     for nombre, contenido in esperados.items():
         fallos += _contenido(ctx, ref, "e1", nombre, contenido)
     return fallos
@@ -153,16 +151,13 @@ def e3(ctx: Contexto, ref: str) -> list[str]:
 
 
 def _regla_e4(real: str, esperado: str) -> str | None:
-    """Por qué el inventario no sigue la regla; None si la sigue."""
+    """Por qué el inventario no tiene todas las líneas de las dos ramas una sola vez; None si las tiene."""
     r, e = _lineas(real), _lineas(esperado)
     if faltan := list((Counter(e) - Counter(r)).elements()):
         return f"faltan líneas: {', '.join(f'«{x}»' for x in faltan)}"
     if sobran := list((Counter(r) - Counter(e)).elements()):
         return f"sobran líneas: {', '.join(f'«{x}»' for x in sobran)}"
-    for a, b in zip(r, r[1:]):
-        if e.index(a) > e.index(b):
-            return f"no está ordenado por número de puerto: «{b}» debe ir antes que «{a}»"
-    return None
+    return None  # el orden no cuenta: lo que se evalúa es que el merge junte las dos ramas sin perder nada
 
 
 def e4(ctx: Contexto, ref: str) -> list[str]:

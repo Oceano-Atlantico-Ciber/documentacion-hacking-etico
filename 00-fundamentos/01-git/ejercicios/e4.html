@@ -24,7 +24,7 @@
 <ul>
 <li>Un commit de merge que une las dos ramas: es el que guarda la resolución del conflicto.</li>
 <li>Los commits <code>feat(e4): puerto encontrado por A</code> y <code>feat(e4): puerto encontrado por B</code>, una vez cada uno.</li>
-<li><code>fundamentos/git/e4/puertos.txt</code> según la regla: todas las líneas de las dos ramas, una por puerto, ordenadas por número de puerto de menor a mayor y sin marcadores de conflicto.</li>
+<li><code>fundamentos/git/e4/puertos.txt</code> según la regla: todas las líneas de las dos ramas, una por puerto, a ser posible ordenadas por número de puerto de menor a mayor, y sin marcadores de conflicto.</li>
 <li>La etiqueta anotada <code>entrega-fundamentos-git-e4</code> sobre <code>main</code>, subida a GitHub.</li>
 </ul>
 <p>Así se ve una entrega correcta (tus SHA y tus puertos serán otros):</p>
@@ -125,7 +125,7 @@ git show HEAD:fundamentos/git/e4/puertos.txt</code></pre></div>
 <li>Falta el commit <code>feat(e4): puerto encontrado por A</code> o el <code>feat(e4): puerto encontrado por B</code>, o alguno aparece más de una vez.</li>
 <li>No hay un commit de merge cuyos dos padres traigan el commit de A y el de B: el conflicto se resuelve dentro de <code>git merge</code>, no copiando el fichero ni con un commit aparte.</li>
 <li><code>puertos.txt</code> conserva marcadores de conflicto (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> o <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>).</li>
-<li><code>puertos.txt</code> no sigue la regla: le faltan líneas, le sobran (también repetidas) o no está ordenado por número de puerto.</li>
+<li><code>puertos.txt</code> no sigue la regla: le faltan líneas o le sobran (también repetidas). El orden no se tiene en cuenta, pero ordénalo: es lo que pide la regla y se lee mejor.</li>
 <li>La etiqueta no es anotada: se creó sin <code>-a</code>.</li>
 </ul>
 

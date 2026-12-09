@@ -20,7 +20,7 @@
 </dl>
 
 <h2 id="que-entregas">Qué entregas</h2>
-<p>En <code>main</code>, tres commits que tocan <code>fundamentos/git/e1/</code>, ni uno más:</p>
+<p>En <code>main</code>, un commit para cada fichero de <code>fundamentos/git/e1/</code>:</p>
 <div class="tabla"><table><thead><tr><th>Commit</th><th>Qué lleva</th></tr></thead><tbody>
 <tr><td>1</td><td>Solo <code>fundamentos/git/e1/objetivo.md</code>.</td></tr>
 <tr><td>2</td><td>Solo <code>fundamentos/git/e1/herramientas.md</code>.</td></tr>
@@ -29,7 +29,7 @@
 <ul>
 <li>Los ficheros, tal como los deja <code>preparar.py</code>: no cambies su contenido.</li>
 <li>Cada mensaje sigue <a href="https://www.conventionalcommits.org/es/v1.0.0/">Conventional Commits</a>: <code>tipo(ámbito): descripción</code>.</li>
-<li>El autor de los tres es un correo que GitHub asocia a tu cuenta.</li>
+<li>El autor de cada uno es un correo que GitHub asocia a tu cuenta.</li>
 <li>Los tres subidos a GitHub y la etiqueta anotada <code>entrega-fundamentos-git-e1</code> sobre <code>main</code>, también subida.</li>
 </ul>
 <p>Así se ve una entrega correcta con <code>git log --oneline --stat -- fundamentos/git/e1</code> (tus SHA serán otros):</p>
@@ -42,7 +42,7 @@
 1a2b3c4 docs(e1): objetivo de la auditoría
  fundamentos/git/e1/objetivo.md | 4 ++++
  1 file changed, 4 insertions(+)</code></pre>
-<p class="note"><b>Etiqueta E1 en cuanto esté bien.</b> El corrector cuenta <b>todos</b> los commits que tocan <code>fundamentos/git/e1/</code> hasta la etiqueta, también los que hagas después. Añade siempre los ficheros por su ruta y etiqueta antes de empezar E2.</p>
+<p class="note"><b>Etiqueta E1 en cuanto esté bien.</b> El corrector mira el último commit que cambió cada fichero hasta la etiqueta: ese es el que tiene que llevar solo su fichero. Añade siempre los ficheros por su ruta y etiqueta antes de empezar E2.</p>
 
 <h2 class="step"><span class="n">1</span>Prepara el escenario</h2>
 <p>Abre la terminal de VS Code (<b>Terminal → New Terminal</b>; en Windows es PowerShell). Ve a tu repositorio, trae la última versión del material, vuelve a <code>main</code> y mira que no tengas nada a medias. Cambia <code>&lt;tu-usuario&gt;</code> por tu usuario de GitHub:</p>
@@ -102,15 +102,14 @@ git log --oneline --stat -- fundamentos/git/e1</code></pre></div>
 <p>La primera orden no muestra nada: no queda nada de <code>e1/</code> sin commit. La segunda muestra tres commits, cada uno con <code>1 file changed</code>, como en <a href="#que-entregas">Qué entregas</a>.</p>
 <p>Si un commit ha salido mal y <b>todavía no has hecho <code>git push</code></b>, deshazlo y repite el paso. <code>HEAD</code> es el commit en el que estás y <code>HEAD~1</code>, el anterior: <code>git reset HEAD~1</code> lleva la rama a ese commit, así que quita el último y deja su fichero sin añadir, con el contenido intacto.</p>
 <div class="cmd"><pre><code>git reset HEAD~1</code></pre></div>
-<p>Si ya lo has subido, no lo arregles con más commits: cada uno cuenta. Pregunta al docente.</p>
+<p>Si ya lo has subido, puedes arreglarlo con más commits: el corrector se fija en el último que cambió cada fichero, así que vuelve a hacer el commit de ese fichero solo, con su contenido original.</p>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
-<li>En la historia hay más o menos de tres commits que toquen <code>fundamentos/git/e1/</code>. Cuentan todos hasta la etiqueta, también los que deshacen algo o vienen de otro ejercicio.</li>
-<li>Alguno de esos commits cambia más de un fichero, o un fichero que no es uno de los tres de <code>e1/</code>.</li>
+<li>El último commit que cambió alguno de los tres ficheros cambia también otro fichero. Los commits anteriores no cuentan: puedes haberlo hecho mal y repetido.</li>
 <li>Alguno de los tres ficheros no tiene commit.</li>
-<li>Algún mensaje no sigue Conventional Commits con tipo <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>style</code>, <code>refactor</code>, <code>test</code> o <code>chore</code>.</li>
+<li>El mensaje de alguno de esos últimos commits no sigue Conventional Commits con tipo <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>style</code>, <code>refactor</code>, <code>test</code> o <code>chore</code>.</li>
 <li>Falta alguno de los tres ficheros o su contenido no es el que dejó <code>preparar.py</code> (no cuentan los espacios ni las líneas en blanco).</li>
-<li>Alguno de los commits no está en GitHub.</li>
+<li>Alguno de esos últimos commits no está en GitHub.</li>
 <li>GitHub no asocia el correo del autor a tu cuenta.</li>
 <li>La etiqueta no es anotada: se creó sin <code>-a</code>.</li>
 </ul>
@@ -148,7 +147,7 @@ git push origin entrega-fundamentos-git-e1</code></pre></div>
   ✓ superado</code></pre>
 <p>Cuando el docente lance la corrección, verás el resultado en GitHub: <a href="../index.html#corrector">dónde mirarlo</a>.</p>
 <h2 id="corregir">Si hay que corregir algo</h2>
-<p>En E1 no se corrige con commits nuevos: cualquier commit más que toque <code>fundamentos/git/e1/</code>, aunque deshaga algo, hace cuatro y suspende. Depende de si ya has subido los commits:</p>
+<p>El corrector se fija en el último commit que cambió cada fichero. Depende de si ya has subido los commits:</p>
 <ul>
 <li><b>Aún no has hecho <code>git push</code> y el fallo está en el último commit</b> (su mensaje o su autor): rehazlo con <code>--amend</code>, que lo sustituye. Para el mensaje:
 <div class="cmd"><pre><code>git commit --amend -m "docs(e1): notas del alcance"</code></pre></div>
@@ -156,7 +155,10 @@ Para el autor, después de corregir <code>user.email</code> (paso 2):
 <div class="cmd"><pre><code>git commit --amend --reset-author --no-edit</code></pre></div></li>
 <li><b>Aún no has hecho <code>git push</code> y el fallo está en un commit anterior</b>: deshaz los commits de E1 con <code>git reset</code> (quita commits y deja los ficheros sin añadir, con su contenido intacto) y repite desde el paso 3. Con los tres commits de E1 en lo alto de <code>main</code>, <code>HEAD~3</code> es el commit de debajo de ellos:
 <div class="cmd"><pre><code>git reset HEAD~3</code></pre></div></li>
-<li><b>Ya los has subido</b> (si etiquetaste siguiendo los pasos, es tu caso): no reescribas <code>main</code> ni añadas commits; pregunta al docente.</li>
+<li><b>Ya los has subido</b> (si etiquetaste siguiendo los pasos, es tu caso): no reescribas <code>main</code>. Saca de git los tres ficheros en un commit, sin borrarlos de tu carpeta, y repite desde el paso 3:
+<div class="cmd"><pre><code>git rm -r --cached fundamentos/git/e1
+git commit -m "chore(e1): rehacer los commits"</code></pre></div>
+Los commits que ya subiste siguen en la historia, pero no cuentan: el corrector mira los tres que haces después.</li>
 </ul>
 <p>Después sube con <code>git push</code> y lanza <code>pruebas.py</code>.</p>
 <p>Cuando <code>pruebas.py</code> vuelva a decir <b>✓ superado</b> sobre la rama, mueve la etiqueta al commit corregido: <code>-f</code> la reemplaza en tu equipo y <code>git push -f</code>, en GitHub (<a href="../temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">Git 3 · Mover una etiqueta</a>). Haz solo esto, sin tocar commits, si <code>pruebas.py</code> dice que la etiqueta no es anotada o que en GitHub apunta a otro commit:</p>
