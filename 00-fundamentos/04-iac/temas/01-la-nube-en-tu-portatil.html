@@ -72,9 +72,13 @@
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>winget install -e --id Amazon.AWSCLI
 winget install -e --id Hashicorp.Terraform</code></pre></div>
-<p class="so">macOS / Linux · Terminal</p>
-<div class="cmd"><pre><code>brew install awscli terraform</code></pre></div>
-<p>En Linux sin Homebrew, sigue las guías oficiales: <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">CLI de AWS</a> y <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
+<p class="so">macOS · Terminal</p>
+<div class="cmd"><pre><code>curl -o ~/Downloads/AWSCLIV2.pkg https://awscli.amazonaws.com/AWSCLIV2.pkg
+sudo installer -pkg ~/Downloads/AWSCLIV2.pkg -target /
+rm ~/Downloads/AWSCLIV2.pkg
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform</code></pre></div>
+<p>En macOS, la CLI de AWS va con el instalador oficial de Amazon: se descarga en tu carpeta Descargas, <code>sudo</code> te pide la contraseña de tu Mac y al final se borra el instalador. Terraform va con el repositorio de HashiCorp en Homebrew: <code>brew install terraform</code> a secas ya no existe, y el <code>awscli</code> de Homebrew puede fallar en las versiones recientes de macOS. En Linux, sigue las guías oficiales: <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">CLI de AWS</a> y <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
 <p>En Windows, <code>winget</code> cambia el <code>PATH</code>, pero la terminal abierta no se entera: <b>cierra VS Code entero y vuelve a abrirlo</b> (abrir otra pestaña de terminal no basta). Después comprueba que los dos programas responden:</p>
 <div class="cmd"><pre><code>aws --version
 terraform version</code></pre></div>
@@ -87,16 +91,28 @@ on windows_amd64</code></pre>
 aws configure set aws_secret_access_key test
 aws configure set region eu-west-1
 aws configure set endpoint_url http://localhost:4566</code></pre></div>
-<p>No escriben nada en pantalla. Las dos primeras guardan la clave de administrador; la tercera, la región; la cuarta, <code>endpoint_url</code>, manda las peticiones a tu equipo en vez de a Amazon.</p>
+<p>No necesitas cuenta de AWS: <code>test</code> / <code>test</code> es una clave de prueba que solo vale para Floci, la clave de administrador de tu nube. No escriben nada en pantalla. Las dos primeras guardan esa clave; la tercera, la región; la cuarta, <code>endpoint_url</code>, manda las peticiones a tu equipo en vez de a Amazon.</p>
 <p class="note">Con esta configuración, cada orden <code>aws</code> va a Floci y nunca a AWS de verdad. Si algún día usas una cuenta real, guarda su configuración en otro <b>perfil</b> (una configuración con nombre propio) con la opción <code>--profile</code>.</p>
 </section>
 
 <section class="seccion" id="levantar">
 <h2>Levanta la nube</h2>
-<p>Toda la unidad usa una sola Floci, la de <code>fundamentos/iac/</code> de tu repositorio de entregas. <code>preparar.py</code> deja allí el <code>docker-compose.yml</code> la primera vez que lo lanzas (en el <a href="../ejercicios/e1.html">E1</a>). Con Docker Desktop abierto, desde la carpeta de tu repositorio:</p>
+<p>Toda la unidad usa una sola Floci, la de <code>fundamentos/iac/</code> de tu repositorio de entregas. La describe un <code>docker-compose.yml</code> que viene con el material del curso. Abre Docker Desktop, ve a tu repositorio, trae la última versión del material y copia ese fichero a <code>fundamentos/iac/</code>. Cambia <code>&lt;tu-usuario&gt;</code> por tu usuario de GitHub:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git -C ../documentacion-hacking-etico pull
+New-Item -ItemType Directory fundamentos/iac -Force
+Copy-Item ../documentacion-hacking-etico/00-fundamentos/04-iac/ejercicios/plantillas/docker-compose.yml fundamentos/iac/</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git -C ../documentacion-hacking-etico pull
+mkdir -p fundamentos/iac
+cp ../documentacion-hacking-etico/00-fundamentos/04-iac/ejercicios/plantillas/docker-compose.yml fundamentos/iac/</code></pre></div>
+<p>Si <code>fundamentos/iac/docker-compose.yml</code> ya existía, se sustituye por el mismo fichero: no pasa nada. En el <a href="../ejercicios/e1.html">E1</a>, <code>preparar.py</code> lo respeta y no lo vuelve a escribir. Ahora levanta Floci y pregúntale quién eres:</p>
 <div class="cmd"><pre><code>cd fundamentos/iac
 docker compose up -d
 aws sts get-caller-identity</code></pre></div>
+<p>La primera vez, <code>docker compose up -d</code> descarga la imagen de Floci y tarda un poco. Al terminar, <code>docker compose ps</code> debe mostrar <code>iac-floci</code> con el estado <code>Up</code>.</p>
 <p>La última orden pregunta «¿quién soy?». Si responde un JSON parecido a este (con la cuenta, <code>Account</code>, y tu ARN), tu nube funciona:</p>
 <pre><code>{
     "UserId": "…",
