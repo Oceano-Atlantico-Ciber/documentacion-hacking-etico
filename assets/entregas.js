@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-09T17:53+00:00",
+ "actualizado": "2026-12-09T18:29+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1303,14 +1303,14 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "agracia90": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "alfaro-cmd": {
      "e1": "sin",
@@ -1333,14 +1333,14 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "hugocampos646": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "igormillan": {
      "e1": "sin",
@@ -1353,14 +1353,14 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "jancand": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "juanadiego": {
      "e1": "sin",
@@ -1373,7 +1373,7 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "lord999w": {
-     "e1": "sin",
+     "e1": "bien",
      "e2": "sin",
      "e3": "sin",
      "e4": "sin",
@@ -1393,14 +1393,14 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "pabloba1710": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "provisional",
+     "e2": "provisional",
+     "e3": "provisional",
+     "e4": "provisional",
+     "e5": "provisional",
+     "e6": "provisional",
+     "e7": "provisional",
+     "e8": "provisional"
     },
     "robertoespiago-jpg": {
      "e1": "sin",
@@ -1413,7 +1413,7 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "rubenalondiaz2-hash": {
-     "e1": "sin",
+     "e1": "bien",
      "e2": "sin",
      "e3": "sin",
      "e4": "sin",
@@ -1423,27 +1423,86 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "umbreon0197": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "mal",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "provisional",
+     "e8": "provisional"
     },
     "vladukrisp-ctrl": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     }
    },
-   "detalle": {}
+   "detalle": {
+    "pabloba1710": {
+     "e1": [
+      {
+       "resumen": "falta fundamentos/iac/e1/ordenes.sh"
+      }
+     ],
+     "e2": [
+      {
+       "resumen": "falta fundamentos/iac/e2/inventario.md"
+      }
+     ],
+     "e3": [
+      {
+       "resumen": "falta fundamentos/iac/e3/main.tf"
+      }
+     ],
+     "e4": [
+      {
+       "resumen": "falta fundamentos/iac/e4/main.tf, fundamentos/iac/e4/deriva.md"
+      }
+     ],
+     "e5": [
+      {
+       "resumen": "el laboratorio tiene que crear una VPC y ha creado 0"
+      }
+     ],
+     "e6": [
+      {
+       "resumen": "no hay ningún módulo en modulos/: el laboratorio va en modulos/lab/"
+      }
+     ],
+     "e7": [
+      {
+       "resumen": "falta fundamentos/iac/e7/auditoria.md, fundamentos/iac/e7/simulacion.json"
+      }
+     ],
+     "e8": [
+      {
+       "resumen": "el becario sigue teniendo una clave de acceso: la que se filtró hay que revocarla (quítala del código)"
+      },
+      {
+       "resumen": "el becario todavía puede tocar permisos de IAM (iam:PutUserPolicy): quítale AjustarseLosPermisos"
+      },
+      {
+       "resumen": "operaciones todavía puede tocar permisos de IAM (iam:PutUserPolicy, iam:AttachUserPolicy, iam:CreateAccessKey, iam:CreatePolicyVersion): dale solo lo que necesita"
+      },
+      {
+       "resumen": "operaciones puede leer secretos-e00c65db: dale solo lo que necesita"
+      }
+     ]
+    },
+    "umbreon0197": {
+     "e1": [
+      {
+       "resumen": "La etiqueta no es anotada: bórrala y créala con git tag -a"
+      }
+     ]
+    }
+   }
   },
   {
    "nombre": "RA1 · Hacking ético",
