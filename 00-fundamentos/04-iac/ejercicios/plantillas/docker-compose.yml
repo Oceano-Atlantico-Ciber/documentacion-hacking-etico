@@ -1,5 +1,5 @@
 # Terraform y AWS · La cuenta AWS emulada de toda la unidad (Floci). Solo hace falta Docker Desktop.
-#   docker compose up -d      # la nube, en http://localhost:4566
+#   docker compose up -d      # la nube, en http://localhost:4566, y su consola web, en http://localhost:4500
 #   docker compose down       # parar, conservando lo creado
 #   docker compose down -v    # parar y empezar de cero
 name: iac
@@ -22,6 +22,19 @@ services:
       FLOCI_SERVICES_RDS_MOCK: "true"
     volumes:
       - floci-data:/app/data
+
+  # Consola web de Floci, como la de AWS: ver en el navegador lo que hay en la cuenta. Va aparte y habla con
+  # Floci por la red de Compose, así que Floci no necesita el socket de Docker. Sin contraseña: solo localhost.
+  consola:
+    image: floci/floci-ui:0.7.0   # la versión que acompaña a Floci 2.4.0
+    container_name: iac-consola
+    ports:
+      - "127.0.0.1:4500:4500"
+    environment:
+      FLOCI_ENDPOINT: http://floci:4566
+      AWS_REGION: eu-west-1
+    depends_on:
+      - floci
 
 volumes:
   floci-data:
