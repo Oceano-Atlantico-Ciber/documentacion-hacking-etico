@@ -106,6 +106,24 @@ aws sts get-caller-identity</code></pre></div>
 <p>Si sale <code>Could not connect to the endpoint URL</code>, Floci no está en marcha: mira <code>docker compose ps</code> o espera unos segundos tras el <code>up -d</code>. Lo que crees se guarda en un volumen de Docker y sigue ahí tras <code>docker compose down</code> o un reinicio; con <code>docker compose down -v</code> lo borras todo y empiezas de cero.</p>
 </section>
 
+<section class="seccion" id="consola">
+<h2>La consola web</h2>
+<p>Como AWS, Floci tiene una <b>consola web</b>: una página donde ves en el navegador lo que hay en tu cuenta (buckets, usuarios, servidores…) y cómo cambia mientras trabajas. El mismo <code>docker compose up -d</code> la levanta. Ábrela en <a href="http://localhost:4500">http://localhost:4500</a>.</p>
+<p>Úsala para <b>mirar</b>. Los ejercicios se hacen con la CLI y con Terraform: lo que crees o borres a mano en la consola no queda en tu repositorio, y Terraform lo verá como un cambio que él no hizo. Los servidores de EC2 aparecen con toda su configuración, pero son simulados: detrás no hay ninguna máquina.</p>
+<p>Si tu <code>docker-compose.yml</code> es de antes y no trae la consola, añade este bloque dentro de <code>services:</code>, después del servicio <code>floci</code> y con la misma sangría, y vuelve a lanzar <code>docker compose up -d</code>:</p>
+<pre><code>  consola:
+    image: floci/floci-ui:0.7.0
+    container_name: iac-consola
+    ports:
+      - "127.0.0.1:4500:4500"
+    environment:
+      FLOCI_ENDPOINT: http://floci:4566
+      AWS_REGION: eu-west-1
+    depends_on:
+      - floci</code></pre>
+<p class="note">La consola no pide contraseña y puede cambiar cualquier cosa de la cuenta. Por eso el compose solo la publica en <code>127.0.0.1</code>: se abre desde tu equipo y no desde la red.</p>
+</section>
+
 <section class="seccion">
 <h2>La CLI de AWS</h2>
 <p>Todas las órdenes tienen la misma forma: <code>aws &lt;servicio&gt; &lt;acción&gt; --opciones</code>. Las acciones son las de la API: <code>create-user</code> llama a <code>CreateUser</code>. Para S3 hay además unas órdenes cortas, <code>aws s3</code>, que se parecen a las de la terminal:</p>
