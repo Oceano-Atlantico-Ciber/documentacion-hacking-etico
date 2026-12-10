@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-09T19:03+00:00",
+ "actualizado": "2026-12-10T17:37+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -375,7 +375,7 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "manuelciordiamartinez-glitch": {
-     "e1": "sin",
+     "e1": "bien",
      "e2": "bien",
      "e3": "bien",
      "e4": "bien",
