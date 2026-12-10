@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-10T17:37+00:00",
+ "actualizado": "2026-12-10T17:47+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -557,8 +557,8 @@ window.ENTREGAS = {
      "e1": "mal",
      "e2": "mal",
      "e3": "mal",
-     "e4": "sin",
-     "e5": "sin",
+     "e4": "mal",
+     "e5": "mal",
      "e6": "sin",
      "e7": "sin",
      "e8": "sin"
@@ -586,7 +586,7 @@ window.ENTREGAS = {
     "lord999w": {
      "e1": "provisional",
      "e2": "bien",
-     "e3": "sin",
+     "e3": "bien",
      "e4": "sin",
      "e5": "sin",
      "e6": "sin",
@@ -614,14 +614,14 @@ window.ENTREGAS = {
      "e8": "mal"
     },
     "robertoespiago-jpg": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "rubenalondiaz2-hash": {
      "e1": "bien",
@@ -702,6 +702,39 @@ window.ENTREGAS = {
         "fundamentos/api/e3: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
        ],
        "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      }
+     ],
+     "e4": [
+      {
+       "resumen": "La API no está donde se espera (2 pruebas)",
+       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
+       "obtenido": "lenguaje.txt dice el lenguaje de la API: lenguaje.txt dice «» y la API está hecha en None",
+       "pruebas": [
+        "fundamentos/api/e4 no tiene go.mod, requirements.txt ni package.json: ¿dónde está la API?",
+        "lenguaje.txt dice el lenguaje de la API"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
+      }
+     ],
+     "e5": [
+      {
+       "resumen": "La API no está donde se espera (3 pruebas)",
+       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
+       "pruebas": [
+        "falta fundamentos/api/e5/go/: van las tres, Go, Python y Node",
+        "falta fundamentos/api/e5/python/: van las tres, Go, Python y Node",
+        "falta fundamentos/api/e5/node/: van las tres, Go, Python y Node"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
+      },
+      {
+       "resumen": "Falta explicar las diferencias",
+       "arreglo": "En diferencias.md, un apartado o elemento de lista por cada diferencia encontrada, con su arreglo (al menos tres).",
+       "obtenido": "diferencias.md explica al menos tres diferencias y su arreglo: 0 apartados",
+       "pruebas": [
+        "diferencias.md explica al menos tres diferencias y su arreglo"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e5.html#paso-5"
       }
      ]
     },
@@ -1189,7 +1222,7 @@ window.ENTREGAS = {
        "resumen": "La imagen no se construye o no arranca",
        "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
        "pruebas": [
-        "fundamentos/api/e7/node: la API no responde en el puerto 8000 del contenedor (última línea del registro: Node.js v22.23.5)"
+        "fundamentos/api/e7/node: la API no responde en el puerto 8000 del contenedor (última línea del registro: Node.js v22.24.0)"
        ],
        "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
       },
@@ -1229,7 +1262,7 @@ window.ENTREGAS = {
        "resumen": "La imagen no se construye o no arranca",
        "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
        "pruebas": [
-        "fundamentos/api/e8/node: la API no responde en el puerto 8000 del contenedor (última línea del registro: Node.js v22.23.5)"
+        "fundamentos/api/e8/node: la API no responde en el puerto 8000 del contenedor (última línea del registro: Node.js v22.24.0)"
        ],
        "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
       },
