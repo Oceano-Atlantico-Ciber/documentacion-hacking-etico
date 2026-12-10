@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-10T17:47+00:00",
+ "actualizado": "2026-12-10T18:47+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1320,19 +1320,19 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "alfaro-cmd": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
      "e5": "sin",
      "e6": "sin",
      "e7": "sin",
      "e8": "sin"
     },
     "dayx33": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "provisional",
      "e4": "sin",
      "e5": "sin",
      "e6": "sin",
@@ -1351,7 +1351,7 @@ window.ENTREGAS = {
     },
     "igormillan": {
      "e1": "sin",
-     "e2": "sin",
+     "e2": "provisional",
      "e3": "sin",
      "e4": "sin",
      "e5": "sin",
@@ -1370,8 +1370,8 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "juanadiego": {
-     "e1": "sin",
-     "e2": "sin",
+     "e1": "bien",
+     "e2": "mal",
      "e3": "sin",
      "e4": "sin",
      "e5": "sin",
@@ -1390,18 +1390,18 @@ window.ENTREGAS = {
      "e8": "sin"
     },
     "manuelciordiamartinez-glitch": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "pabloba1710": {
-     "e1": "provisional",
-     "e2": "provisional",
+     "e1": "bien",
+     "e2": "bien",
      "e3": "provisional",
      "e4": "provisional",
      "e5": "provisional",
@@ -1410,19 +1410,19 @@ window.ENTREGAS = {
      "e8": "provisional"
     },
     "robertoespiago-jpg": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "rubenalondiaz2-hash": {
      "e1": "bien",
-     "e2": "sin",
-     "e3": "sin",
+     "e2": "bien",
+     "e3": "bien",
      "e4": "sin",
      "e5": "sin",
      "e6": "sin",
@@ -1451,17 +1451,28 @@ window.ENTREGAS = {
     }
    },
    "detalle": {
-    "pabloba1710": {
-     "e1": [
+    "dayx33": {
+     "e3": [
       {
-       "resumen": "falta fundamentos/iac/e1/ordenes.sh"
+       "resumen": "falta fundamentos/iac/e3/main.tf"
       }
-     ],
+     ]
+    },
+    "igormillan": {
      "e2": [
       {
        "resumen": "falta fundamentos/iac/e2/inventario.md"
       }
-     ],
+     ]
+    },
+    "juanadiego": {
+     "e2": [
+      {
+       "resumen": "inventario.md no dice qué puertos del grupo de seguridad están abiertos y a quién (0.0.0.0/0, 22, 80)"
+      }
+     ]
+    },
+    "pabloba1710": {
      "e3": [
       {
        "resumen": "falta fundamentos/iac/e3/main.tf"
