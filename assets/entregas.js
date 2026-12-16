@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T14:29+00:00",
+ "actualizado": "2026-12-16T14:38+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -325,7 +325,7 @@ window.ENTREGAS = {
      "e5": "bien",
      "e6": "bien",
      "e7": "bien",
-     "e8": "mal"
+     "e8": "bien"
     },
     "lord999w": {
      "e1": "bien",
@@ -413,13 +413,6 @@ window.ENTREGAS = {
      "e8": [
       {
        "resumen": "falta fundamentos/docker/e8/.env.ejemplo, fundamentos/docker/e8/informe.md"
-      }
-     ]
-    },
-    "juanadiego": {
-     "e8": [
-      {
-       "resumen": "queda alguna puerta abierta: panel: privileged; panel: monta el socket de Docker"
       }
      ]
     },
