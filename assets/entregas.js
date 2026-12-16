@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-10T18:47+00:00",
+ "actualizado": "2026-12-16T14:29+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -89,11 +89,11 @@ window.ENTREGAS = {
      "e1": "bien",
      "e2": "bien",
      "e3": "bien",
-     "e4": "mal",
+     "e4": "bien",
      "e5": "bien",
-     "e6": "mal",
-     "e7": "mal",
-     "e8": "mal"
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "lord999w": {
      "e1": "bien",
@@ -185,43 +185,6 @@ window.ENTREGAS = {
       }
      ],
      "e8": [
-      {
-       "resumen": "hallazgo.txt debe contener el SHA completo del commit que filtró la clave: no hay ningún SHA de 40 caracteres"
-      }
-     ]
-    },
-    "juanadiego": {
-     "e4": [
-      {
-       "resumen": "se esperaba un commit «feat(e4): puerto encontrado por B» y no está en la historia: o falta integrar su rama, o se borró al reescribir la historia"
-      },
-      {
-       "resumen": "puertos.txt no sigue la regla: faltan líneas: «9200 elasticsearch»"
-      }
-     ],
-     "e6": [
-      {
-       "resumen": "el último commit debe llamarse «docs(e6): informe de alcance» y se llama «Merge branch 'git/e6-wip' of https://github.com/Oceano-Atlantico-Ciber/entregas-juanadiego into git/e6-wip»"
-      },
-      {
-       "resumen": "quedan commits wip en la historia (1): fúndelos con squash o fixup en git rebase -i"
-      },
-      {
-       "resumen": "debe quedar un único commit que cree fundamentos/git/e6/informe.md y nada más: el último commit es un merge"
-      }
-     ],
-     "e7": [
-      {
-       "resumen": "no hay un commit que deshaga exactamente «feat(e7): activar modo depuración»: un arreglo a mano no deja el mismo cambio inverso, hazlo con git revert a6ff69c"
-      },
-      {
-       "resumen": "fundamentos/git/e7/config.ini no tiene el contenido esperado: la línea 3 es «debug = true» y debería ser «debug = false»"
-      }
-     ],
-     "e8": [
-      {
-       "resumen": "la clave sigue en la historia de la rama, en 2112693, 106cc2e: repite la purga con git-filter-repo"
-      },
       {
        "resumen": "hallazgo.txt debe contener el SHA completo del commit que filtró la clave: no hay ningún SHA de 40 caracteres"
       }
