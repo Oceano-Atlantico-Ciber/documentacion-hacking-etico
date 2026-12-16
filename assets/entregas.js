@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T21:30+00:00",
+ "actualizado": "2026-12-16T21:34+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -507,7 +507,7 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "lord999w": {
-     "e1": "provisional",
+     "e1": "bien",
      "e2": "bien",
      "e3": "bien",
      "e4": "bien",
@@ -1001,17 +1001,6 @@ window.ENTREGAS = {
         "ps": "New-Item cabecera-if-match.txt -Force -Value 'If-Match: \"\"' | Out-Null\nNew-Item cuerpo.json -Force -Value '{\"estado\": \"en-curso\"}' | Out-Null\ncurl.exe -i -X PATCH \"http://localhost:8000/api/v1/incidencias/507\" -H \"@cabecera-if-match.txt\" -H \"Authorization: Bearer <token de admin en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
         "unix": "curl -i -X PATCH 'http://localhost:8000/api/v1/incidencias/507' -H 'If-Match: \"\"' -H 'Authorization: Bearer <token de admin en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"estado\": \"en-curso\"}'"
        }
-      }
-     ]
-    },
-    "lord999w": {
-     "e1": [
-      {
-       "resumen": "Faltan ficheros de la entrega",
-       "arreglo": "Sube todos los ficheros que pide el apartado «Qué entregas» del enunciado, en su carpeta.",
-       "pruebas": [
-        "falta fundamentos/api/e1/peticion-get.txt, fundamentos/api/e1/peticion-post.txt, fundamentos/api/e1/respuesta-get.txt, fundamentos/api/e1/r…"
-       ]
       }
      ]
     },
