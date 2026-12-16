@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T14:55+00:00",
+ "actualizado": "2026-12-16T16:29+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1191,14 +1191,14 @@ window.ENTREGAS = {
    ],
    "alumnos": {
     "adrian47gg": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "agracia90": {
      "e1": "bien",
@@ -1215,20 +1215,20 @@ window.ENTREGAS = {
      "e2": "bien",
      "e3": "bien",
      "e4": "bien",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "dayx33": {
      "e1": "bien",
      "e2": "bien",
-     "e3": "provisional",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "hugocampos646": {
      "e1": "bien",
@@ -1243,7 +1243,7 @@ window.ENTREGAS = {
     "igormillan": {
      "e1": "sin",
      "e2": "provisional",
-     "e3": "sin",
+     "e3": "mal",
      "e4": "sin",
      "e5": "sin",
      "e6": "sin",
@@ -1262,13 +1262,13 @@ window.ENTREGAS = {
     },
     "juanadiego": {
      "e1": "bien",
-     "e2": "mal",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "lord999w": {
      "e1": "bien",
@@ -1293,12 +1293,12 @@ window.ENTREGAS = {
     "pabloba1710": {
      "e1": "bien",
      "e2": "bien",
-     "e3": "provisional",
-     "e4": "provisional",
-     "e5": "provisional",
-     "e6": "provisional",
-     "e7": "provisional",
-     "e8": "provisional"
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "robertoespiago-jpg": {
      "e1": "bien",
@@ -1314,11 +1314,11 @@ window.ENTREGAS = {
      "e1": "bien",
      "e2": "bien",
      "e3": "bien",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "umbreon0197": {
      "e1": "mal",
@@ -1342,65 +1342,15 @@ window.ENTREGAS = {
     }
    },
    "detalle": {
-    "dayx33": {
-     "e3": [
-      {
-       "resumen": "falta fundamentos/iac/e3/main.tf"
-      }
-     ]
-    },
     "igormillan": {
      "e2": [
       {
        "resumen": "falta fundamentos/iac/e2/inventario.md"
       }
-     ]
-    },
-    "juanadiego": {
-     "e2": [
-      {
-       "resumen": "inventario.md no dice qué puertos del grupo de seguridad están abiertos y a quién (0.0.0.0/0, 22, 80)"
-      }
-     ]
-    },
-    "pabloba1710": {
+     ],
      "e3": [
       {
-       "resumen": "falta fundamentos/iac/e3/main.tf"
-      }
-     ],
-     "e4": [
-      {
-       "resumen": "falta fundamentos/iac/e4/main.tf, fundamentos/iac/e4/deriva.md"
-      }
-     ],
-     "e5": [
-      {
-       "resumen": "el laboratorio tiene que crear una VPC y ha creado 0"
-      }
-     ],
-     "e6": [
-      {
-       "resumen": "no hay ningún módulo en modulos/: el laboratorio va en modulos/lab/"
-      }
-     ],
-     "e7": [
-      {
-       "resumen": "falta fundamentos/iac/e7/auditoria.md, fundamentos/iac/e7/simulacion.json"
-      }
-     ],
-     "e8": [
-      {
-       "resumen": "el becario sigue teniendo una clave de acceso: la que se filtró hay que revocarla (quítala del código)"
-      },
-      {
-       "resumen": "el becario todavía puede tocar permisos de IAM (iam:PutUserPolicy): quítale AjustarseLosPermisos"
-      },
-      {
-       "resumen": "operaciones todavía puede tocar permisos de IAM (iam:PutUserPolicy, iam:AttachUserPolicy, iam:CreateAccessKey, iam:CreatePolicyVersion): dale solo lo que necesita"
-      },
-      {
-       "resumen": "operaciones puede leer secretos-e00c65db: dale solo lo que necesita"
+       "resumen": "falta fundamentos/iac/e1/ordenes.sh"
       }
      ]
     },
