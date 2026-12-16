@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T16:42+00:00",
+ "actualizado": "2026-12-16T21:30+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -478,13 +478,13 @@ window.ENTREGAS = {
     },
     "igormillan": {
      "e1": "mal",
-     "e2": "mal",
-     "e3": "mal",
-     "e4": "mal",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
      "e5": "mal",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e6": "mal",
+     "e7": "mal",
+     "e8": "mal"
     },
     "jancand": {
      "e1": "bien",
@@ -581,83 +581,426 @@ window.ENTREGAS = {
     "igormillan": {
      "e1": [
       {
-       "resumen": "Faltan ficheros de la entrega",
-       "arreglo": "Sube todos los ficheros que pide el apartado «Qué entregas» del enunciado, en su carpeta.",
+       "resumen": "La petición GET no lee tu incidencia",
+       "arreglo": "Primera línea GET /api/v1/incidencias/<tu número> HTTP/1.1, cabecera Host y una línea en blanco al final.",
        "pruebas": [
-        "falta fundamentos/api/e1/comparacion.md"
-       ]
-      }
-     ],
-     "e2": [
-      {
-       "resumen": "No es un contrato OpenAPI 3",
-       "arreglo": "La primera línea tiene que ser openapi: 3.0.3 (o 3.1.0).",
-       "obtenido": "Es un OpenAPI 3: None",
-       "pruebas": [
-        "Es un OpenAPI 3"
+        "peticion-get.txt no lee tu incidencia, la 9: la API responde 200 con la incidencia 1. Revisa la primera línea, Host y la línea en blanco fi…"
        ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e2.html#paso-3"
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e1.html#paso-2"
       },
       {
-       "resumen": "Las rutas no siguen las reglas de REST (3 pruebas)",
-       "arreglo": "Rutas con /api/v1/, nombres en plural y sin verbos: la acción la dice el método (GET /api/v1/incidencias, no /listarIncidencias).",
+       "resumen": "Falta una salida o no es la de la petición (2 pruebas)",
+       "arreglo": "Guarda la salida de enviar.py y de curl.exe -v de cada petición, sin editarla.",
        "pruebas": [
-        "Todas las rutas empiezan por /api/v1/",
-        "Las colecciones van en plural",
-        "Hay una ruta para leer la colección y otra para un elemento"
+        "respuesta-get.txt no es la salida de enviar.py con peticion-get.txt",
+        "curl-get.txt no es la salida de curl -v leyendo tu incidencia"
        ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e2.html#paso-2"
-      },
-      {
-       "resumen": "Faltan operaciones o códigos en el contrato",
-       "arreglo": "Declara GET, POST, PUT, PATCH y DELETE; POST responde 201, DELETE 204 y ningún GET lleva requestBody.",
-       "pruebas": [
-        "Usa los cinco métodos"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e2.html#paso-3"
-      }
-     ],
-     "e3": [
-      {
-       "resumen": "La imagen no se construye o no arranca",
-       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
-       "pruebas": [
-        "fundamentos/api/e3: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
-      }
-     ],
-     "e4": [
-      {
-       "resumen": "La API no está donde se espera (2 pruebas)",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "obtenido": "lenguaje.txt dice el lenguaje de la API: lenguaje.txt dice «» y la API está hecha en None",
-       "pruebas": [
-        "fundamentos/api/e4 no tiene go.mod, requirements.txt ni package.json: ¿dónde está la API?",
-        "lenguaje.txt dice el lenguaje de la API"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e1.html#paso-4"
       }
      ],
      "e5": [
       {
-       "resumen": "La API no está donde se espera (3 pruebas)",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
+       "resumen": "La imagen no se construye o no arranca (2 pruebas)",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
        "pruebas": [
-        "falta fundamentos/api/e5/go/: van las tres, Go, Python y Node",
-        "falta fundamentos/api/e5/python/: van las tres, Go, Python y Node",
-        "falta fundamentos/api/e5/node/: van las tres, Go, Python y Node"
+        "fundamentos/api/e5/go: la imagen se ejecuta como root; añade USER con un usuario sin privilegios",
+        "fundamentos/api/e5/node: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
        ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      }
+     ],
+     "e6": [
+      {
+       "resumen": "La imagen no se construye o no arranca (2 pruebas)",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
+       "pruebas": [
+        "fundamentos/api/e6/go: la imagen se ejecuta como root; añade USER con un usuario sin privilegios",
+        "fundamentos/api/e6/node: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
       },
       {
-       "resumen": "Falta explicar las diferencias",
-       "arreglo": "En diferencias.md, un apartado o elemento de lista por cada diferencia encontrada, con su arreglo (al menos tres).",
-       "obtenido": "diferencias.md explica al menos tres diferencias y su arreglo: 0 apartados",
+       "resumen": "Un error no responde en problem+json en python (20 pruebas)",
+       "arreglo": "Valida el cuerpo antes de usarlo: JSON roto da 400; tipo, valor o campo de más da 422; ruta o id que no existe da 404; método no admitido da 405. Responde con Content-Type … y un cuerpo con type, title, status (el mismo número que el código) y detail, sin trazas, rutas ni nombres de fichero.",
+       "obtenido": "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json: 400 application/json {\"error\":\"JSON invÃ¡lido\"}",
        "pruebas": [
-        "diferencias.md explica al menos tres diferencias y su arreglo"
+        "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json",
+        "POST /api/v1/incidencias ['titulo', 'baja'] → 400 en problem+json",
+        "POST /api/v1/incidencias [1, 2, 3] → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Falta la prioridad\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"\", \"prioridad\": \"baja\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Prioridad inventada\", \"prior → 422 en problem+json",
+        "y 14 más"
        ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e5.html#paso-5"
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e6.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Sin cerrar\"' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Sin cerrar\"'"
+       }
+      }
+     ],
+     "e7": [
+      {
+       "resumen": "La imagen no se construye o no arranca (2 pruebas)",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
+       "pruebas": [
+        "fundamentos/api/e7/go: la imagen se ejecuta como root; añade USER con un usuario sin privilegios",
+        "fundamentos/api/e7/node: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      },
+      {
+       "resumen": "Falta el escenario de concurrencia",
+       "arreglo": "En escenario.md, las dos peticiones con If-Match, el 412 que da la segunda y por qué (más de 40 palabras).",
+       "obtenido": "escenario.md tiene las dos peticiones con If-Match, el 412 y la explicación: 371 palabras",
+       "pruebas": [
+        "escenario.md tiene las dos peticiones con If-Match, el 412 y la explicación"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-4"
+      },
+      {
+       "resumen": "Un error no responde en problem+json en python (20 pruebas)",
+       "arreglo": "Valida el cuerpo antes de usarlo: JSON roto da 400; tipo, valor o campo de más da 422; ruta o id que no existe da 404; método no admitido da 405. Responde con Content-Type … y un cuerpo con type, title, status (el mismo número que el código) y detail, sin trazas, rutas ni nombres de fichero.",
+       "obtenido": "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json: 400 application/json {\"error\":\"JSON invÃ¡lido\"}",
+       "pruebas": [
+        "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json",
+        "POST /api/v1/incidencias ['titulo', 'baja'] → 400 en problem+json",
+        "POST /api/v1/incidencias [1, 2, 3] → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Falta la prioridad\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"\", \"prioridad\": \"baja\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Prioridad inventada\", \"prior → 422 en problem+json",
+        "y 14 más"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e6.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Sin cerrar\"' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Sin cerrar\"'"
+       }
+      },
+      {
+       "resumen": "La lista no pagina en python (2 pruebas)",
+       "arreglo": "Sin limit, devuelve 20; con limit=N, N (de 1 a 100). «siguiente» es el id de la última fila, como texto, o null en la última página, y cursor=ese id sigue desde ahí.",
+       "obtenido": "Sin limit, la página trae 20 y «siguiente» es el id de la última: 502 filas, siguiente=None",
+       "pruebas": [
+        "Sin limit, la página trae 20 y «siguiente» es el id de la última",
+        "Recorrer con limit=50 trae todas, en orden y sin repetir"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias'"
+       }
+      },
+      {
+       "resumen": "La lista acepta parámetros inválidos en python (6 pruebas)",
+       "arreglo": "limit fuera de 1-100 o no numérico, cursor no numérico, o un estado o prioridad que no existe: 400 en problem+json. Responde con Content-Type … y un cuerpo con type, title, status (el mismo número que el código) y detail, sin trazas, rutas ni nombres de fichero.",
+       "obtenido": "?limit=0 da 400 en problem+json: 200 application/json",
+       "pruebas": [
+        "?limit=0 da 400 en problem+json",
+        "?limit=101 da 400 en problem+json",
+        "?limit=diez da 400 en problem+json",
+        "?cursor=xyz da 400 en problem+json",
+        "?estado=olvidada da 400 en problem+json",
+        "?prioridad=urgente da 400 en problem+json"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias?limit=0\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias?limit=0'"
+       }
+      },
+      {
+       "resumen": "Los filtros no filtran en python",
+       "arreglo": "estado= y prioridad= se pueden combinar y la lista trae solo las que cumplen los dos, paginadas igual.",
+       "obtenido": "?estado=abierta&prioridad=alta trae exactamente esas: 502 de 40",
+       "pruebas": [
+        "?estado=abierta&prioridad=alta trae exactamente esas"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias?estado=abierta&prioridad=alta&limit=100\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias?estado=abierta&prioridad=alta&limit=100'"
+       }
+      },
+      {
+       "resumen": "Falta el ETag o el 304 en python (3 pruebas)",
+       "arreglo": "Cada incidencia lleva una versión; POST, GET, PUT y PATCH devuelven ETag con ella entre comillas (\"1\"). Si If-None-Match coincide con el ETag actual, responde 304 sin cuerpo.",
+       "obtenido": "POST devuelve ETag: 201 ETag=None",
+       "pruebas": [
+        "POST devuelve ETag",
+        "GET de una incidencia devuelve ETag entre comillas",
+        "Con If-None-Match igual: 304 sin cuerpo"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Prueba: caché\", \"prioridad\": \"media\"}' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Prueba: caché\", \"prioridad\": \"media\"}'"
+       }
+      },
+      {
+       "resumen": "If-Match no protege de pisar cambios en python (4 pruebas)",
+       "arreglo": "Si llega If-Match y no coincide con el ETag actual, responde 412 en problem+json y no cambies nada; si coincide, cambia, sube la versión y devuelve el ETag nuevo.",
+       "obtenido": "PATCH con If-Match vigente: 200 y ETag nuevo: 200 None -> None",
+       "pruebas": [
+        "PATCH con If-Match vigente: 200 y ETag nuevo",
+        "PATCH con If-Match antiguo: 412 en problem+json",
+        "PUT con If-Match antiguo: 412",
+        "Tras los 412, la incidencia no ha cambiado"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-3",
+       "orden": {
+        "ps": "New-Item cabecera-if-match.txt -Force -Value 'If-Match: \"\"' | Out-Null\nNew-Item cuerpo.json -Force -Value '{\"estado\": \"en-curso\"}' | Out-Null\ncurl.exe -i -X PATCH \"http://localhost:8000/api/v1/incidencias/505\" -H \"@cabecera-if-match.txt\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X PATCH 'http://localhost:8000/api/v1/incidencias/505' -H 'If-Match: \"\"' -H 'Content-Type: application/json' --data-binary '{\"estado\": \"en-curso\"}'"
+       }
+      }
+     ],
+     "e8": [
+      {
+       "resumen": "La imagen no se construye o no arranca (2 pruebas)",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
+       "pruebas": [
+        "fundamentos/api/e8/go: la imagen se ejecuta como root; añade USER con un usuario sin privilegios",
+        "fundamentos/api/e8/node: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      },
+      {
+       "resumen": "La API no exige un token válido en python (3 pruebas)",
+       "arreglo": "Todo salvo GET /api/v1/salud y POST /api/v1/sesiones exige Authorization: Bearer <token> de usuarios.json; sin él o con uno que no existe, 401 con WWW-Authenticate: Bearer. Ninguna otra cabecera sustituye al token.",
+       "obtenido": "Sin token: 401 con WWW-Authenticate: Bearer: 200 None",
+       "pruebas": [
+        "Sin token: 401 con WWW-Authenticate: Bearer",
+        "Con un token que no existe: 401",
+        "Una cabecera X-User no sustituye al token: 401"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias'"
+       }
+      },
+      {
+       "resumen": "Iniciar sesión no devuelve el token en python",
+       "arreglo": "POST /api/v1/sesiones con usuario y clave correctos responde 201 con el token de ese usuario.",
+       "obtenido": "POST /api/v1/sesiones con la clave buena: 201 y su token: 404",
+       "pruebas": [
+        "POST /api/v1/sesiones con la clave buena: 201 y su token"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-2",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"usuario\": \"lucia\", \"clave\": \"<clave de lucia en usuarios.json>\"}' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/sesiones\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/sesiones' -H 'Content-Type: application/json' --data-binary '{\"usuario\": \"lucia\", \"clave\": \"<clave de lucia en usuarios.json>\"}'"
+       }
+      },
+      {
+       "resumen": "No hay límite de intentos en python (3 pruebas)",
+       "arreglo": "Tras cinco claves malas seguidas de un usuario, responde 429 con Retry-After en segundos, también con la clave buena, hasta que pase ese tiempo.",
+       "obtenido": "Cinco claves malas: 401 cada vez: [404, 404, 404, 404, 404]",
+       "pruebas": [
+        "Cinco claves malas: 401 cada vez",
+        "La sexta: 429 con Retry-After en segundos",
+        "Durante el bloqueo, ni la clave buena entra: 429"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-4",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"usuario\": \"marcos\", \"clave\": \"<clave de marcos en usuarios.json>\"}' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/sesiones\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/sesiones' -H 'Content-Type: application/json' --data-binary '{\"usuario\": \"marcos\", \"clave\": \"<clave de marcos en usuarios.json>\"}'"
+       }
+      },
+      {
+       "resumen": "Un técnico ve o toca incidencias de otro (BOLA) en python (4 pruebas)",
+       "arreglo": "Con el token de un técnico, filtra la lista a las suyas y responde 404 a las de otro, también al cambiarlas o al leer sus comentarios. El administrador lo ve todo.",
+       "obtenido": "Un técnico solo ve sus incidencias en la lista (BOLA): 500 filas, esperaba 68",
+       "pruebas": [
+        "Un técnico solo ve sus incidencias en la lista (BOLA)",
+        "Una incidencia de otro le da 404",
+        "Cambiar una de otro: 404",
+        "Los comentarios de una de otro: 404"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-3",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias?limit=100\" -H \"Authorization: Bearer <token de lucia en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias?limit=100' -H 'Authorization: Bearer <token de lucia en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Un técnico puede asignar incidencias a otro en python (3 pruebas)",
+       "arreglo": "Lo que crea un técnico queda a su nombre; si intenta crear o pasar una incidencia a otro técnico, 403.",
+       "obtenido": "Lo que crea un técnico queda a su nombre: 201 None",
+       "pruebas": [
+        "Lo que crea un técnico queda a su nombre",
+        "Un técnico no crea incidencias para otro: 403",
+        "Un técnico no reasigna incidencias: 403"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Prueba: mía\", \"prioridad\": \"baja\"}' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Authorization: Bearer <token de lucia en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Authorization: Bearer <token de lucia en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Prueba: mía\", \"prioridad\": \"baja\"}'"
+       }
+      },
+      {
+       "resumen": "Borrar no comprueba el rol (BFLA) en python (2 pruebas)",
+       "arreglo": "DELETE solo lo puede hacer el administrador (204); un técnico recibe 403 aunque la incidencia sea suya.",
+       "obtenido": "Un técnico no borra, ni lo suyo: 403 (BFLA): 204",
+       "pruebas": [
+        "Un técnico no borra, ni lo suyo: 403 (BFLA)",
+        "Un administrador sí borra: 204"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-3",
+       "orden": {
+        "ps": "curl.exe -i -X DELETE \"http://localhost:8000/api/v1/incidencias/501\" -H \"Authorization: Bearer <token de lucia en usuarios.json>\"",
+        "unix": "curl -i -X DELETE 'http://localhost:8000/api/v1/incidencias/501' -H 'Authorization: Bearer <token de lucia en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Un usuario puede cambiarse el rol (asignación masiva) en python (4 pruebas)",
+       "arreglo": "PATCH /api/v1/usuarios/yo admite solo nombre; si llega rol (aunque sea junto a nombre), 422 y no cambies nada.",
+       "obtenido": "PATCH /api/v1/usuarios/yo con rol: 422 (asignación masiva): 404",
+       "pruebas": [
+        "PATCH /api/v1/usuarios/yo con rol: 422 (asignación masiva)",
+        "Ni mezclado con nombre: 422",
+        "Y el rol sigue siendo tecnico",
+        "Cambiar solo el nombre sí: 200"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"rol\": \"admin\"}' | Out-Null\ncurl.exe -i -X PATCH \"http://localhost:8000/api/v1/usuarios/yo\" -H \"Authorization: Bearer <token de lucia en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X PATCH 'http://localhost:8000/api/v1/usuarios/yo' -H 'Authorization: Bearer <token de lucia en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"rol\": \"admin\"}'"
+       }
+      },
+      {
+       "resumen": "Las respuestas delatan la tecnología en python",
+       "arreglo": "Quita X-Powered-By y las cabeceras Server que nombran el lenguaje o el framework (en Express, app.disable('x-powered-by'); en uvicorn, --no-server-header).",
+       "obtenido": "Ninguna respuesta dice el lenguaje o el framework: server: uvicorn",
+       "pruebas": [
+        "Ninguna respuesta dice el lenguaje o el framework"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e8.html#paso-4",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/no-existe\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/no-existe' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "La lista de incidencias no es la que pide el contrato en python",
+       "arreglo": "GET /api/v1/incidencias responde 200, Content-Type application/json y {\"datos\": [...], \"siguiente\": null} con todas las de incidencias.json, ordenadas por id y sin cambiarlas. Arranca la API de nuevo antes de pasar las pruebas: las de escritura crean datos.",
+       "obtenido": "La lista trae todas las incidencias, ordenadas por id y sin cambios: ¿has reiniciado la API? las pruebas de E4 en adelante crean datos",
+       "pruebas": [
+        "La lista trae todas las incidencias, ordenadas por id y sin cambios"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Leer una incidencia no la devuelve tal cual en python",
+       "arreglo": "GET /api/v1/incidencias/{id} devuelve el objeto de incidencias.json sin añadir, quitar ni renombrar campos.",
+       "obtenido": "GET /api/v1/incidencias/{id} devuelve cada incidencia tal cual: 1: 200",
+       "pruebas": [
+        "GET /api/v1/incidencias/{id} devuelve cada incidencia tal cual"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias/15\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias/15' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Un error no responde en problem+json en python (20 pruebas)",
+       "arreglo": "Valida el cuerpo antes de usarlo: JSON roto da 400; tipo, valor o campo de más da 422; ruta o id que no existe da 404; método no admitido da 405. Responde con Content-Type … y un cuerpo con type, title, status (el mismo número que el código) y detail, sin trazas, rutas ni nombres de fichero.",
+       "obtenido": "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json: 400 application/json {\"error\":\"JSON invÃ¡lido\"}",
+       "pruebas": [
+        "POST /api/v1/incidencias {\"titulo\": \"Sin cerrar\" → 400 en problem+json",
+        "POST /api/v1/incidencias ['titulo', 'baja'] → 400 en problem+json",
+        "POST /api/v1/incidencias [1, 2, 3] → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Falta la prioridad\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"\", \"prioridad\": \"baja\"} → 422 en problem+json",
+        "POST /api/v1/incidencias {\"titulo\": \"Prioridad inventada\", \"prior → 422 en problem+json",
+        "y 14 más"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e6.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Sin cerrar\"' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Authorization: Bearer <token de admin en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Authorization: Bearer <token de admin en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Sin cerrar\"'"
+       }
+      },
+      {
+       "resumen": "La lista no pagina en python (2 pruebas)",
+       "arreglo": "Sin limit, devuelve 20; con limit=N, N (de 1 a 100). «siguiente» es el id de la última fila, como texto, o null en la última página, y cursor=ese id sigue desde ahí.",
+       "obtenido": "Sin limit, la página trae 20 y «siguiente» es el id de la última: 503 filas, siguiente=None",
+       "pruebas": [
+        "Sin limit, la página trae 20 y «siguiente» es el id de la última",
+        "Recorrer con limit=50 trae todas, en orden y sin repetir"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "La lista acepta parámetros inválidos en python (6 pruebas)",
+       "arreglo": "limit fuera de 1-100 o no numérico, cursor no numérico, o un estado o prioridad que no existe: 400 en problem+json. Responde con Content-Type … y un cuerpo con type, title, status (el mismo número que el código) y detail, sin trazas, rutas ni nombres de fichero.",
+       "obtenido": "?limit=0 da 400 en problem+json: 200 application/json",
+       "pruebas": [
+        "?limit=0 da 400 en problem+json",
+        "?limit=101 da 400 en problem+json",
+        "?limit=diez da 400 en problem+json",
+        "?cursor=xyz da 400 en problem+json",
+        "?estado=olvidada da 400 en problem+json",
+        "?prioridad=urgente da 400 en problem+json"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias?limit=0\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias?limit=0' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Los filtros no filtran en python",
+       "arreglo": "estado= y prioridad= se pueden combinar y la lista trae solo las que cumplen los dos, paginadas igual.",
+       "obtenido": "?estado=abierta&prioridad=alta trae exactamente esas: 503 de 40",
+       "pruebas": [
+        "?estado=abierta&prioridad=alta trae exactamente esas"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-2",
+       "orden": {
+        "ps": "curl.exe -i \"http://localhost:8000/api/v1/incidencias?estado=abierta&prioridad=alta&limit=100\" -H \"Authorization: Bearer <token de admin en usuarios.json>\"",
+        "unix": "curl -i 'http://localhost:8000/api/v1/incidencias?estado=abierta&prioridad=alta&limit=100' -H 'Authorization: Bearer <token de admin en usuarios.json>'"
+       }
+      },
+      {
+       "resumen": "Falta el ETag o el 304 en python (3 pruebas)",
+       "arreglo": "Cada incidencia lleva una versión; POST, GET, PUT y PATCH devuelven ETag con ella entre comillas (\"1\"). Si If-None-Match coincide con el ETag actual, responde 304 sin cuerpo.",
+       "obtenido": "POST devuelve ETag: 201 ETag=None",
+       "pruebas": [
+        "POST devuelve ETag",
+        "GET de una incidencia devuelve ETag entre comillas",
+        "Con If-None-Match igual: 304 sin cuerpo"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-3",
+       "orden": {
+        "ps": "New-Item cuerpo.json -Force -Value '{\"titulo\": \"Prueba: caché\", \"prioridad\": \"media\"}' | Out-Null\ncurl.exe -i -X POST \"http://localhost:8000/api/v1/incidencias\" -H \"Authorization: Bearer <token de admin en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X POST 'http://localhost:8000/api/v1/incidencias' -H 'Authorization: Bearer <token de admin en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"titulo\": \"Prueba: caché\", \"prioridad\": \"media\"}'"
+       }
+      },
+      {
+       "resumen": "If-Match no protege de pisar cambios en python (4 pruebas)",
+       "arreglo": "Si llega If-Match y no coincide con el ETag actual, responde 412 en problem+json y no cambies nada; si coincide, cambia, sube la versión y devuelve el ETag nuevo.",
+       "obtenido": "PATCH con If-Match vigente: 200 y ETag nuevo: 200 None -> None",
+       "pruebas": [
+        "PATCH con If-Match vigente: 200 y ETag nuevo",
+        "PATCH con If-Match antiguo: 412 en problem+json",
+        "PUT con If-Match antiguo: 412",
+        "Tras los 412, la incidencia no ha cambiado"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-3",
+       "orden": {
+        "ps": "New-Item cabecera-if-match.txt -Force -Value 'If-Match: \"\"' | Out-Null\nNew-Item cuerpo.json -Force -Value '{\"estado\": \"en-curso\"}' | Out-Null\ncurl.exe -i -X PATCH \"http://localhost:8000/api/v1/incidencias/507\" -H \"@cabecera-if-match.txt\" -H \"Authorization: Bearer <token de admin en usuarios.json>\" -H \"Content-Type: application/json\" --data-binary \"@cuerpo.json\"",
+        "unix": "curl -i -X PATCH 'http://localhost:8000/api/v1/incidencias/507' -H 'If-Match: \"\"' -H 'Authorization: Bearer <token de admin en usuarios.json>' -H 'Content-Type: application/json' --data-binary '{\"estado\": \"en-curso\"}'"
+       }
       }
      ]
     },
