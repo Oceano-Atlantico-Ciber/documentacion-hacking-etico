@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T21:34+00:00",
+ "actualizado": "2026-12-16T21:39+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1540,14 +1540,14 @@ window.ENTREGAS = {
      "e8": "bien"
     },
     "igormillan": {
-     "e1": "sin",
-     "e2": "provisional",
-     "e3": "mal",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "mal",
+     "e8": "bien"
     },
     "jancand": {
      "e1": "bien",
@@ -1642,14 +1642,9 @@ window.ENTREGAS = {
    },
    "detalle": {
     "igormillan": {
-     "e2": [
+     "e7": [
       {
-       "resumen": "falta fundamentos/iac/e2/inventario.md"
-      }
-     ],
-     "e3": [
-      {
-       "resumen": "falta fundamentos/iac/e1/ordenes.sh"
+       "resumen": "auditoria.md no responde a «dónde está» en cada hallazgo"
       }
      ]
     },
