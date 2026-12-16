@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T14:38+00:00",
+ "actualizado": "2026-12-16T14:55+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -460,14 +460,14 @@ window.ENTREGAS = {
    ],
    "alumnos": {
     "adrian47gg": {
-     "e1": "sin",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e1": "bien",
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "agracia90": {
      "e1": "bien",
@@ -492,12 +492,12 @@ window.ENTREGAS = {
     "dayx33": {
      "e1": "bien",
      "e2": "bien",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "hugocampos646": {
      "e1": "bien",
@@ -531,22 +531,22 @@ window.ENTREGAS = {
     },
     "juanadiego": {
      "e1": "bien",
-     "e2": "sin",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e2": "bien",
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "lord999w": {
      "e1": "provisional",
      "e2": "bien",
      "e3": "bien",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
      "e8": "sin"
     },
     "manuelciordiamartinez-glitch": {
@@ -582,19 +582,19 @@ window.ENTREGAS = {
     "rubenalondiaz2-hash": {
      "e1": "bien",
      "e2": "bien",
-     "e3": "sin",
-     "e4": "sin",
-     "e5": "sin",
-     "e6": "sin",
-     "e7": "sin",
-     "e8": "sin"
+     "e3": "bien",
+     "e4": "bien",
+     "e5": "bien",
+     "e6": "bien",
+     "e7": "bien",
+     "e8": "bien"
     },
     "umbreon0197": {
-     "e1": "mal",
+     "e1": "bien",
      "e2": "bien",
-     "e3": "mal",
+     "e3": "bien",
      "e4": "mal",
-     "e5": "mal",
+     "e5": "bien",
      "e6": "mal",
      "e7": "mal",
      "e8": "mal"
@@ -1096,100 +1096,35 @@ window.ENTREGAS = {
      ]
     },
     "umbreon0197": {
-     "e1": [
-      {
-       "resumen": "La petición GET no lee tu incidencia",
-       "arreglo": "Primera línea GET /api/v1/incidencias/<tu número> HTTP/1.1, cabecera Host y una línea en blanco al final.",
-       "pruebas": [
-        "peticion-get.txt no lee tu incidencia, la 12: la API responde 200 con la incidencia 11. Revisa la primera línea, Host y la línea en blanco …"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e1.html#paso-2"
-      },
-      {
-       "resumen": "Falta una salida o no es la de la petición",
-       "arreglo": "Guarda la salida de enviar.py y de curl.exe -v de cada petición, sin editarla.",
-       "pruebas": [
-        "respuesta-get.txt no es la salida de enviar.py con peticion-get.txt"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e1.html#paso-4"
-      }
-     ],
-     "e3": [
-      {
-       "resumen": "La API no está donde se espera",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "obtenido": "lenguaje.txt dice el lenguaje de la API: lenguaje.txt dice «python» y la API está hecha en go",
-       "pruebas": [
-        "lenguaje.txt dice el lenguaje de la API"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
-      }
-     ],
      "e4": [
-      {
-       "resumen": "La API no está donde se espera",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "obtenido": "lenguaje.txt dice el lenguaje de la API: lenguaje.txt dice «python» y la API está hecha en go",
-       "pruebas": [
-        "lenguaje.txt dice el lenguaje de la API"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
-      }
-     ],
-     "e5": [
-      {
-       "resumen": "La API no está donde se espera",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "pruebas": [
-        "fundamentos/api/e5/python tiene una API en go, no en python"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
-      },
-      {
-       "resumen": "Falta explicar las diferencias",
-       "arreglo": "En diferencias.md, un apartado o elemento de lista por cada diferencia encontrada, con su arreglo (al menos tres).",
-       "obtenido": "diferencias.md explica al menos tres diferencias y su arreglo: 0 apartados",
-       "pruebas": [
-        "diferencias.md explica al menos tres diferencias y su arreglo"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e5.html#paso-5"
-      }
-     ],
-     "e6": [
-      {
-       "resumen": "La API no está donde se espera",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "pruebas": [
-        "fundamentos/api/e6/python tiene una API en go, no en python"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
-      }
-     ],
-     "e7": [
-      {
-       "resumen": "La API no está donde se espera",
-       "arreglo": "Cada API en su carpeta (go/, python/ o node/) con go.mod, requirements.txt o package.json, y lenguaje.txt con el lenguaje elegido en E3 y E4.",
-       "pruebas": [
-        "fundamentos/api/e7/python tiene una API en go, no en python"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-1"
-      },
       {
        "resumen": "La imagen no se construye o no arranca",
        "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
        "pruebas": [
+        "fundamentos/api/e4: la imagen se ejecuta como root; añade USER con un usuario sin privilegios"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      }
+     ],
+     "e6": [
+      {
+       "resumen": "La imagen no se construye o no arranca",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
+       "pruebas": [
+        "fundamentos/api/e6/python: la API no responde en el puerto 8000 del contenedor (última línea del registro: SyntaxError: '(' was never close…"
+       ],
+       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
+      }
+     ],
+     "e7": [
+      {
+       "resumen": "La imagen no se construye o no arranca (2 pruebas)",
+       "arreglo": "Construye y arranca tu imagen como en el enunciado (docker build y docker run -p 8000:8000) y mira el error; la imagen termina con USER y un usuario sin privilegios y la API escucha en 0.0.0.0:8000.",
+       "pruebas": [
+        "fundamentos/api/e7/python: la API no responde en el puerto 8000 del contenedor (última línea del registro: UnicodeDecodeError: 'utf-8' code…",
         "fundamentos/api/e7/node: la API no responde en el puerto 8000 del contenedor (última línea del registro: Node.js v22.24.0)"
        ],
        "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e3.html#paso-4"
-      },
-      {
-       "resumen": "Falta el escenario de concurrencia",
-       "arreglo": "En escenario.md, las dos peticiones con If-Match, el 412 que da la segunda y por qué (más de 40 palabras).",
-       "obtenido": "escenario.md tiene las dos peticiones con If-Match, el 412 y la explicación: 0 palabras",
-       "pruebas": [
-        "escenario.md tiene las dos peticiones con If-Match, el 412 y la explicación"
-       ],
-       "enlace": "https://oceano-atlantico-ciber.github.io/documentacion-hacking-etico/00-fundamentos/03-api-rest/ejercicios/e7.html#paso-4"
       },
       {
        "resumen": "Un error no responde en problem+json en go",
