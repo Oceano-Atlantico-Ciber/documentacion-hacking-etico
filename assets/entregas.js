@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T16:32+00:00",
+ "actualizado": "2026-12-16T16:33+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -279,10 +279,10 @@ window.ENTREGAS = {
      "e2": "bien",
      "e3": "bien",
      "e4": "mal",
-     "e5": "mal",
+     "e5": "bien",
      "e6": "bien",
      "e7": "bien",
-     "e8": "mal"
+     "e8": "bien"
     },
     "jancand": {
      "e1": "bien",
@@ -379,17 +379,7 @@ window.ENTREGAS = {
     "igormillan": {
      "e4": [
       {
-       "resumen": "falta fundamentos/docker/e4/Dockerfile, fundamentos/docker/e4/hallazgo.txt, fundamentos/docker/e4/.dockerignore"
-      }
-     ],
-     "e5": [
-      {
-       "resumen": "falta fundamentos/docker/e5/levantar.sh, fundamentos/docker/e5/consulta.txt, fundamentos/docker/e5/web/index.html"
-      }
-     ],
-     "e8": [
-      {
-       "resumen": "falta fundamentos/docker/e8/.env.ejemplo, fundamentos/docker/e8/informe.md"
+       "resumen": "la construcción no ejecuta informe.py --comprobar con el secreto: no aparece «clave de la API válida». Usa RUN --mount=type=secret,id=api"
       }
      ]
     },
