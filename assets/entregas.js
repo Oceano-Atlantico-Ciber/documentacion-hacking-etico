@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-16T16:29+00:00",
+ "actualizado": "2026-12-16T16:32+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -69,11 +69,11 @@ window.ENTREGAS = {
      "e1": "bien",
      "e2": "bien",
      "e3": "bien",
-     "e4": "mal",
+     "e4": "bien",
      "e5": "bien",
-     "e6": "mal",
+     "e6": "bien",
      "e7": "bien",
-     "e8": "mal"
+     "e8": "bien"
     },
     "jancand": {
      "e1": "bien",
@@ -167,29 +167,6 @@ window.ENTREGAS = {
     }
    },
    "detalle": {
-    "igormillan": {
-     "e4": [
-      {
-       "resumen": "puertos.txt no sigue la regla: faltan líneas: «110 pop3», «5432 postgresql»"
-      }
-     ],
-     "e6": [
-      {
-       "resumen": "el último commit debe llamarse «docs(e6): informe de alcance» y se llama «wip(e6): paso 4»"
-      },
-      {
-       "resumen": "quedan commits wip en la historia (4): fúndelos con squash o fixup en git rebase -i"
-      },
-      {
-       "resumen": "debe quedar un único commit que cree fundamentos/git/e6/informe.md y nada más: fundamentos/git/e6/informe.md ya existía en el commit anterior, 5d43787 «wip(e6): paso 3»"
-      }
-     ],
-     "e8": [
-      {
-       "resumen": "hallazgo.txt debe contener el SHA completo del commit que filtró la clave: no hay ningún SHA de 40 caracteres"
-      }
-     ]
-    },
     "pabloba1710": {
      "e1": [
       {
