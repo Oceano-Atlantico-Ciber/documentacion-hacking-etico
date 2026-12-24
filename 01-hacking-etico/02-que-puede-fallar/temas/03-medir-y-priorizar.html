@@ -53,7 +53,7 @@
 <tr><td>2</td><td>El servidor de la intranet</td><td>9,8</td><td>No</td><td>Es el más grave de los que todavía no se están usando.</td></tr>
 <tr><td>3</td><td>El visor de imágenes</td><td>8,1</td><td>No</td><td>Va después del 9,8.</td></tr>
 </tbody></table></div>
-<p>Empezar por el siete puede parecer raro. Es como arreglar antes la puerta que alguien está empujando que la que tiene peor cerradura.</p>
+<p>Empezar por el 7,2 puede parecer raro. Es como arreglar antes la puerta que alguien está empujando que la que tiene peor cerradura.</p>
 <p>La ficha de cada CVE está en <a href="https://nvd.nist.gov/">NVD</a>. También se puede pedir a su API (la dirección que devuelve los datos en JSON, para programas):</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>$r = Invoke-RestMethod "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228"
@@ -70,11 +70,11 @@ $r.vulnerabilities[0].cve.weaknesses.description</code></pre></div>
 ejemplo   CVE-2099-00001   CRITICAL   2.1.0               2.1.7, 3.0.2</code></pre>
 <p>Aquí hay dos versiones corregidas. La <code>2.1.7</code> cambia lo mínimo; la <code>3.0.2</code> cambia el primer número, y eso suele avisar de que algo que usabas puede haber desaparecido.</p>
 <ol>
-<li><b>Quita lo que no se usa.</b> Si ningún fichero lo importa, no hace falta actualizarlo: se borra.</li>
+<li><b>Quita lo que no se usa.</b> Si tu código no la importa, el <code>Dockerfile</code> no la lanza y ninguna otra dependencia la necesita, se borra. En la página de cada paquete en <a href="https://pypi.org/">PyPI</a> pone qué hace.</li>
 <li><b>Sube una versión y fíjala exacta</b>, como <code>ejemplo==2.1.7</code>. Así todos los equipos instalan lo mismo.</li>
 <li><b>Prueba lo que hacía antes.</b> Un servicio sin avisos que no funciona no le sirve a nadie.</li>
 <li><b>Si se rompe, lee el error.</b> Busca en las notas de la versión qué ha cambiado y cómo se escribe ahora.</li>
-<li><b>Vuelve a escanear.</b> Una dependencia puede traer otras, y el aviso puede estar en ellas.</li>
+<li><b>Vuelve a escanear.</b> Una dependencia puede traer otras, y Trivy solo revisa las que están escritas en el fichero. Por eso también se escriben, con su versión, las que instala otra.</li>
 </ol>
 <p>Lo más difícil de Log4Shell no era instalar la versión nueva, sino saber que tenías Log4j, porque venía dentro de programas hechos por otros. La lista de todas las piezas de un programa se llama <b>SBOM</b>, y Trivy también sabe hacerla.</p>
 </section>

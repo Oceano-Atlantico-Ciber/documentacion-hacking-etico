@@ -1,4 +1,4 @@
-"""Resume las alertas de Suricata (salidas/suricata/eve.json) por fase del ataque y por origen.
+"""Resume las alertas de Suricata (salidas/suricata/eve.json) por fase del ataque, por origen y por mensaje.
 
 Uso, desde ra1/u4-e1/:
 
@@ -40,20 +40,24 @@ def alertas(ruta: Path):
 def resumen(ruta: Path) -> str:
     por_fase: Counter[str] = Counter()
     por_origen: Counter[tuple[str, str]] = Counter()
+    por_mensaje: Counter[str] = Counter()
     for evento in alertas(ruta):
         f = fase(evento["alert"])
         por_fase[f] += 1
         por_origen[(evento["src_ip"], f)] += 1
+        por_mensaje[evento["alert"]["signature"]] += 1
 
     lineas = [f"{'FASE':<16}{'ALERTAS':>8}"]
     lineas += [f"{f:<16}{n:>8}" for f, n in por_fase.most_common()]
     lineas += ["", f"{'ORIGEN':<16}{'FASE':<16}{'ALERTAS':>8}"]
     lineas += [f"{origen:<16}{f:<16}{n:>8}" for (origen, f), n in sorted(por_origen.items())]
+    lineas += ["", f"{'ALERTAS':>8}  MENSAJE"]
+    lineas += [f"{n:>8}  {mensaje}" for mensaje, n in por_mensaje.most_common()]
     return "\n".join(lineas) + "\n"
 
 
 def main() -> None:
-    args = argparse.ArgumentParser(description="Resume las alertas de Suricata por fase y por origen.")
+    args = argparse.ArgumentParser(description="Resume las alertas de Suricata por fase, por origen y por mensaje.")
     args.add_argument("salida", nargs="?", help="fichero donde guardar el resumen (si no, se muestra en pantalla)")
     args.add_argument("--eve", default="salidas/suricata/eve.json", help="registro de Suricata que se resume")
     a = args.parse_args()

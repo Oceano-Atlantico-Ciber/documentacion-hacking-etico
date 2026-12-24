@@ -28,7 +28,7 @@
 <tr><td><code>alertas.txt</code></td><td>El resumen que guarda <code>etiquetar.py</code> después de probar tu regla (paso 4).</td></tr>
 <tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>etiquetar.py</code>, <code>web/</code>, <code>.gitignore</code> y <code>salidas/.gitkeep</code>, tal como los deja <code>preparar.py</code>.</td></tr>
 </tbody></table></div>
-<p><code>alertas.txt</code> tiene dos tablas: las alertas por fase y las alertas por origen. Con otros datos, se parece a esto:</p>
+<p><code>alertas.txt</code> tiene tres tablas: las alertas por fase, por origen y por mensaje. Con otros datos, se parece a esto:</p>
 <div class="cmd"><pre><code>FASE             ALERTAS
 ENUMERACION            7
 RECONOCIMIENTO         2
@@ -36,7 +36,12 @@ RECONOCIMIENTO         2
 ORIGEN          FASE             ALERTAS
 172.28.0.3      ENUMERACION            4
 172.28.0.4      ENUMERACION            3
-172.28.0.4      RECONOCIMIENTO         2</code></pre></div>
+172.28.0.4      RECONOCIMIENTO         2
+
+ ALERTAS  MENSAJE
+       4  ENUMERACION sonda HTTP de nmap
+       3  ENUMERACION peticion con curl
+       2  RECONOCIMIENTO ping</code></pre></div>
 
 <h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
 <p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
@@ -97,12 +102,12 @@ Get-Content alertas.txt</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>python3 etiquetar.py alertas.txt
 cat alertas.txt</code></pre></div>
-<p><code>etiquetar.py</code> resume por fase y por origen las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
-<p>Compáralo con lo que hiciste: la visita al directorio de copias, que expone copias de seguridad de la empresa, no tiene ninguna alerta propia. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
+<p><code>etiquetar.py</code> resume las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
+<p>Compáralo con lo que hiciste: la visita al directorio de copias, que expone copias de seguridad de la empresa, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
 <p>Cada regla tiene un <code>msg</code> (el mensaje de la alerta, que empieza por la fase) y un <code>sid</code>, el número que la identifica: no puede haber dos reglas con el mismo.</p>
 
 <h2 class="step"><span class="n">4</span>Escribe tu regla</h2>
-<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu directorio de copias, y solo entonces. En <a href="../temas/01-clasificacion-de-herramientas.html#ids">4.1</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>etiquetar.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, dentro del escaneo del tema 3.1); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
+<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu directorio de copias, y solo entonces. En <a href="../temas/01-clasificacion-de-herramientas.html#ids">4.1</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>etiquetar.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, que es parte del escaneo del tema <a href="../../03-como-atacan/temas/01-fases-de-un-ataque.html">3.1</a>); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
 <p>Después, reinicia Suricata y espera de nuevo a <code>Engine started</code> (<b>Ctrl+C</b> para salir del registro; <code>--since 1m</code> muestra solo el último minuto, para no confundirte con el arranque anterior). Pide otra vez tu directorio de copias y vuelve a resumir:</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>docker compose restart suricata
@@ -116,7 +121,7 @@ docker compose logs -f --since 1m suricata
 docker compose run --rm curl -s -i http://172.28.0.20/&lt;copias&gt;/
 python3 etiquetar.py alertas.txt
 cat alertas.txt</code></pre></div>
-<p>Tu alerta tiene que aparecer en <code>alertas.txt</code>. Si Suricata no arranca, el registro dice qué línea no entiende.</p>
+<p>El mensaje de tu regla tiene que aparecer en la última tabla de <code>alertas.txt</code>. Suricata va añadiendo alertas al mismo fichero, así que también siguen ahí las de antes. Si Suricata no arranca, el registro dice qué línea no entiende.</p>
 <p class="ia">Si pides la regla a la IA, comprueba cada palabra clave en la <a href="https://docs.suricata.io/en/suricata-7.0.0/rules/intro.html">documentación de reglas de Suricata 7</a> y pruébala antes de darla por buena.</p>
 <p>El corrector levanta su propio laboratorio con tu <code>local.rules</code>, repite la portada, <code>robots.txt</code> y <code>/admin/</code>, y después pide tu directorio de copias. Marca fallo si:</p>
 <ul class="falla">

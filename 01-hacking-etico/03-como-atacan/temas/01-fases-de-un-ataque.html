@@ -19,14 +19,14 @@
 <section class="seccion">
 <h2>Las cinco fases</h2>
 <div class="tabla"><table><thead><tr><th>Fase</th><th>Qué busca</th><th>Ejemplos</th><th>Se practica en</th></tr></thead><tbody>
-<tr><td><b>1. Reconocimiento</b></td><td>Saber qué hay sin tocar el objetivo: personas, dominios, direcciones, tecnologías.</td><td>Buscadores, LinkedIn, registros DNS, Shodan.</td><td>RA3 · Redes y sistemas</td></tr>
+<tr><td><b>1. Reconocimiento</b></td><td>Saber qué hay, casi siempre sin tocar el objetivo: personas, dominios, direcciones, tecnologías.</td><td>Buscadores, LinkedIn, registros DNS, Shodan.</td><td>RA3 · Redes y sistemas</td></tr>
 <tr><td><b>2. Escaneo</b></td><td>Preguntar al objetivo: qué equipos responden, qué puertos, qué servicios y versiones.</td><td>nmap, escáneres de vulnerabilidades.</td><td>RA3 · Redes y sistemas</td></tr>
 <tr><td><b>3. Obtener acceso</b></td><td>Entrar aprovechando un fallo.</td><td>Un exploit, una contraseña débil, un correo con un adjunto.</td><td>RA3 y RA5</td></tr>
 <tr><td><b>4. Mantener el acceso</b></td><td>Poder volver aunque se corrija el fallo por el que entró.</td><td>Crear un usuario, instalar un programa de acceso remoto.</td><td>RA4 · Sistemas comprometidos</td></tr>
 <tr><td><b>5. Borrar huellas</b></td><td>Que nadie note lo que pasó.</td><td>Borrar registros, ocultar ficheros.</td><td>RA4 · Sistemas comprometidos</td></tr>
 </tbody></table></div>
 <div class="flow"><span>1. Reconocimiento</span><i>→</i><span>2. Escaneo</span><i>→</i><span>3. Obtener acceso</span><i>→</i><span>4. Mantener el acceso</span><i>→</i><span>5. Borrar huellas</span></div>
-<p>El reconocimiento puede ser <b>pasivo</b> (sin enviar nada al objetivo: buscadores, redes sociales) o <b>activo</b> (preguntándole directamente). El pasivo no deja rastro en sus sistemas; el activo sí. El escaneo es reconocimiento activo, y por eso en algunos libros y vídeos las dos primeras fases aparecen como una sola.</p>
+<p>El reconocimiento puede ser <b>pasivo</b> (sin enviar nada al objetivo: buscadores, redes sociales) o <b>activo</b> (preguntándole directamente). El pasivo no deja rastro en sus sistemas; el activo sí. El escaneo es reconocimiento activo, y por eso en algunos libros y vídeos las dos primeras fases aparecen como una sola. Dentro del escaneo está la <b>enumeración</b>: pedir una lista de nombres, por ejemplo de carpetas de una web, para ver cuáles existen.</p>
 <p>Lo que hace el atacante una vez dentro (robar datos, cifrar ficheros y pedir rescate) es su <b>objetivo</b>. Hay modelos que lo cuentan como una fase más.</p>
 </section>
 
@@ -65,7 +65,7 @@ quién       cuándo      qué pide                    cómo ha ido (200 sí, 40
 <h2>MITRE ATT&amp;CK</h2>
 <p><a href="https://attack.mitre.org/">ATT&amp;CK</a> es el catálogo de lo que hacen los atacantes reales, ordenado en <b>tácticas</b> (el porqué: acceso inicial, persistencia, evasión…) y <b>técnicas</b> (el cómo), cada una con su identificador:</p>
 <div class="tabla"><table><thead><tr><th>Técnica</th><th>Nombre</th><th>Fase</th></tr></thead><tbody>
-<tr><td><code>T1595</code></td><td>Active Scanning</td><td>Escaneo</td></tr>
+<tr><td><code>T1593</code></td><td>Search Open Websites/Domains</td><td>Reconocimiento</td></tr>
 <tr><td><code>T1566.001</code></td><td>Phishing: Spearphishing Attachment</td><td>Obtener acceso</td></tr>
 <tr><td><code>T1053</code></td><td>Scheduled Task/Job</td><td>Mantener el acceso</td></tr>
 </tbody></table></div>

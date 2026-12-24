@@ -47,7 +47,7 @@
 <tr><td>4. Mantener el acceso</td><td>✓ si vigila lo que sale</td><td>✓ si reconoce la conexión</td><td>✓</td><td>✓ si es en la nube</td><td>✓</td></tr>
 <tr><td>5. Borrar huellas</td><td>—</td><td>—</td><td>✓ en un EDR</td><td>—</td><td>✓ si ya tenía copia</td></tr>
 </tbody></table></div>
-<p>El reconocimiento pasivo no lo ve nadie: ocurre fuera de tus sistemas. Una marca no asegura que la herramienta avise: un IDS reconoce los ataques para los que tiene una regla, y si el tráfico va cifrado ve mucho menos. El SIEM ve lo que le cuentan los demás; por eso, si ya había copiado los registros, el borrado de huellas no le afecta. Ninguna familia basta sola: cada una ve una parte del ataque.</p>
+<p>El reconocimiento pasivo no lo ve nadie: ocurre fuera de tus sistemas. Una marca no asegura que la herramienta avise: un IDS reconoce los ataques para los que tiene una regla, y si el tráfico va cifrado ve mucho menos. El SIEM ve lo que le cuentan los demás: del escaneo se entera porque el cortafuegos y el servidor web lo dejan apuntado. Y si ya había copiado los registros, el borrado de huellas no le afecta. Ninguna familia basta sola: cada una ve una parte del ataque.</p>
 </section>
 
 <section class="seccion" id="ids">
@@ -65,6 +65,7 @@
 <tr><td><code>startswith</code></td><td>El texto tiene que estar al principio de la ruta.</td></tr>
 <tr><td><code>sid</code>, <code>rev</code></td><td>El número de la regla, que no se puede repetir, y su versión.</td></tr>
 </tbody></table></div>
+<p>En otras reglas verás <code>nocase</code> (da igual en mayúsculas o en minúsculas), <code>flags:S</code> (alguien intenta abrir una conexión), <code>threshold</code> (cuántas veces tiene que pasar para avisar) y <code>classtype</code> (una etiqueta para ordenar las alertas).</p>
 <p>Otras reglas no buscan un texto, sino que <b>cuentan</b>. Para un escaneo de puertos se avisa, por ejemplo, si la misma dirección llama a veinte puertos en menos de cinco segundos. Con esas reglas, cuatro ataques contra un servidor de laboratorio quedan así:</p>
 <div class="tabla"><table><thead><tr><th>Ataque</th><th>¿Avisa?</th><th>Por qué</th></tr></thead><tbody>
 <tr><td>Escanear 100 puertos deprisa</td><td><b>Sí</b></td><td>Pasa de sobra de veinte en cinco segundos.</td></tr>

@@ -178,7 +178,7 @@ def u2_e2_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
 def u2_e2(usuario: str) -> Mapping[str, str]:
     trivy, kev, lista = u2_e2_informe(f"{usuario}:ejemplo")
     texto = lambda x: json.dumps(x, indent=2) + "\n"  # noqa: E731
-    ficheros = _copiar("u2-e2", "priorizar.py", "docker-compose.yml", *_api("miniaturas"))
+    ficheros = _copiar("u2-e2", "priorizar.py", "docker-compose.yml", ".gitignore", *_api("miniaturas"))
     ficheros["miniaturas/requirements.txt"] = ficheros["miniaturas/requirements.txt"].format(sobran="\n".join(u2_e2_sobran(usuario)))
     return {**ficheros, "ejemplo/trivy.json": texto(trivy), "ejemplo/kev.json": texto(kev), "ejemplo/esperado.json": texto(lista)}
 

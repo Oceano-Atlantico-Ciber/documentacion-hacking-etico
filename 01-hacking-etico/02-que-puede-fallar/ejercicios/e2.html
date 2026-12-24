@@ -27,7 +27,7 @@
 <div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
 <tr><td><code>priorizar.py</code></td><td>Tu programa. Solo usa la biblioteca estándar de Python.</td></tr>
 <tr><td><code>miniaturas/</code></td><td>El servicio actualizado: <code>requirements.txt</code> y, si hace falta, <code>main.py</code>.</td></tr>
-<tr><td><code>ejemplo/</code>, <code>docker-compose.yml</code></td><td>Tal como los deja <code>preparar.py</code>.</td></tr>
+<tr><td><code>ejemplo/</code>, <code>docker-compose.yml</code>, <code>.gitignore</code></td><td>Tal como los deja <code>preparar.py</code>.</td></tr>
 </tbody></table></div>
 
 <h2 class="step"><span class="n">1</span>Prepara el ejercicio</h2>
@@ -52,7 +52,7 @@ curl.exe -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/
 <div class="cmd"><pre><code>docker run --rm -v "${PWD}/miniaturas:/codigo:ro" aquasec/trivy:0.58.0 fs --scanners vuln --severity HIGH,CRITICAL /codigo
 docker run --rm -v "${PWD}:/codigo" aquasec/trivy:0.58.0 fs --scanners vuln --severity HIGH,CRITICAL --format json --output /codigo/trivy.json /codigo/miniaturas
 curl -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json</code></pre></div>
-<p>La primera orden enseña una tabla para leerla tú. La segunda guarda el mismo informe en <code>trivy.json</code>, para tu programa. Cuando termines, borra <code>trivy.json</code> y <code>kev.json</code>: no se entregan.</p>
+<p>La primera orden enseña una tabla para leerla tú. La segunda guarda el mismo informe en <code>trivy.json</code>, para tu programa. Ninguno de los dos ficheros se entrega: el <code>.gitignore</code> de la plantilla los deja fuera.</p>
 
 <h2 class="step"><span class="n">3</span>Programa priorizar.py</h2>
 <p>Recibe los dos ficheros y escribe en la salida una lista JSON, de lo más urgente a lo menos:</p>
@@ -65,24 +65,25 @@ curl -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/know
 <tr><td><code>cve</code></td><td><code>VulnerabilityID</code></td></tr>
 <tr><td><code>paquete</code>, <code>instalada</code></td><td><code>PkgName</code> e <code>InstalledVersion</code></td></tr>
 <tr><td><code>corregida</code></td><td><code>FixedVersion</code>, o <code>null</code> si todavía no hay corrección.</td></tr>
-<tr><td><code>nota</code></td><td>El <code>V3Score</code> de <code>nvd</code>, dentro de <code>CVSS</code>. Si NVD no da nota, la más alta de las demás fuentes. Si nadie la da, <code>null</code>.</td></tr>
+<tr><td><code>nota</code></td><td>El <code>V3Score</code> de <code>nvd</code>, dentro de <code>CVSS</code>. Si NVD no lo da, el <code>V3Score</code> más alto de las demás fuentes. Si nadie lo da, <code>null</code>, aunque haya nota de otra versión, como <code>V2Score</code> o <code>V40Score</code>.</td></tr>
 <tr><td><code>kev</code></td><td><code>true</code> si el CVE está en el catálogo de CISA, o <code>false</code>.</td></tr>
 </tbody></table></div>
 <p>El orden es este: primero los que están en KEV, porque ya se están usando para atacar. Dentro de cada grupo, de mayor a menor nota, con los que no tienen nota al final. Si dos empatan, por orden alfabético del CVE.</p>
-<p>Mira bien el informe antes de programar. Un mismo aviso puede salir en dos sitios y cuenta una sola vez, y hay resultados que no traen la lista <code>Vulnerabilities</code>.</p>
+<p>Mira bien el informe antes de programar. Un mismo CVE puede salir en dos sitios y cuenta una sola vez, y hay resultados que no traen la lista <code>Vulnerabilities</code>.</p>
 <p>Cuando tu salida coincida con <code>ejemplo/esperado.json</code>, pruébalo con tu informe real. ¿El primero de la lista es el de la nota más alta?</p>
 
 <h2 class="step"><span class="n">4</span>Actualiza el servicio</h2>
-<p>Primero comprueba que funciona. Usa cualquier foto que tengas:</p>
+<p>Primero comprueba que funciona. Copia en <code>ra1/u2-e2</code> cualquier foto que tengas, con el nombre <code>foto.jpg</code>:</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>docker compose up -d --build
-curl.exe --data-binary "@foto.jpg" -o miniatura.png http://localhost:8000/miniatura</code></pre></div>
+curl.exe --data-binary "@foto.jpg" -o miniatura.png -w "%{http_code}\n" http://localhost:8000/miniatura</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>docker compose up -d --build
-curl --data-binary "@foto.jpg" -o miniatura.png http://localhost:8000/miniatura</code></pre></div>
+curl --data-binary "@foto.jpg" -o miniatura.png -w "%{http_code}\n" http://localhost:8000/miniatura</code></pre></div>
+<p>Tiene que salir <code>200</code>, y al abrir <code>miniatura.png</code> tienes que ver tu foto en pequeño. Si no responde, espera unos segundos y repite, porque el servicio está arrancando. Si sale <code>500</code>, <code>miniatura.png</code> no es una imagen: es el mensaje de error.</p>
 <p>Después cambia <code>miniaturas/requirements.txt</code>, con los pasos de <a href="../temas/03-medir-y-priorizar.html#actualizar">2.3</a>:</p>
 <ul>
-<li>Quita las dependencias que el servicio no usa. Lo que no está no hay que parchearlo.</li>
+<li>Quita las dependencias que el servicio no usa. Antes de borrar una, mira <code>main.py</code>, el <code>Dockerfile</code> y si la necesita alguna de las otras.</li>
 <li>Sube las demás hasta que Trivy no saque ningún aviso alto ni crítico, con la versión exacta: <code>paquete==1.2.3</code>.</li>
 <li>Vuelve a construir y prueba otra vez la miniatura. Una versión nueva puede haber quitado algo que el código usaba: <code>docker compose logs miniaturas</code> te dice qué, y las notas de la versión dicen cómo cambiarlo.</li>
 </ul>

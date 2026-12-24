@@ -149,6 +149,13 @@ def pedir_hallazgo(s: Servicio, hallazgo: dict) -> Respuesta:
     return s.pedir(pet["metodo"], pet["ruta"], pet.get("cuerpo"), pet.get("cabeceras") or {})
 
 
+def con_token(hallazgo: dict, viejo: str, nuevo: str) -> dict:
+    """El mismo hallazgo, con el token viejo cambiado por el nuevo allí donde esté."""
+    pet = hallazgo["peticion"]
+    cabeceras = {k: nuevo if v.strip() == viejo else v for k, v in (pet.get("cabeceras") or {}).items()}
+    return {**hallazgo, "peticion": {**pet, "cabeceras": cabeceras}}
+
+
 def iniciar_sesion(s: Servicio, paciente: dict) -> dict[str, str]:
     """La cabecera con el token del paciente de prueba."""
     r = s.pedir("POST", "/sesion", paciente)
@@ -197,15 +204,17 @@ def u2_e1(c: Caso) -> Iterator[str]:
     with servicio(arreglada, "citas", ficheros) as s:
         yield from u2_e1_funciona(s, datos)
     # Cada petición, en una API recién arrancada: una que la tumbe no puede estropear la siguiente.
-    original = u2_e1_original()
+    # El token propio se cambia por uno de la API arreglada: con el viejo, el 401 taparía los fallos que siguen abiertos.
+    original, yo = u2_e1_original(), datos["pacientes"][0]
     for n, h in enumerate(hallazgos, 1):
         with servicio(original, "citas", ficheros) as s:
+            viejo = iniciar_sesion(s, yo)["Authorization"]
             antes = pedir_hallazgo(s, h)
         if antes.codigo not in (0, 200, 201):
             yield f"hallazgo {n}: en la API original, tu petición responde {antes.codigo}; tiene que aprovechar el fallo"
             continue
         with servicio(arreglada, "citas", ficheros) as s:
-            if pedir_hallazgo(s, h) == antes:
+            if pedir_hallazgo(s, con_token(h, viejo, iniciar_sesion(s, yo)["Authorization"])) == antes:
                 yield f"hallazgo {n}: en tu API arreglada, la petición responde lo mismo que en la original"
 
 

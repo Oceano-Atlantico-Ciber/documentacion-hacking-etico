@@ -74,7 +74,7 @@ code .</code></pre></div>
 <p>Tu API lee <code>/datos/alcance.json</code> al arrancar y escucha en el puerto 8000. Tiene dos rutas:</p>
 <div class="tabla"><table><thead><tr><th>Ruta</th><th>Qué hace</th></tr></thead><tbody>
 <tr><td><code>GET /salud</code></td><td>Responde <code>200</code> cuando está lista.</td></tr>
-<tr><td><code>POST /comprobar</code></td><td>Recibe una consulta y responde <code>200</code> con la decisión. Si la dirección o el momento no son válidos, <code>400</code> o <code>422</code>.</td></tr>
+<tr><td><code>POST /comprobar</code></td><td>Recibe una consulta y responde <code>200</code> con la decisión. Si la dirección o el momento no son válidos, <code>400</code> o <code>422</code>. El momento lleva siempre fecha y hora.</td></tr>
 </tbody></table></div>
 <p>Una consulta y su respuesta:</p>
 <div class="cmd"><pre><code>{"ip": "10.20.0.5", "momento": "2027-03-08T09:30", "tecnica": "escaneo"}
@@ -105,6 +105,10 @@ curl http://localhost:8000/salud
 curl -X POST http://localhost:8000/comprobar -H "Content-Type: application/json" \
   -d '{"ip": "192.168.1.20", "momento": "2027-02-03T23:30", "tecnica": "escaneo"}'</code></pre></div>
 <p>Cambia la dirección y el momento por los de tu encargo y prueba los casos difíciles: el datáfono, la madrugada de la última noche, la hora justa de terminar. Con <code>docker compose logs guardian</code> ves los errores.</p>
+<ul>
+<li>Si <code>/salud</code> no responde a la primera, espera unos segundos y repite: la API está arrancando.</li>
+<li>Si cambias <code>alcance.json</code>, lanza <code>docker compose restart guardian</code>, porque tu API solo lo lee al arrancar. Si cambias el código, vuelve a construir con la primera orden.</li>
+</ul>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
 <li><code>alcance.json</code> no es JSON válido, le falta un campo o no tiene el formato de la tabla.</li>

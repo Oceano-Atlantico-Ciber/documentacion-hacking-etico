@@ -1,6 +1,6 @@
 # U4 · E2 · Qué vigilancia necesita {nombre}
 
-{nombre} os ha pedido un plan de vigilancia. Esto es lo que ha contado su responsable:
+{nombre} te ha pedido un plan de vigilancia. Esto es lo que ha contado su responsable:
 
 {necesidades}
 

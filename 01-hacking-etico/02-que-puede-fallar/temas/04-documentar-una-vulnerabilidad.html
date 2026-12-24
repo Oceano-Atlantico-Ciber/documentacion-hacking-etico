@@ -52,7 +52,7 @@
 <tr><td><b>Arreglo</b></td><td>«Mejorar la seguridad».</td><td>«Comprobar que el pedido es del cliente que lo pide y responder <code>404</code> si no lo es».</td></tr>
 </tbody></table></div>
 <p>Un error <code>500</code> es una pista, no una prueba: dice que algo va mal, pero no que alguien pueda aprovecharlo. Sigue hasta que la respuesta enseñe el daño, y para ahí. Con un solo pedido ajeno está demostrado; no hace falta descargarlos todos.</p>
-<p>Después de corregirlo, repite la misma petición. Si ya no funciona, prueba una variante, porque a veces el arreglo solo tapa el caso que habías escrito. Y comprueba que lo que hacía un cliente normal sigue funcionando.</p>
+<p>Después de corregirlo, inicia sesión otra vez y repite la misma petición. Con un token antiguo puedes recibir un <code>401</code> y creer que el fallo está cerrado cuando solo ha caducado tu sesión. Si ya no funciona, prueba una variante, porque a veces el arreglo solo tapa el caso que habías escrito. Y comprueba que lo que hacía un cliente normal sigue funcionando.</p>
 </section>
 
 <section class="seccion ia">

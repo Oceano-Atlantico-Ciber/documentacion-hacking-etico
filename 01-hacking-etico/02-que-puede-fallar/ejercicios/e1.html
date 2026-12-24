@@ -89,7 +89,7 @@ curl "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
 <tr><td><code>titulo</code></td><td>Qué permite el fallo, en una frase.</td></tr>
 <tr><td><code>cwe</code></td><td>El tipo de fallo, como <code>CWE-306</code>. Los más habituales están en <a href="../temas/02-tipos-de-vulnerabilidades.html#fallos">2.2</a>, y todos, en la <a href="https://cwe.mitre.org/">web de CWE</a>.</td></tr>
-<tr><td><code>propiedad</code></td><td>La propiedad que se rompe primero: <code>confidencialidad</code>, <code>integridad</code>, <code>disponibilidad</code> o <code>autenticidad</code>. Si alguien se hace pasar por otro para leer sus datos, lo primero que se rompe es la autenticidad. Tienes más casos en <a href="../temas/01-propiedades.html#primero">2.1</a>.</td></tr>
+<tr><td><code>propiedad</code></td><td>La propiedad que se rompe primero: <code>confidencialidad</code>, <code>integridad</code>, <code>disponibilidad</code> o <code>autenticidad</code>. En <a href="../temas/01-propiedades.html#primero">2.1</a> tienes cómo se decide.</td></tr>
 <tr><td><code>peticion</code></td><td><code>metodo</code>, <code>ruta</code> con sus parámetros, <code>cabeceras</code> y <code>cuerpo</code>, o <code>null</code> si no lleva.</td></tr>
 </tbody></table></div>
 <p>En la ruta no puede haber espacios: escribe <code>%20</code> en su lugar. El token de tu paciente siempre es el mismo en la API original, así que puedes ponerlo tal cual en las cabeceras.</p>
@@ -102,6 +102,7 @@ curl "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
 <li>Una cita nueva siempre lleva el precio del médico. Si el cliente manda otro, lo ignoras o respondes <code>422</code>.</li>
 <li><code>/huecos</code> admite como mucho 31 días. Si piden más, <code>400</code> o <code>422</code>.</li>
 </ul>
+<p>Si cambias cómo se hacen los tokens, el que tenías deja de valer. Antes de repetir una petición, inicia sesión otra vez y usa el token nuevo: con el viejo, el <code>401</code> te haría creer que el fallo está arreglado. En <code>hallazgos.json</code> deja el de la API original; las pruebas lo cambian solas.</p>
 <p>Arregla la causa, no el ataque concreto que has escrito. Prohibir la palabra <code>UNION</code> no cierra una inyección SQL: la cierran los parámetros de la consulta, que ya usa el resto del fichero.</p>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
