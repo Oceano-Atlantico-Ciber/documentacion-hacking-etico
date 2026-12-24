@@ -1,4 +1,4 @@
-"""El laboratorio de Suricata del U4·E2, levantado con las reglas del alumno y con un recorrido fijo.
+"""El laboratorio de Suricata del U4·E1, levantado con las reglas del alumno y con un recorrido fijo.
 
 Nunca se usa el docker-compose.yml del alumno: se monta un laboratorio propio, con la web de la plantilla, y
 del repositorio solo se toma suricata/local.rules. El recorrido repite los pasos del enunciado: primero
@@ -9,7 +9,6 @@ portada, robots.txt y /admin/; después, la visita al directorio de copias de su
 from __future__ import annotations
 
 import json
-import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -17,6 +16,7 @@ from pathlib import Path
 import preparar as p
 
 from .base import Fallo
+from .contenedores import docker, exigir_docker
 
 PROYECTO = "ra1-comprobar-suricata"
 IMAGENES = ("jasonish/suricata:7.0", "nginx:1.27-alpine", "curlimages/curl:8.11.1")
@@ -42,20 +42,8 @@ services:
 PRIMERA = ("/", "/robots.txt", "/admin/")
 
 
-def _docker(*args: str, cwd: Path | None = None, espera: int = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(["docker", *args], cwd=cwd, capture_output=True, text=True, timeout=espera,
-                          encoding="utf-8", errors="replace")
-
-
-def disponible() -> bool:
-    try:
-        return _docker("info", espera=60).returncode == 0
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
-
-
 def cerrar() -> None:
-    _docker("compose", "-p", PROYECTO, "down", "-v", "--remove-orphans", espera=120)
+    docker("compose", "-p", PROYECTO, "down", "-v", "--remove-orphans", espera=120)
 
 
 def _alertas(eve: Path) -> list[dict]:
@@ -83,19 +71,18 @@ def _esperar(condicion, segundos: int) -> bool:
 
 def _visitar(carpeta: Path, rutas: tuple[str, ...]) -> None:
     for ruta in rutas:
-        r = _docker("compose", "run", "--rm", "curl", "-s", "-o", "/dev/null", f"http://web{ruta}", cwd=carpeta, espera=120)
-        if r.returncode:
-            raise Fallo(f"el laboratorio de comprobación no responde ({r.stderr.strip()[-200:]}); avisa al docente")
+        r = docker("compose", "run", "--rm", "curl", "-s", "-o", "/dev/null", f"http://web{ruta}", cwd=carpeta, espera=120)
+        if r.codigo:
+            raise Fallo(f"el laboratorio de comprobación no responde ({r.error.strip()[-200:]}); avisa al docente")
 
 
 def comprobar(reglas: str, usuario: str) -> list[str]:
     """Los fallos de la regla del alumno en un laboratorio nuevo; [] si salta justo con la visita a sus copias."""
-    if not disponible():
-        raise Fallo("Docker no responde: arranca Docker Desktop y vuelve a probar")
-    ruta = p.u4_e2_ruta(usuario)
+    exigir_docker()
+    ruta = p.u4_e1_ruta(usuario)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         carpeta = Path(tmp)
-        for nombre, contenido in p.u4_e2_web(usuario).items():
+        for nombre, contenido in p.u4_e1_web(usuario).items():
             (carpeta / nombre).parent.mkdir(parents=True, exist_ok=True)
             (carpeta / nombre).write_text(contenido, encoding="utf-8", newline="\n")
         (carpeta / "salidas").mkdir()
@@ -104,13 +91,13 @@ def comprobar(reglas: str, usuario: str) -> list[str]:
         (carpeta / "docker-compose.yml").write_text(COMPOSE.format(proyecto=PROYECTO), encoding="utf-8")
         cerrar()
         try:
-            prueba = _docker("run", "--rm", "-v", f"{carpeta}:/r:ro", IMAGENES[0], "-T", "-S", "/r/local.rules", espera=300)
-            if prueba.returncode:
-                errores = [l for l in (prueba.stdout + prueba.stderr).splitlines() if "rror" in l]
+            prueba = docker("run", "--rm", "-v", f"{carpeta}:/r:ro", IMAGENES[0], "-T", "-S", "/r/local.rules", espera=300)
+            if prueba.codigo:
+                errores = [l for l in (prueba.salida + prueba.error).splitlines() if "rror" in l]
                 return ["Suricata no acepta suricata/local.rules: " + (errores[-1].strip() if errores else "revisa la sintaxis")]
-            r = _docker("compose", "up", "-d", "web", "suricata", cwd=carpeta, espera=600)
-            if r.returncode:
-                raise Fallo(f"no arranca el laboratorio de comprobación ({r.stderr.strip()[-200:]}); avisa al docente")
+            r = docker("compose", "up", "-d", "web", "suricata", cwd=carpeta, espera=600)
+            if r.codigo:
+                raise Fallo(f"no arranca el laboratorio de comprobación ({r.error.strip()[-200:]}); avisa al docente")
             eve = carpeta / "salidas" / "eve.json"
             con_curl = lambda: sum(a["alert"]["signature_id"] == 1000004 for a in _alertas(eve))  # noqa: E731
             # Listo cuando una petición con curl deja su alerta de la plantilla (sid 1000004): no depende del texto del registro.
@@ -119,8 +106,8 @@ def comprobar(reglas: str, usuario: str) -> list[str]:
                 _visitar(carpeta, ("/",))
                 _esperar(con_curl, 5)
             if not con_curl():
-                registro = _docker("compose", "logs", "--tail", "8", "suricata", cwd=carpeta)
-                ultimas = " | ".join(l.strip() for l in (registro.stdout + registro.stderr).splitlines()[-4:])
+                registro = docker("compose", "logs", "--tail", "8", "suricata", cwd=carpeta)
+                ultimas = " | ".join(l.strip() for l in (registro.salida + registro.error).splitlines()[-4:])
                 raise Fallo(f"Suricata no anota nada en el laboratorio de comprobación ({ultimas[-300:]}); avisa al docente")
             base = con_curl()
             _visitar(carpeta, PRIMERA)

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.3 · Tipos de auditoría · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">01 · El encargo</a></nav>
+<header>
+<p class="eyebrow">RA1 · El encargo · Tema 3 de 4 · Criterio c</p>
+<h1>Tipos de auditoría</h1>
+<p class="lead">Antes de firmar nada, cliente y auditor acuerdan qué tipo de prueba se hace. Cada tipo responde a una pregunta distinta y tiene un coste distinto.</p>
+<div class="meta"><span>Antes: <a href="02-etica-y-ley.html">1.2 · Ética y ley</a></span><span>Ejercicio: <a href="../ejercicios/e1.html">U1·E1</a></span></div>
+</header>
+
+<section class="seccion">
+<h2>Cuánto sabe el auditor</h2>
+<div class="tabla"><table><thead><tr><th>Tipo</th><th>Qué recibe el auditor</th><th>Qué responde</th><th>Ejemplo del curso</th></tr></thead><tbody>
+<tr><td><b>Caja negra</b></td><td>Nada más que el objetivo: una dirección o un nombre.</td><td>¿Qué puede hacer un atacante de fuera que no sabe nada?</td><td>Hackea el ranking: solo veías lo que enseñaba el navegador.</td></tr>
+<tr><td><b>Caja gris</b></td><td>Algo de información: una cuenta de usuario normal, un esquema de la red.</td><td>¿Qué puede hacer un cliente o un empleado sin privilegios?</td><td>Probar una web con un usuario de prueba que da la empresa.</td></tr>
+<tr><td><b>Caja blanca</b></td><td>Todo: código, configuración, documentación, cuentas de administración.</td><td>¿Qué fallos hay, encuentre o no el camino un atacante?</td><td>Leer el Terraform de la empresa en <a href="../../../00-fundamentos/04-iac/index.html">Terraform y AWS</a>.</td></tr>
+</tbody></table></div>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 170" role="img" aria-label="De caja negra a caja blanca, el auditor recibe cada vez más información del cliente: solo el objetivo, una cuenta normal y un esquema, o todo el código y la configuración">
+<defs><marker id="caj-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="10" width="220" height="110" rx="8"/><text class="tit" x="110" y="36" text-anchor="middle">Caja negra</text>
+<text class="peq" x="110" y="62" text-anchor="middle">Solo el objetivo:</text><text class="mono" x="110" y="84" text-anchor="middle">203.0.113.10</text>
+<rect class="caja" x="250" y="10" width="220" height="110" rx="8"/><text class="tit" x="360" y="36" text-anchor="middle">Caja gris</text>
+<text class="peq" x="360" y="62" text-anchor="middle">El objetivo, más</text><text class="peq" x="360" y="82" text-anchor="middle">una cuenta de usuario normal</text><text class="peq" x="360" y="102" text-anchor="middle">y un esquema de la red</text>
+<rect class="caja-acento" x="500" y="10" width="220" height="110" rx="8"/><text class="tit" x="610" y="36" text-anchor="middle">Caja blanca</text>
+<text class="peq" x="610" y="62" text-anchor="middle">Todo: código, configuración,</text><text class="peq" x="610" y="82" text-anchor="middle">documentación y cuentas</text><text class="peq" x="610" y="102" text-anchor="middle">de administración</text>
+<path class="linea-acento" d="M20 150H700" marker-end="url(#caj-fa)"/><text class="acento fuerte peq" x="360" y="143" text-anchor="middle">cada vez más información del cliente</text>
+</svg>
+<figcaption>Cuanta más información recibe el auditor, menos se parece a un ataque real, pero más fallos encuentra en el mismo tiempo.</figcaption>
+</figure>
+<p>La caja negra se parece más a un ataque real, pero gasta horas en descubrir lo que el cliente ya sabe. La caja blanca encuentra más fallos en menos tiempo. La gris es la más habitual.</p>
+</section>
+
+<section class="seccion">
+<h2>Desde dónde se prueba</h2>
+<ul>
+<li><b>Externa</b>: desde Internet, como cualquiera. Prueba lo que la empresa expone: webs, correo, VPN.</li>
+<li><b>Interna</b>: desde dentro de la red, como un empleado o un equipo ya infectado. Suele encontrar mucho más, porque las redes internas se protegen menos.</li>
+</ul>
+</section>
+
+<section class="seccion">
+<h2>Qué tipo de encargo</h2>
+<div class="tabla"><table><thead><tr><th>Encargo</th><th>Cómo se hace</th><th>Cuándo tiene sentido</th></tr></thead><tbody>
+<tr><td><b>Análisis de vulnerabilidades</b></td><td>Escáneres automáticos que buscan fallos conocidos. No se explota nada.</td><td>A menudo, por ejemplo cada mes. Es barato.</td></tr>
+<tr><td><b>Test de intrusión</b></td><td>Una persona intenta entrar de verdad, encadena fallos y demuestra el impacto.</td><td>Una o dos veces al año, o antes de publicar algo nuevo.</td></tr>
+<tr><td><b>Red team</b></td><td>Simula un atacante concreto durante semanas, sin avisar al equipo que defiende.</td><td>Organizaciones grandes que ya tienen un equipo de defensa y quieren ponerlo a prueba.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué tipo de caja es una prueba en la que te dan un usuario normal y nada más.</li>
+<li>Sabes por qué una empresa pequeña empezaría por un análisis de vulnerabilidades y no por un red team.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Temas de la unidad"><a href="02-etica-y-ley.html">← 1.2 · Ética y ley</a><a href="04-autorizacion-y-alcance.html">1.4 · Autorización y alcance →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+</body>
+</html>

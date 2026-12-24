@@ -1,6 +1,5 @@
 """Comprobaciones públicas de los ejercicios del RA1, las mismas para pruebas.py y para el corrector.
 
-Aquí solo se comprueba el formato y lo que se puede contrastar con fuentes públicas (security.txt, CISA KEV,
-NVD y el laboratorio de Suricata). Las respuestas de los ejercicios con clave las compara el corrector, que
-guarda la clave en el repositorio privado del docente.
+El código del alumno se construye y se ejecuta siempre en contenedores (contenedores.py y suricata.py). Lo que
+daría la solución lo comprueba el corrector, que lo guarda en el repositorio privado del docente.
 """
