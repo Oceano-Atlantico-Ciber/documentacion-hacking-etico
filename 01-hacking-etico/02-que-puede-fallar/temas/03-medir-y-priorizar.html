@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.3 · Medir y priorizar · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">02 · Qué puede fallar</a></nav>
+<header>
+<p class="eyebrow">RA1 · Qué puede fallar · Tema 3 de 4 · Criterio h</p>
+<h1>Medir y priorizar</h1>
+<p class="lead">Un escáner puede sacar cien fallos en una tarde, y nadie arregla cien fallos en una tarde. Aquí aprendes a leer cómo de grave es cada uno, a saber si alguien lo está aprovechando ya y a decidir por cuál empiezas.</p>
+<div class="meta"><span>Antes: <a href="02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a></span><span>Ejercicio: <a href="../ejercicios/e2.html">U2·E2</a></span></div>
+</header>
+
+<section class="seccion" id="cvss">
+<h2>Cómo de grave: CVSS</h2>
+<p class="video" data-video="ra1-2" hidden></p>
+<p>Log4Shell es un fallo de diciembre de 2021 en Log4j, una pieza que usan muchísimos programas en Java para escribir sus registros. Si en el texto que tenía que apuntar aparecía <code>${…}</code>, Log4j no lo copiaba: hacía lo que decía dentro. Bastaba con escribirlo en la casilla del usuario de una web para que el servidor descargara y ejecutara un programa del atacante. Otra vez, un dato que se convierte en orden.</p>
+<p>La nota CVSS va de 0 a 10: <b>baja</b> hasta 3,9; <b>media</b> hasta 6,9; <b>alta</b> hasta 8,9; <b>crítica</b> desde 9,0. Lo importante es el <b>vector</b>, la cadena que explica de dónde sale la nota. El de Log4Shell, en CVSS 3.1:</p>
+<div class="cmd"><pre><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H     → 10,0</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Letra</th><th>Pregunta</th><th>Aquí</th></tr></thead><tbody>
+<tr><td><code>AV</code></td><td>¿Desde dónde se ataca? Red, red adyacente, local o físico.</td><td><code>N</code>: desde Internet.</td></tr>
+<tr><td><code>AC</code></td><td>¿Es difícil? Baja o alta complejidad.</td><td><code>L</code>: fácil.</td></tr>
+<tr><td><code>PR</code></td><td>¿Hacen falta privilegios?</td><td><code>N</code>: ninguno.</td></tr>
+<tr><td><code>UI</code></td><td>¿Tiene que hacer algo la víctima?</td><td><code>N</code>: nada.</td></tr>
+<tr><td><code>S</code></td><td>¿Afecta a más sistemas que el vulnerable?</td><td><code>C</code>: sí, el daño salta a otros componentes.</td></tr>
+<tr><td><code>C</code> <code>I</code> <code>A</code></td><td>Impacto en confidencialidad, integridad y disponibilidad.</td><td><code>H</code>: alto en las tres.</td></tr>
+</tbody></table></div>
+<p>Cada letra cuenta. Si cambias una respuesta del mismo vector, la nota ya no es un diez:</p>
+<div class="tabla"><table><thead><tr><th>Si en Log4Shell…</th><th>Cambia</th><th>Nota</th></tr></thead><tbody>
+<tr><td>la víctima tuviera que pulsar en algo</td><td><code>UI:R</code></td><td>9,6</td></tr>
+<tr><td>el atacante necesitara una cuenta de administrador</td><td><code>PR:H</code></td><td>9,1</td></tr>
+<tr><td>solo se pudieran leer datos, sin saltar a otros sistemas</td><td><code>S:U</code>, <code>I:N</code>, <code>A:N</code></td><td>7,5</td></tr>
+</tbody></table></div>
+<p>CVSS 4.0, la versión actual, separa el impacto en el sistema vulnerable (<code>VC</code>, <code>VI</code>, <code>VA</code>) del impacto en otros sistemas (<code>SC</code>, <code>SI</code>, <code>SA</code>) y añade <code>AT</code>, condiciones previas del ataque. En NVD verás las dos versiones según el CVE.</p>
+<p class="note">En el texto, las notas llevan coma decimal (9,8), como se escribe en español. En un fichero JSON van con punto y sin comillas: <code>9.8</code>.</p>
+</section>
+
+<section class="seccion" id="kev">
+<h2>¿Lo están aprovechando ya?</h2>
+<p>La nota dice cómo de grave sería, no si está pasando. Para priorizar se usan otras dos fuentes:</p>
+<ul>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>: el catálogo de vulnerabilidades que se sabe que se están explotando. Si un CVE está en KEV, se parchea antes que cualquier otro.</li>
+<li><a href="https://www.first.org/epss/">EPSS</a>: la probabilidad de que un CVE se explote en los próximos 30 días, calculada con datos reales.</li>
+</ul>
+<p>Imagina que un escáner saca estos tres avisos en la clínica y esta tarde solo da tiempo a arreglar uno:</p>
+<div class="tabla"><table><thead><tr><th>Orden</th><th>Aviso</th><th>Nota</th><th>¿En KEV?</th><th>Por qué va ahí</th></tr></thead><tbody>
+<tr><td>1</td><td>El programa de la VPN</td><td>7,2</td><td>Sí</td><td>Ya hay gente atacando con él.</td></tr>
+<tr><td>2</td><td>El servidor de la intranet</td><td>9,8</td><td>No</td><td>Es el más grave de los que todavía no se están usando.</td></tr>
+<tr><td>3</td><td>El visor de imágenes</td><td>8,1</td><td>No</td><td>Va después del 9,8.</td></tr>
+</tbody></table></div>
+<p>Empezar por el siete puede parecer raro. Es como arreglar antes la puerta que alguien está empujando que la que tiene peor cerradura.</p>
+<p>La ficha de cada CVE está en <a href="https://nvd.nist.gov/">NVD</a>. También se puede pedir a su API (la dirección que devuelve los datos en JSON, para programas):</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>$r = Invoke-RestMethod "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228"
+$r.vulnerabilities[0].cve.metrics.cvssMetricV31.cvssData
+$r.vulnerabilities[0].cve.weaknesses.description</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228" | python3 -m json.tool | less</code></pre></div>
+</section>
+
+<section class="seccion" id="actualizar">
+<h2>Actualizar sin romper nada</h2>
+<p>Un programa lleva dentro piezas de otros, que son sus <b>dependencias</b>. En un proyecto de Python están en <code>requirements.txt</code>, y un escáner como Trivy compara sus versiones con la lista de fallos conocidos. Cada aviso trae lo que necesitas para decidir:</p>
+<pre><code>Library   Vulnerability    Severity   Installed Version   Fixed Version
+ejemplo   CVE-2099-00001   CRITICAL   2.1.0               2.1.7, 3.0.2</code></pre>
+<p>Aquí hay dos versiones corregidas. La <code>2.1.7</code> cambia lo mínimo; la <code>3.0.2</code> cambia el primer número, y eso suele avisar de que algo que usabas puede haber desaparecido.</p>
+<ol>
+<li><b>Quita lo que no se usa.</b> Si ningún fichero lo importa, no hace falta actualizarlo: se borra.</li>
+<li><b>Sube una versión y fíjala exacta</b>, como <code>ejemplo==2.1.7</code>. Así todos los equipos instalan lo mismo.</li>
+<li><b>Prueba lo que hacía antes.</b> Un servicio sin avisos que no funciona no le sirve a nadie.</li>
+<li><b>Si se rompe, lee el error.</b> Busca en las notas de la versión qué ha cambiado y cómo se escribe ahora.</li>
+<li><b>Vuelve a escanear.</b> Una dependencia puede traer otras, y el aviso puede estar en ellas.</li>
+</ol>
+<p>Lo más difícil de Log4Shell no era instalar la versión nueva, sino saber que tenías Log4j, porque venía dentro de programas hechos por otros. La lista de todas las piezas de un programa se llama <b>SBOM</b>, y Trivy también sabe hacerla.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes por qué un CVE con nota 7 que está en KEV va antes que uno con nota 9 que no lo está.</li>
+<li>Sabes leer un vector CVSS y decir qué letra lo hace más grave.</li>
+<li>Sabes por qué conviene quitar las dependencias que no se usan y fijar la versión exacta de las demás.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Temas de la unidad"><a href="02-tipos-de-vulnerabilidades.html">← 2.2 · Tipos de vulnerabilidades</a><a href="04-documentar-una-vulnerabilidad.html">2.4 · Documentar una vulnerabilidad →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/videos.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

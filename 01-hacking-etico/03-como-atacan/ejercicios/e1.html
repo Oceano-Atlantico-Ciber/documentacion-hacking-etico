@@ -55,7 +55,7 @@ code detector.py</code></pre></div>
 <p>El tipo que aparece en los inicios de sesión dice cómo se entró: el tipo 2 es con el teclado del propio equipo y el tipo 10, a distancia, por escritorio remoto. Los eventos <code>7045</code> y <code>1102</code> no guardan la dirección, solo la cuenta que lo hizo.</p>
 
 <h2 class="step"><span class="n">3</span>Investiga primero a mano</h2>
-<p>Antes de programar, entiende qué pasó. Cambia <code>&lt;ip&gt;</code> por la dirección que te parezca sospechosa:</p>
+<p>Antes de programar, entiende qué pasó. Sigue el método de <a href="../temas/01-fases-de-un-ataque.html#registros">3.1</a>: cuenta, quédate con lo que no encaja y busca qué hizo antes y después. Cambia <code>&lt;ip&gt;</code> por la dirección que te parezca sospechosa:</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>$r = Import-Csv registro.csv -Encoding UTF8
 $r | Where-Object Id -eq 5152 | Group-Object Ip | Select-Object Count, Name
@@ -98,7 +98,7 @@ grep -E ',&lt;ip&gt;,|,(4720|7045|1102),' registro.csv</code></pre></div>
 <tr><td><code>registro_borrado</code></td><td>Fecha y hora del <code>1102</code>.</td></tr>
 <tr><td><code>pasos</code></td><td>Lo que hizo, en orden: el primer puerto que escaneó, su primer intento de entrar, la cuenta que creó, el servicio que instaló y el borrado. Cada paso lleva su fase del tema 3.1, su técnica de <a href="https://attack.mitre.org/">ATT&amp;CK</a> y la hora en la que empezó.</td></tr>
 </tbody></table></div>
-<p>Si el atacante no consigue entrar, los campos de lo que no hizo son <code>null</code> y solo hay dos pasos. Si no hay ataque, todo es <code>null</code>, los intentos son <code>0</code> y <code>pasos</code> es una lista vacía. ATT&amp;CK tiene una técnica distinta para la fuerza bruta y para el rociado de contraseñas: tu programa tiene que poner la que toca.</p>
+<p>Si el atacante no consigue entrar, los campos de lo que no hizo son <code>null</code> y solo hay dos pasos. Si no hay ataque, todo es <code>null</code>, los intentos son <code>0</code> y <code>pasos</code> es una lista vacía. ATT&amp;CK tiene una técnica distinta para la <a href="../temas/02-tipos-de-ataques.html#contrasenas">fuerza bruta y para el rociado</a>: tu programa tiene que poner la que toca. En <a href="../temas/01-fases-de-un-ataque.html#attack">3.1</a> tienes cómo se busca una técnica.</p>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
 <li><code>detector.py</code> termina con error, tarda más de 30 segundos o no escribe solo JSON.</li>

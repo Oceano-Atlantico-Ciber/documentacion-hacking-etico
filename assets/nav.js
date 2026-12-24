@@ -104,7 +104,8 @@
         ["Temas", "01-hacking-etico/02-que-puede-fallar/index.html#temas", [
           ["2.1 · Las propiedades de la seguridad", "01-hacking-etico/02-que-puede-fallar/temas/01-propiedades.html"],
           ["2.2 · Tipos de vulnerabilidades", "01-hacking-etico/02-que-puede-fallar/temas/02-tipos-de-vulnerabilidades.html"],
-          ["2.3 · Documentar una vulnerabilidad", "01-hacking-etico/02-que-puede-fallar/temas/03-documentar-una-vulnerabilidad.html"],
+          ["2.3 · Medir y priorizar", "01-hacking-etico/02-que-puede-fallar/temas/03-medir-y-priorizar.html"],
+          ["2.4 · Documentar una vulnerabilidad", "01-hacking-etico/02-que-puede-fallar/temas/04-documentar-una-vulnerabilidad.html"],
         ]],
         ["Ejercicios", "01-hacking-etico/02-que-puede-fallar/index.html#ejercicios", [
           ["Caso real · PHP2Shell", "01-hacking-etico/02-que-puede-fallar/ejercicios/php2shell.html"],

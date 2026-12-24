@@ -18,9 +18,10 @@
 
 <section class="seccion">
 <h2>Los documentos</h2>
+<p class="video" data-video="ra1-1" hidden></p>
 <dl class="ficha">
 <dt>Contrato</dt><dd>El acuerdo comercial: qué se hace, cuánto cuesta, confidencialidad y responsabilidad si algo falla. Incluye el tratamiento de datos personales.</dd>
-<dt>Carta de autorización</dt><dd>Una página firmada por alguien con poder para autorizar (gerencia o dirección, no el técnico de turno) que dice que el auditor puede probar esos sistemas en esas fechas. Se lleva encima: es lo que se enseña si alguien pregunta.</dd>
+<dt>Carta de autorización</dt><dd>Una página firmada por alguien con poder para autorizar (gerencia o dirección, no el técnico de turno) que dice que el auditor puede probar esos sistemas en esas fechas. Se lleva encima: es lo que se enseña si alguien pregunta. Tienes un ejemplo <a href="#carta">más abajo</a>.</dd>
 <dt>Alcance</dt><dd>La lista exacta de lo que entra y lo que no: direcciones IP, dominios, aplicaciones, oficinas.</dd>
 <dt>Reglas del encargo</dt><dd>Cómo se puede probar: técnicas permitidas y prohibidas, horario, qué hacer con lo que se encuentre. En inglés, <i>rules of engagement</i>.</dd>
 </dl>
@@ -64,6 +65,55 @@
 </figure>
 </section>
 
+<section class="seccion" id="redes">
+<h2>Cómo se escribe una red entera</h2>
+<p>Una dirección IP son cuatro números. Para no escribir una a una todas las de una oficina se usa la notación <b>CIDR</b>: una dirección, una barra y cuántos bits no cambian. Cada número de la dirección ocupa 8 bits, así que un <code>/24</code> deja fijos los tres primeros.</p>
+<div class="tabla"><table><thead><tr><th>Se escribe</th><th>Qué abarca</th><th>Direcciones</th></tr></thead><tbody>
+<tr><td><code>192.168.10.0/24</code></td><td>De <code>192.168.10.0</code> a <code>192.168.10.255</code></td><td>256</td></tr>
+<tr><td><code>192.168.10.0/25</code></td><td>De <code>192.168.10.0</code> a <code>192.168.10.127</code>, la primera mitad</td><td>128</td></tr>
+<tr><td><code>192.168.10.64/28</code></td><td>De <code>192.168.10.64</code> a <code>192.168.10.79</code></td><td>16</td></tr>
+<tr><td><code>192.168.10.20</code></td><td>Solo ese equipo. Es lo mismo que <code>192.168.10.20/32</code></td><td>1</td></tr>
+</tbody></table></div>
+<p>No hace falta calcularlo a mano: casi todos los lenguajes traen una biblioteca que sabe si una dirección pertenece a una red. En Python se llama <code>ipaddress</code>:</p>
+<div class="cmd"><pre><code>import ipaddress
+
+red = ipaddress.ip_network("192.168.10.0/25")
+print(ipaddress.ip_address("192.168.10.90") in red)     # True
+print(ipaddress.ip_address("192.168.10.200") in red)    # False</code></pre></div>
+<p class="note">No compares direcciones como si fueran texto. <code>192.168.100.5</code> empieza por <code>192.168.10</code> y no es de la red <code>192.168.10.0/24</code>.</p>
+</section>
+
+<section class="seccion" id="decidir">
+<h2>¿Puedo hacer esta prueba?</h2>
+<p>Un alcance bien escrito no deja dudas: con las mismas preguntas, dos personas llegan a la misma respuesta. Estas son para el alcance del diagrama, con la red <code>192.168.10.0/24</code>, el datáfono y la centralita fuera, y las noches del 1 al 12 de febrero de 22:00 a 06:00:</p>
+<div class="tabla"><table><thead><tr><th>Qué quieres probar</th><th>¿Puedes?</th><th>Por qué</th></tr></thead><tbody>
+<tr><td>El correo, <code>192.168.10.11</code>, el 3 a las 23:00</td><td><b>Sí</b></td><td>Está dentro, no está excluido y es una noche del encargo.</td></tr>
+<tr><td>El datáfono, <code>192.168.10.200</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es de la red, pero está en la lista de lo que no se toca. Lo excluido gana siempre.</td></tr>
+<tr><td>Un equipo en <code>192.168.11.5</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es otra red. Que la hayas encontrado durante la prueba no la mete en el alcance.</td></tr>
+<tr><td>La web, <code>192.168.10.10</code>, el 3 a las 12:00</td><td><b>No</b></td><td>A esa hora están trabajando.</td></tr>
+<tr><td>La web, el 13 a las 03:00</td><td><b>Sí</b></td><td>Es el final de la noche del 12, que es la última.</td></tr>
+<tr><td>La web, el 1 a las 03:00</td><td><b>No</b></td><td>Es el final de la noche del 31 de enero, y el encargo empieza la noche del 1.</td></tr>
+</tbody></table></div>
+<p>Los dos últimos casos son los que más confunden. Cuando el horario cruza la medianoche, pregúntate siempre qué día <b>empezó</b> esa noche.</p>
+</section>
+
+<section class="seccion" id="carta">
+<h2>Una carta de autorización</h2>
+<p>El alcance completo puede ir en un anexo. La carta es corta, para que la entienda cualquiera que te pregunte qué haces ahí:</p>
+<pre><code>AUTORIZACIÓN PARA UNA PRUEBA DE SEGURIDAD
+
+Carmen Soto, directora de Clínica Ejemplo SL, autoriza a Lucía Gómez a probar
+la seguridad de los sistemas del anexo 1, del 1 al 12 de febrero de 2027,
+de 22:00 a 06:00.
+
+Las técnicas permitidas y prohibidas están en el anexo 2. La auditora no
+copiará datos personales y entregará su informe solo a la gerencia.
+
+Emergencias durante la prueba: Raúl Pino, 611 222 333.
+
+Firma y fecha</code></pre>
+</section>
+
 <section class="seccion" id="terceros">
 <h2>Lo que no es del cliente</h2>
 <p>El cliente solo puede autorizar lo que es suyo. Si su web está en un alojamiento web (hosting) contratado a otra empresa, su correo en Microsoft 365 o sus servidores en AWS, una parte es del proveedor:</p>
@@ -79,10 +129,22 @@
 <p>Todo lo que hagas en el curso cabe en un alcance: tu propio equipo, los contenedores de los laboratorios y, en clase, la dirección que proyecte el docente durante la práctica. Nada más: ni la red del instituto ni las webs de otros.</p>
 </section>
 
+<section class="seccion">
+<h2>Si algo se tuerce durante la prueba</h2>
+<ol>
+<li>Para en cuanto notes que un equipo no responde o que has tocado algo que no debías.</li>
+<li>Llama al contacto de emergencia. No esperes a la mañana ni intentes arreglarlo por tu cuenta.</li>
+<li>Apunta qué estabas haciendo, contra qué dirección y a qué hora.</li>
+<li>No borres nada: tus propios registros demuestran qué has hecho y qué no.</li>
+</ol>
+<p>Haz lo mismo si descubres que alguien ya había entrado antes que tú. Deja de probar, avisa y conserva lo que has visto.</p>
+</section>
+
 <section class="seccion check">
 <h2>Comprobación</h2>
 <ul>
 <li>Sabes qué campos tiene que tener un alcance y por qué cada uno.</li>
+<li>Sabes decir si una dirección, a una hora concreta, entra en el alcance, también de madrugada.</li>
 <li>Sabes qué parte de una web alojada en la nube puede autorizar el cliente y qué parte no.</li>
 </ul>
 </section>
@@ -91,5 +153,7 @@
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>
 </div>
 <script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+<script src="../../../assets/videos.js" defer></script>
 </body>
 </html>

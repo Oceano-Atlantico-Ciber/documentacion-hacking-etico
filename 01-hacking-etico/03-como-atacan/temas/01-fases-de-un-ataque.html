@@ -26,8 +26,34 @@
 <tr><td><b>5. Borrar huellas</b></td><td>Que nadie note lo que pasó.</td><td>Borrar registros, ocultar ficheros.</td><td>RA4 · Sistemas comprometidos</td></tr>
 </tbody></table></div>
 <div class="flow"><span>1. Reconocimiento</span><i>→</i><span>2. Escaneo</span><i>→</i><span>3. Obtener acceso</span><i>→</i><span>4. Mantener el acceso</span><i>→</i><span>5. Borrar huellas</span></div>
-<p>El reconocimiento puede ser <b>pasivo</b> (sin enviar nada al objetivo: buscadores, redes sociales) o <b>activo</b> (preguntándole directamente). El pasivo no deja rastro en sus sistemas; el escaneo sí.</p>
+<p>El reconocimiento puede ser <b>pasivo</b> (sin enviar nada al objetivo: buscadores, redes sociales) o <b>activo</b> (preguntándole directamente). El pasivo no deja rastro en sus sistemas; el activo sí. El escaneo es reconocimiento activo, y por eso en algunos libros y vídeos las dos primeras fases aparecen como una sola.</p>
 <p>Lo que hace el atacante una vez dentro (robar datos, cifrar ficheros y pedir rescate) es su <b>objetivo</b>. Hay modelos que lo cuentan como una fase más.</p>
+</section>
+
+<section class="seccion" id="registros">
+<h2>Un ataque contado por sus registros</h2>
+<p class="video" data-video="ra1-3" hidden></p>
+<p>Casi todo lo que pasa en un servidor queda escrito en algún <b>registro</b> (en inglés, <i>log</i>): un fichero con una línea por suceso. Este ataque es de un laboratorio y dura veinticinco segundos. El servidor guarda dos ficheros, uno con las páginas que se piden y otro con los inicios de sesión. Una línea del primero se lee así:</p>
+<pre><code>10.20.0.11  [01:57:44]  "GET /citas.html HTTP/1.1"  200
+quién       cuándo      qué pide                    cómo ha ido (200 sí, 403 prohibido, 404 no existe)</code></pre>
+<p>Leer miles de líneas de arriba abajo no funciona. Se empieza por <b>contar</b>: cuántas peticiones hace cada dirección y cuántas fallan. Aquí hay tres direcciones con una o dos peticiones, y la <code>10.20.0.66</code> con veinticuatro, dieciocho de ellas a páginas que no existen. Quien navega pulsa en enlaces que funcionan; quien pide dieciocho páginas que no existen está probando. A partir de ahí solo se sigue a esa dirección:</p>
+<div class="tabla"><table><thead><tr><th>Hora</th><th>Lo que queda escrito</th><th>Qué significa</th><th>Fase</th></tr></thead><tbody>
+<tr><td>01:58:07</td><td><code>GET /nmaplowercheck… 404</code></td><td>Es Nmap, que se presenta con su nombre.</td><td>Escaneo</td></tr>
+<tr><td>01:58:07</td><td><code>GET /admin 404</code><br><code>GET /login 404</code><br><code>GET /backup/ 403</code></td><td>Prueba nombres de una lista. El 403 le dice que <code>/backup/</code> existe.</td><td>Escaneo</td></tr>
+<tr><td>01:58:09</td><td><code>GET /backup/web.zip 200</code></td><td>Se lleva una copia olvidada de la web, con una contraseña dentro.</td><td>Obtener acceso</td></tr>
+<tr><td>01:58:15</td><td><code>Failed password for root</code><br><code>Failed password for invalid user admin</code></td><td>Prueba esa contraseña con varios usuarios.</td><td>Obtener acceso</td></tr>
+<tr><td>01:58:23</td><td><code>Accepted password for recepcion</code></td><td>Acierta: recepción usaba la misma contraseña en los dos sitios.</td><td>Obtener acceso</td></tr>
+<tr><td>01:58:23</td><td><code>new user: name=soporte2</code><br><code>add 'soporte2' to group 'sudo'</code></td><td>Crea su propia cuenta de administrador, con un nombre que no llama la atención.</td><td>Mantener el acceso</td></tr>
+<tr><td>01:58:26</td><td><code>COMMAND=/usr/bin/truncate -s 0 /var/log/auth.log</code></td><td>Vacía el registro de inicios de sesión.</td><td>Borrar huellas</td></tr>
+</tbody></table></div>
+<p>Si vació el registro, ¿por qué se puede leer? Porque el servidor enviaba una copia de cada línea a otro equipo en cuanto se escribía. El atacante borró el original y no llegó a la copia.</p>
+<p>De aquí salen tres ideas que sirven para cualquier investigación:</p>
+<ul>
+<li><b>Una línea suelta casi nunca es una prueba.</b> Una contraseña mal escrita la tiene cualquiera. Lo que delata al atacante es la serie: muchos fallos seguidos desde la misma dirección y, después, un acierto.</li>
+<li><b>Hay que descartar lo normal.</b> El informático también crea cuentas y hay equipos de Internet que escanean a todo el mundo y no vuelven. Antes de acusar, mira si lo hizo la misma dirección o la misma cuenta que atacó.</li>
+<li><b>Si encuentras una fase, busca las de antes y las de después.</b> Con una cuenta nueva, pregunta quién la creó, con qué cuenta había entrado y desde dónde.</li>
+</ul>
+<p>En Windows pasa lo mismo, pero cada suceso lleva un número, el <b>identificador de evento</b>: por ejemplo, <code>4624</code> es un inicio de sesión correcto y <code>4625</code>, uno fallido.</p>
 </section>
 
 <section class="seccion">
@@ -43,12 +69,23 @@
 <tr><td><code>T1566.001</code></td><td>Phishing: Spearphishing Attachment</td><td>Obtener acceso</td></tr>
 <tr><td><code>T1053</code></td><td>Scheduled Task/Job</td><td>Mantener el acceso</td></tr>
 </tbody></table></div>
-<p>Las subtécnicas llevan un punto y tres cifras: <code>T1566.001</code>. Los informes de incidentes y las herramientas de defensa usan estos identificadores para hablar todos de lo mismo. Para buscar una técnica, usa el buscador de la web de ATT&amp;CK o pregunta a tu IA y comprueba la respuesta en la web.</p>
+<p>Las tácticas de ATT&amp;CK son más que las cinco fases, pero encajan bien: <i>Reconnaissance</i> y <i>Discovery</i> van con el reconocimiento y el escaneo; <i>Initial Access</i> y <i>Credential Access</i>, con obtener acceso; <i>Persistence</i>, con mantenerlo; y las técnicas de borrar registros están entre las que sirven para no ser detectado.</p>
+<p>Las subtécnicas llevan un punto y tres cifras: <code>T1566.001</code>. Los informes de incidentes y las herramientas de defensa usan estos identificadores para hablar todos de lo mismo.</p>
+<h3>Cómo encontrar una técnica</h3>
+<p>Supón que en un equipo aparece una tarea programada que ejecuta un programa cada noche:</p>
+<ol>
+<li><b>Descríbelo en inglés y en pocas palabras</b>, por lo que hace: <i>scheduled task</i>. Búscalo en la <a href="https://attack.mitre.org/">web de ATT&amp;CK</a>.</li>
+<li><b>Lee la descripción</b> y comprueba que cuenta lo que has visto. Aquí sale <code>T1053</code>, <i>Scheduled Task/Job</i>.</li>
+<li><b>Mira si hay una subtécnica más exacta.</b> Dentro hay una para cada sistema; la de las tareas de Windows es <code>T1053.005</code>. Si no estás seguro de cuál es, la técnica general es correcta.</li>
+<li><b>Comprueba la táctica.</b> <i>Persistence</i> confirma que encaja con mantener el acceso.</li>
+</ol>
+<p>A veces un hecho encaja en dos técnicas, porque se puede mirar por lo que instala el atacante o por cómo consigue que se quede. Elige la que mejor describa lo que ves en el registro. Si preguntas a una IA, abre después la página de la técnica: se equivoca a menudo con los números.</p>
 </section>
 
 <section class="seccion check">
 <h2>Comprobación</h2>
 <ul>
+<li>Sabes por dónde empezar con un registro de miles de líneas y por qué un fallo suelto no es un ataque.</li>
 <li>Sabes en qué fase está buscar en LinkedIn los nombres de los empleados, y si deja rastro en los sistemas de la empresa.</li>
 <li>Sabes leer un identificador de ATT&amp;CK y encontrar su técnica.</li>
 </ul>
@@ -58,5 +95,6 @@
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>
 </div>
 <script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/videos.js" defer></script>
 </body>
 </html>

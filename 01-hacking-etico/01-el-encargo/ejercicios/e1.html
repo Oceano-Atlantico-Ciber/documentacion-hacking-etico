@@ -89,7 +89,8 @@ code .</code></pre></div>
 <tr><td>5</td><td>La jornada está entre <code>inicio</code> y <code>fin</code>, los dos incluidos.</td><td><code>fuera_de_fechas</code></td></tr>
 </tbody></table></div>
 <p>Si se cumplen las cinco, <code>permitido</code> es <code>true</code> y el motivo es <code>permitido</code>.</p>
-<p>El horario puede cruzar la medianoche. En ese caso, la madrugada cuenta como parte de la jornada que empezó la tarde anterior: si trabajas de 20:00 a 07:00, las 03:00 del martes son de la jornada del lunes. El diagrama de <a href="../temas/04-autorizacion-y-alcance.html#campos">1.4</a> te ayuda a verlo.</p>
+<p>Una dirección de <code>dentro</code> o de <code>fuera</code> puede ser un equipo o una red entera. En <a href="../temas/04-autorizacion-y-alcance.html#redes">1.4</a> tienes cómo se escriben y cómo se comprueba si un equipo pertenece a una red.</p>
+<p>El horario puede cruzar la medianoche. En ese caso, la madrugada cuenta como parte de la jornada que empezó la tarde anterior: si trabajas de 20:00 a 07:00, las 03:00 del martes son de la jornada del lunes. Los casos resueltos de <a href="../temas/04-autorizacion-y-alcance.html#decidir">1.4</a> te ayudan a verlo.</p>
 <p class="note">No escribas en el código ninguna dirección, fecha ni hora de tu encargo. El corrector arranca tu API también con los alcances de otros clientes, y alguno trabaja de día.</p>
 
 <h2 class="step"><span class="n">4</span>Pregúntale</h2>

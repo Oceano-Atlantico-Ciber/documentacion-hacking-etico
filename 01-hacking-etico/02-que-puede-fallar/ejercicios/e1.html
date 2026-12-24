@@ -13,7 +13,7 @@
 <h1>U2·E1 · Ataca y arregla la API de citas</h1>
 <p class="lead">La clínica te da el código de la API de citas de sus pacientes. Tiene seis fallos. Encuéntralos, demuéstralos con una petición que los aproveche y arréglalos sin romper nada de lo que ya funcionaba.</p>
 <dl class="ficha">
-<dt>Teoría</dt><dd><a href="../temas/01-propiedades.html">2.1 · Las propiedades de la seguridad</a>, <a href="../temas/02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a> y <a href="../temas/03-documentar-una-vulnerabilidad.html">2.3 · Documentar una vulnerabilidad</a></dd>
+<dt>Teoría</dt><dd><a href="../temas/01-propiedades.html">2.1 · Las propiedades de la seguridad</a>, <a href="../temas/02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a> y <a href="../temas/04-documentar-una-vulnerabilidad.html">2.4 · Documentar una vulnerabilidad</a></dd>
 <dt>Repasas</dt><dd><a href="../../../00-fundamentos/03-api-rest/temas/04-seguridad.html">API 4 · Seguridad</a> y <a href="../../../00-fundamentos/02-docker/index.html">Docker</a></dd>
 <dt>Aprendes</dt><dd>A reconocer un fallo en el código, a demostrarlo, a ponerle nombre y a cerrarlo de verdad.</dd>
 <dt>Criterios</dt><dd>d, f, h</dd>
@@ -73,7 +73,7 @@ curl "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
 <p>FastAPI también te da una página para probar todas las rutas: <a href="http://localhost:8000/docs">http://localhost:8000/docs</a>.</p>
 
 <h2 class="step"><span class="n">3</span>Encuentra los seis fallos</h2>
-<p>Lee <code>citas/main.py</code> ruta a ruta y hazte estas preguntas:</p>
+<p>Los fallos son del mismo tipo que los de la tienda de <a href="../temas/02-tipos-de-vulnerabilidades.html#fallos">2.2</a>. Lee <code>citas/main.py</code> ruta a ruta y hazte estas preguntas:</p>
 <ul>
 <li>¿Qué dato de la petición acaba dentro de una consulta SQL?</li>
 <li>¿Quién comprueba que lo que pides es tuyo?</li>
@@ -88,8 +88,8 @@ curl "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
 <h2 class="step"><span class="n">4</span>Escribe los hallazgos</h2>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
 <tr><td><code>titulo</code></td><td>Qué permite el fallo, en una frase.</td></tr>
-<tr><td><code>cwe</code></td><td>El tipo de fallo, como <code>CWE-306</code>. Búscalo en la <a href="https://cwe.mitre.org/">web de CWE</a>.</td></tr>
-<tr><td><code>propiedad</code></td><td>La propiedad que se rompe primero: <code>confidencialidad</code>, <code>integridad</code>, <code>disponibilidad</code> o <code>autenticidad</code>. Si alguien se hace pasar por otro para leer sus datos, lo primero que se rompe es la autenticidad.</td></tr>
+<tr><td><code>cwe</code></td><td>El tipo de fallo, como <code>CWE-306</code>. Los más habituales están en <a href="../temas/02-tipos-de-vulnerabilidades.html#fallos">2.2</a>, y todos, en la <a href="https://cwe.mitre.org/">web de CWE</a>.</td></tr>
+<tr><td><code>propiedad</code></td><td>La propiedad que se rompe primero: <code>confidencialidad</code>, <code>integridad</code>, <code>disponibilidad</code> o <code>autenticidad</code>. Si alguien se hace pasar por otro para leer sus datos, lo primero que se rompe es la autenticidad. Tienes más casos en <a href="../temas/01-propiedades.html#primero">2.1</a>.</td></tr>
 <tr><td><code>peticion</code></td><td><code>metodo</code>, <code>ruta</code> con sus parámetros, <code>cabeceras</code> y <code>cuerpo</code>, o <code>null</code> si no lleva.</td></tr>
 </tbody></table></div>
 <p>En la ruta no puede haber espacios: escribe <code>%20</code> en su lugar. El token de tu paciente siempre es el mismo en la API original, así que puedes ponerlo tal cual en las cabeceras.</p>
@@ -139,7 +139,7 @@ cd ra1/u2-e1
 docker compose down</code></pre></div>
 <p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
 
-<nav class="ejercicios" aria-label="Ejercicios de la unidad"><a href="../temas/03-documentar-una-vulnerabilidad.html">← 2.3 · Documentar una vulnerabilidad</a><a href="e2.html">U2·E2 · ¿Qué parche va primero? →</a></nav>
+<nav class="ejercicios" aria-label="Ejercicios de la unidad"><a href="../temas/04-documentar-una-vulnerabilidad.html">← 2.4 · Documentar una vulnerabilidad</a><a href="e2.html">U2·E2 · ¿Qué parche va primero? →</a></nav>
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>
 </main>
 <script src="../../../assets/nav.js" defer></script>

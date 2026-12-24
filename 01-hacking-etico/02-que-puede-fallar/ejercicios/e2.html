@@ -13,7 +13,7 @@
 <h1>U2·E2 · ¿Qué parche va primero?</h1>
 <p class="lead">El servicio que hace miniaturas de las fotos de los pacientes lleva años sin actualizarse y Trivy saca decenas de avisos. Escribe un programa que diga cuál va primero y actualiza el servicio sin que deje de funcionar.</p>
 <dl class="ficha">
-<dt>Teoría</dt><dd><a href="../temas/02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a></dd>
+<dt>Teoría</dt><dd><a href="../temas/03-medir-y-priorizar.html">2.3 · Medir y priorizar</a></dd>
 <dt>Repasas</dt><dd><a href="../../../00-fundamentos/02-docker/index.html">Docker</a>, con el escáner Trivy</dd>
 <dt>Aprendes</dt><dd>A priorizar por lo que se está explotando de verdad y no solo por la nota, y a actualizar dependencias sin miedo.</dd>
 <dt>Criterios</dt><dd>f, h</dd>
@@ -80,7 +80,7 @@ curl.exe --data-binary "@foto.jpg" -o miniatura.png http://localhost:8000/miniat
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>docker compose up -d --build
 curl --data-binary "@foto.jpg" -o miniatura.png http://localhost:8000/miniatura</code></pre></div>
-<p>Después cambia <code>miniaturas/requirements.txt</code>:</p>
+<p>Después cambia <code>miniaturas/requirements.txt</code>, con los pasos de <a href="../temas/03-medir-y-priorizar.html#actualizar">2.3</a>:</p>
 <ul>
 <li>Quita las dependencias que el servicio no usa. Lo que no está no hay que parchearlo.</li>
 <li>Sube las demás hasta que Trivy no saque ningún aviso alto ni crítico, con la versión exacta: <code>paquete==1.2.3</code>.</li>

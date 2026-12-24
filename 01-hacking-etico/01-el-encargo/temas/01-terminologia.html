@@ -60,13 +60,26 @@
 </section>
 
 <section class="seccion">
+<h2>Todo junto, en la clínica</h2>
+<p>Una clínica dental guarda las fichas de sus pacientes en un servidor. Dentro de su página web se ha quedado olvidada una copia de seguridad con una contraseña, y esa misma contraseña abre el servidor.</p>
+<ul>
+<li>El <b>activo</b> son las fichas de los pacientes.</li>
+<li>Hay dos <b>vulnerabilidades</b>: la copia olvidada y la contraseña repetida.</li>
+<li>La <b>amenaza</b> es cualquiera que se dedique a buscar copias olvidadas en páginas web.</li>
+<li>El <b>vector de ataque</b> es la web: la copia se descarga con un navegador.</li>
+<li>El <b>riesgo</b> es alto, porque encontrarla es fácil (probabilidad) y las fichas son datos de salud (impacto).</li>
+</ul>
+<p>Si la clínica borra la copia, el riesgo baja, pero la contraseña repetida sigue ahí. Por eso se apuntan todos los fallos, no solo el que ha servido para entrar.</p>
+</section>
+
+<section class="seccion">
 <h2>Las tres siglas</h2>
 <div class="tabla"><table><thead><tr><th>Sigla</th><th>Qué es</th><th>Ejemplo</th></tr></thead><tbody>
 <tr><td><b>CVE</b></td><td>El número de un fallo concreto en un producto concreto. Lo asigna una autoridad (CNA) y es público.</td><td>CVE-2021-44228, Log4Shell en Apache Log4j.</td></tr>
 <tr><td><b>CWE</b></td><td>El tipo de debilidad, sin producto. Sirve para aprender y para buscar cómo se corrige.</td><td>CWE-89, inyección SQL.</td></tr>
 <tr><td><b>CVSS</b></td><td>La nota de gravedad de un CVE, de 0 a 10, con un vector que explica de dónde sale.</td><td>10.0 para Log4Shell.</td></tr>
 </tbody></table></div>
-<p>Un fallo de un programa hecho en clase no tiene CVE, pero sí CWE. En <a href="../../02-que-puede-fallar/temas/02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a> se leen las notas CVSS letra a letra.</p>
+<p>Un fallo de un programa hecho en clase no tiene CVE, pero sí CWE. En <a href="../../02-que-puede-fallar/temas/03-medir-y-priorizar.html">2.3 · Medir y priorizar</a> se leen las notas CVSS letra a letra.</p>
 </section>
 
 <section class="seccion check">

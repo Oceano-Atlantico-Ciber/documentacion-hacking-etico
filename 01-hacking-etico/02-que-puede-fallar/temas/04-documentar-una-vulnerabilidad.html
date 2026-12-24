@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.4 · Documentar una vulnerabilidad · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">02 · Qué puede fallar</a></nav>
+<header>
+<p class="eyebrow">RA1 · Qué puede fallar · Tema 4 de 4 · Criterio h</p>
+<h1>Documentar una vulnerabilidad</h1>
+<p class="lead">Un fallo que no se documenta bien no se corrige. Todos los fallos del curso, los del juego del primer día y los de productos reales, se describen con la misma ficha.</p>
+<div class="meta"><span>Antes: <a href="03-medir-y-priorizar.html">2.3 · Medir y priorizar</a></span><span>Ejemplo resuelto: <a href="../ejercicios/php2shell.html">PHP2Shell</a></span><span>Ejercicio: <a href="../ejercicios/e1.html">U2·E1</a></span></div>
+</header>
+
+<section class="seccion">
+<h2>Las cuatro preguntas</h2>
+<p>Antes de la ficha, cualquier hallazgo responde a cuatro preguntas. Con el juego de la presentación:</p>
+<div class="tabla"><table><thead><tr><th>Pregunta</th><th>Ejemplo con Hackea el ranking</th></tr></thead><tbody>
+<tr><td>¿Dónde está?</td><td>En la ruta de la API que recibe la puntuación.</td></tr>
+<tr><td>¿Cuál es el fallo?</td><td>El servidor se fía de un dato que decide el cliente.</td></tr>
+<tr><td>¿Qué permite?</td><td>Alterar la integridad del ranking.</td></tr>
+<tr><td>¿Cómo se corrige?</td><td>El servidor calcula la puntuación y comprueba quién pide qué.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="ficha">
+<h2>La ficha</h2>
+<p>Para un fallo de un producto, la ficha reúne lo que necesita quien tiene que parchearlo. Esta es la de Log4Shell:</p>
+<div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th><th>En Log4Shell</th></tr></thead><tbody>
+<tr><td>Identificación</td><td>El CVE, el producto y el componente. Un fallo de un programa propio no tiene CVE y se identifica por su CWE.</td><td>CVE-2021-44228, en Apache Log4j 2 (<code>log4j-core</code>).</td></tr>
+<tr><td>Tipo</td><td>De diseño, de configuración, de software o humana, y su CWE.</td><td>De software. CWE-917: un texto de fuera acaba ejecutándose como una expresión.</td></tr>
+<tr><td>Gravedad</td><td>La nota CVSS, su versión y su vector.</td><td>10,0 en CVSS 3.1. El vector está en <a href="03-medir-y-priorizar.html#cvss">2.3</a>.</td></tr>
+<tr><td>Impacto</td><td>Qué propiedades rompe.</td><td>Confidencialidad, integridad y disponibilidad: el atacante controla el servidor.</td></tr>
+<tr><td>Versiones</td><td>Las afectadas y la que lo corrige.</td><td>De la 2.0-beta9 a la 2.14.1. Se corrigió en la 2.15.0, pero después aparecieron fallos parecidos: la recomendación es la 2.17.1 o posterior.</td></tr>
+<tr><td>Explotación</td><td>Si hay ataques reales, desde cuándo y quién lo dice.</td><td>Sí. CISA lo añadió a KEV el 10 de diciembre de 2021.</td></tr>
+<tr><td>Defensa</td><td>Lo que corrige el fallo, separado de lo que solo reduce el riesgo mientras tanto.</td><td>Corrige: actualizar. Reduce: que el servidor no pueda conectarse a cualquier sitio de Internet.</td></tr>
+<tr><td>Fuentes</td><td>Las oficiales primero: el fabricante, NVD y CISA.</td><td><a href="https://logging.apache.org/security.html">Apache</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">NVD</a> y <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="hallazgo">
+<h2>Un hallazgo que se entiende y se puede repetir</h2>
+<p>Cuando el fallo lo encuentras tú, lo más importante es que otra persona pueda comprobarlo sin preguntarte nada. Sigue con la tienda de <a href="02-tipos-de-vulnerabilidades.html#fallos">2.2</a>:</p>
+<div class="tabla"><table><thead><tr><th></th><th>No ayuda</th><th>Ayuda</th></tr></thead><tbody>
+<tr><td><b>Título</b></td><td>«Fallo en los pedidos».</td><td>«Un cliente puede leer los pedidos de otro». Dice quién hace qué.</td></tr>
+<tr><td><b>Prueba</b></td><td>«He cambiado el número y sale otro».</td><td>La petición exacta: <code>GET /pedidos/42</code> con la sesión del cliente de prueba, que solo tiene el 41.</td></tr>
+<tr><td><b>Resultado</b></td><td>«Da un error raro».</td><td>Responde <code>200</code> con el nombre y la dirección de otra persona. Se ve el daño.</td></tr>
+<tr><td><b>Arreglo</b></td><td>«Mejorar la seguridad».</td><td>«Comprobar que el pedido es del cliente que lo pide y responder <code>404</code> si no lo es».</td></tr>
+</tbody></table></div>
+<p>Un error <code>500</code> es una pista, no una prueba: dice que algo va mal, pero no que alguien pueda aprovecharlo. Sigue hasta que la respuesta enseñe el daño, y para ahí. Con un solo pedido ajeno está demostrado; no hace falta descargarlos todos.</p>
+<p>Después de corregirlo, repite la misma petición. Si ya no funciona, prueba una variante, porque a veces el arreglo solo tapa el caso que habías escrito. Y comprueba que lo que hacía un cliente normal sigue funcionando.</p>
+</section>
+
+<section class="seccion ia">
+<h2>La IA y las fichas</h2>
+<p>Una IA rellena una ficha en segundos, y a menudo se inventa la nota o el CWE. Úsala para entender el fallo y comprueba cada dato en NVD o en el catálogo de CISA.</p>
+</section>
+
+<nav class="temas" aria-label="Temas de la unidad"><a href="03-medir-y-priorizar.html">← 2.3 · Medir y priorizar</a><a href="../ejercicios/e1.html">U2·E1 · Ataca y arregla la API de citas →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+</body>
+</html>
