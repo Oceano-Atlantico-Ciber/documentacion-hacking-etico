@@ -55,7 +55,7 @@ code LEEME.md</code></pre></div>
 <div class="cmd"><pre><code>curl.exe -s https://github.com/.well-known/security.txt</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>curl -s https://github.com/.well-known/security.txt</code></pre></div>
-<p>Fíjate en el formato: una línea por campo, <code>Campo: valor</code>, y comentarios con <code>#</code>. Los campos están en el <a href="https://www.rfc-editor.org/rfc/rfc9116">RFC 9116</a>. GitHub añade alguno propio, como <code>Hiring</code>, que no es del estándar: no lo copies.</p>
+<p>Fíjate en el formato: una línea por campo, <code>Campo: valor</code>, y comentarios con <code>#</code>. Los campos están en el <a href="https://www.rfc-editor.org/rfc/rfc9116">RFC 9116</a>. Algunos son opcionales, como <code>Hiring</code>, que enlaza a las ofertas de trabajo en seguridad: el tuyo no lo necesita.</p>
 
 <h2 class="step"><span class="n">3</span>Escribe el de tu empresa</h2>
 <div class="cmd"><pre><code>mkdir web/.well-known
@@ -79,7 +79,7 @@ docker compose down</code></pre></div>
 <li>Falta <code>web/.well-known/security.txt</code>, o tiene líneas que no son <code>Campo: valor</code>.</li>
 <li>Falta <code>Contact</code>, <code>Policy</code> o <code>Canonical</code> con los valores de tu <code>LEEME.md</code>, o <code>Preferred-Languages</code> con <code>es</code>.</li>
 <li>No hay un solo <code>Expires</code>, no es RFC 3339 o no es una fecha futura de dentro de menos de un año.</li>
-<li>Hay campos que no son del RFC 9116.</li>
+<li>Hay campos que no están en el registro oficial de <code>security.txt</code>.</li>
 </ul>
 
 <h2 class="step"><span class="n">5</span>Pruébalo en tu equipo</h2>

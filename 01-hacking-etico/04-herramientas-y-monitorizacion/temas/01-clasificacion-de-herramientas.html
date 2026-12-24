@@ -43,11 +43,11 @@
 <div class="tabla"><table><thead><tr><th>Fase (tema 3.2)</th><th>Cortafuegos</th><th>IDS/IPS</th><th>Antivirus/EDR</th><th>Registro de la nube</th><th>SIEM</th></tr></thead><tbody>
 <tr><td>1. Reconocimiento pasivo</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td>2. Escaneo</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>✓</td></tr>
-<tr><td>3. Obtener acceso</td><td>—</td><td>—</td><td>✓</td><td>✓ si es en la nube</td><td>✓</td></tr>
-<tr><td>4. Mantener el acceso</td><td>—</td><td>—</td><td>✓</td><td>✓ si es en la nube</td><td>✓</td></tr>
-<tr><td>5. Borrar huellas</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓ si ya tenía copia</td></tr>
+<tr><td>3. Obtener acceso</td><td>✓ si es un WAF</td><td>✓ si conoce el ataque</td><td>✓</td><td>✓ si es en la nube</td><td>✓</td></tr>
+<tr><td>4. Mantener el acceso</td><td>✓ si vigila lo que sale</td><td>✓ si reconoce la conexión</td><td>✓</td><td>✓ si es en la nube</td><td>✓</td></tr>
+<tr><td>5. Borrar huellas</td><td>—</td><td>—</td><td>✓ en un EDR</td><td>—</td><td>✓ si ya tenía copia</td></tr>
 </tbody></table></div>
-<p>El reconocimiento pasivo no lo ve nadie: ocurre fuera de tus sistemas. El SIEM ve lo que le cuentan los demás; por eso, si ya había copiado los registros, el borrado de huellas no le afecta. Ninguna familia basta sola: cada una ve una parte del ataque.</p>
+<p>El reconocimiento pasivo no lo ve nadie: ocurre fuera de tus sistemas. Una marca no asegura que la herramienta avise: un IDS reconoce los ataques para los que tiene una regla, y si el tráfico va cifrado ve mucho menos. El SIEM ve lo que le cuentan los demás; por eso, si ya había copiado los registros, el borrado de huellas no le afecta. Ninguna familia basta sola: cada una ve una parte del ataque.</p>
 </section>
 
 <section class="seccion check">
