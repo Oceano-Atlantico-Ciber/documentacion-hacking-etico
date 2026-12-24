@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">03 · Vulnerabilidades y ataques</a></nav>
 
 <h1>U3·E3 · El registro de un incidente</h1>
-<p class="lead">Una ferretería encontró sus servidores cifrados un lunes. Con el registro de eventos del servidor, reconstruye qué hizo el atacante, fase a fase, y pon a cada paso su técnica de MITRE ATT&amp;CK.</p>
+<p class="lead">Una ferretería descubrió un lunes que alguien había entrado en su servidor y había borrado el registro. Por suerte, el SIEM, el sistema que junta los registros de todos los equipos, guardaba una copia. Con ella, reconstruye qué hizo el atacante, fase a fase, y pon a cada paso su técnica de MITRE ATT&amp;CK.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/02-fases-de-un-ataque.html">3.2 · Fases de un ataque</a> y <a href="../temas/04-tipos-de-ataques.html">3.4 · Tipos de ataques</a></dd>
 <dt>Aprendes</dt><dd>A seguir los pasos de un atacante en un registro de eventos y a nombrarlos con ATT&amp;CK.</dd>
@@ -57,7 +57,7 @@ code respuestas.json</code></pre></div>
 python3 ../documentacion-hacking-etico/01-hacking-etico/preparar.py u3-e3
 cd ra1/u3-e3
 code respuestas.json</code></pre></div>
-<p><code>registro.csv</code> es distinto para cada alumno: otro atacante, otras cuentas, otras horas. Es una tabla en texto, un evento por línea, con esta cabecera y filas como esta:</p>
+<p><code>registro.csv</code> es la copia que guardó el SIEM, así que conserva lo que el atacante borró en el servidor. Es distinta para cada alumno: otro atacante, otras cuentas, otras horas. Es una tabla en texto, un evento por línea, con esta cabecera y filas como esta:</p>
 <div class="cmd"><pre><code>Fecha,Origen,Id,Ip,Usuario,Mensaje
 2026-11-01 08:07:31,Seguridad,4624,10.0.0.23,marta,"Inicio de sesión correcto (tipo 2)"</code></pre></div>
 

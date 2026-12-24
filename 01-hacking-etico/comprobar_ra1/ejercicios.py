@@ -22,7 +22,7 @@ from .base import Caso, Fallo, normal, palabras, tabla, vacio
 Comprobacion = Callable[[Caso], Iterator[str]]
 
 FIGURAS = {"hacking etico", "hacktivismo", "ciberdelito"}
-ARTICULOS = {"ninguno", "197 bis", "197 ter", "264", "264 bis"}
+ARTICULOS = {"ninguno", "197", "197 bis", "197 ter", "264", "264 bis"}
 TIPOS_FALLO = {"no", "autorizacion", "objetivos", "fechas", "tecnicas", "datos", "terceros"}
 PROPIEDADES = {"confidencialidad", "integridad", "disponibilidad", "autenticidad"}
 CAJAS = {"caja negra", "caja gris", "caja blanca"}
@@ -137,7 +137,7 @@ def u1_e2(c: Caso) -> Iterator[str]:
             yield "security.txt: Expires tiene que ser una fecha futura de dentro de menos de un año"
     if conocidos := set(campos) - {"contact", "expires", "encryption", "acknowledgments", "preferred-languages",
                                    "canonical", "policy", "hiring", "csaf"}:
-        yield f"security.txt: campos que no son de RFC 9116: {', '.join(sorted(conocidos))}"
+        yield f"security.txt: campos que no están en el registro oficial de security.txt: {', '.join(sorted(conocidos))}"
 
 
 # --- U2 · Permisos y alcance ------------------------------------------------------------------
