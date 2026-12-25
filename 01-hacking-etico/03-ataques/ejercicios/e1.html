@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Detectar ataques en un registro · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">03 · Ataques</a></nav>
+
+<h1>E1 · Detectar ataques en un registro</h1>
+<p class="lead">Alguien ha entrado de madrugada en el servidor de una ferretería y ha borrado el registro. Por suerte, el SIEM, el sistema que junta los registros de todos los equipos, guardaba una copia. Averigua qué pasó y programa un detector que lo encuentre solo la próxima vez.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-fases-de-un-ataque.html">Ataques 1 · Fases de un ataque</a> y <a href="../temas/02-tipos-de-ataques.html">Ataques 2 · Tipos de ataques</a></dd>
+<dt>Aprendes</dt><dd>A seguir a un atacante por el registro, fase a fase, y a convertir lo que has visto en una regla que sirva para otros ataques.</dd>
+<dt>Criterios</dt><dd>e, g</dd>
+<dt>Trabajas en</dt><dd><code>ra1/u3-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra1-u3-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha, para las pruebas</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra1/u3-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>detector.py</code></td><td>Tu programa. Solo usa la biblioteca estándar de Python.</td></tr>
+<tr><td><code>registro.csv</code></td><td>Tal como lo deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el ejercicio</h2>
+<p>Desde tu repositorio de entregas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/01-hacking-etico/preparar.py u3-e1
+cd ra1/u3-e1
+code detector.py</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/01-hacking-etico/preparar.py u3-e1
+cd ra1/u3-e1
+code detector.py</code></pre></div>
+<p><code>registro.csv</code> es distinto para cada alumno. Tiene un evento por línea:</p>
+<div class="cmd"><pre><code>Fecha,Origen,Id,Ip,Usuario,Mensaje
+2026-11-01 08:07:31,Seguridad,4624,10.0.0.23,marta,"Inicio de sesión correcto (tipo 2)"</code></pre></div>
+
+<h2 class="step"><span class="n">2</span>Conoce los eventos</h2>
+<div class="tabla"><table><thead><tr><th>Id</th><th>Qué registra</th></tr></thead><tbody>
+<tr><td><code>5152</code> / <code>5156</code></td><td>El cortafuegos bloquea o permite una conexión.</td></tr>
+<tr><td><code>4625</code> / <code>4624</code></td><td>Un inicio de sesión falla o funciona.</td></tr>
+<tr><td><code>4720</code> / <code>4732</code></td><td>Se crea una cuenta, o se añade una cuenta a un grupo.</td></tr>
+<tr><td><code>7045</code></td><td>Se instala un servicio.</td></tr>
+<tr><td><code>1102</code></td><td>Alguien borra el registro de auditoría.</td></tr>
+</tbody></table></div>
+<p>El tipo que aparece en los inicios de sesión dice cómo se entró: el tipo 2 es con el teclado del propio equipo y el tipo 10, a distancia, por escritorio remoto. Los eventos <code>7045</code> y <code>1102</code> no guardan la dirección, solo la cuenta que lo hizo.</p>
+
+<h2 class="step"><span class="n">3</span>Investiga primero a mano</h2>
+<p>Antes de programar, entiende qué pasó. Sigue el método de <a href="../temas/01-fases-de-un-ataque.html#registros">Ataques 1</a>: cuenta, quédate con lo que no encaja y busca qué hizo antes y después. Cambia <code>&lt;ip&gt;</code> por la dirección que te parezca sospechosa:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>$r = Import-Csv registro.csv -Encoding UTF8
+$r | Where-Object Id -eq 5152 | Group-Object Ip | Select-Object Count, Name
+$r | Where-Object Id -eq 4625 | Group-Object Ip | Sort-Object Count -Descending | Select-Object Count, Name
+$r | Where-Object { $_.Ip -eq "&lt;ip&gt;" -or $_.Id -in 4720,7045,1102 } | Format-Table -AutoSize -Wrap</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>grep ',5152,' registro.csv | cut -d, -f4 | sort | uniq -c
+grep ',4625,' registro.csv | cut -d, -f4 | sort | uniq -c | sort -rn
+grep -E ',&lt;ip&gt;,|,(4720|7045|1102),' registro.csv</code></pre></div>
+<p>Vas a encontrar cosas que parecen un ataque y no lo son: un equipo de Internet que escanea puertos y se va, empleados que se equivocan de contraseña, y el informático de la empresa, que crea una cuenta y un servicio. Tu detector no puede confundirse con ellos.</p>
+
+<h2 class="step"><span class="n">4</span>Programa el detector</h2>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py detector.py registro.csv</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 detector.py registro.csv</code></pre></div>
+<p>Hay ataque si una misma dirección falla <b>10 o más</b> inicios de sesión. El detector escribe un objeto JSON como este, de otro incidente. Las técnicas del ejemplo no son las de verdad:</p>
+<div class="cmd"><pre><code>{
+  "ataque": "fuerza_bruta",
+  "ip_atacante": "192.0.2.50",
+  "intentos_fallidos": 12,
+  "primer_acceso": "2026-05-10 03:14:07",
+  "cuenta_usada": "ana",
+  "cuenta_creada": "mantenimiento7",
+  "servicio_instalado": "EjemploRemote",
+  "registro_borrado": "2026-05-10 04:02:51",
+  "pasos": [
+    {"fase": "escaneo", "tecnica": "T1234", "momento": "2026-05-10 02:50:00"},
+    {"fase": "obtener acceso", "tecnica": "T1234.001", "momento": "2026-05-10 03:13:02"},
+    {"fase": "mantener el acceso", "tecnica": "T1234", "momento": "2026-05-10 03:20:41"},
+    {"fase": "mantener el acceso", "tecnica": "T1234", "momento": "2026-05-10 03:31:15"},
+    {"fase": "borrar huellas", "tecnica": "T1234", "momento": "2026-05-10 04:02:51"}
+  ]
+}</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
+<tr><td><code>ataque</code></td><td><code>fuerza_bruta</code> si prueba muchas contraseñas con una sola cuenta. <code>rociado</code> si prueba unas pocas con muchas cuentas. En estos registros basta con mirar si falla con una cuenta o con más de una. <code>null</code> si no hay ataque.</td></tr>
+<tr><td><code>intentos_fallidos</code></td><td>Cuántos <code>4625</code> hay desde su dirección.</td></tr>
+<tr><td><code>primer_acceso</code>, <code>cuenta_usada</code></td><td>Fecha y hora de su <code>4624</code>, y la cuenta con la que entró.</td></tr>
+<tr><td><code>cuenta_creada</code>, <code>servicio_instalado</code></td><td>El nombre de la cuenta y el del servicio que dejó.</td></tr>
+<tr><td><code>registro_borrado</code></td><td>Fecha y hora del <code>1102</code>.</td></tr>
+<tr><td><code>pasos</code></td><td>Lo que hizo, en orden: el primer puerto que escaneó, su primer intento de entrar, la cuenta que creó, el servicio que instaló y el borrado. Cada paso lleva su fase, como en Ataques 1, su técnica de <a href="https://attack.mitre.org/">ATT&amp;CK</a> y la hora en la que empezó.</td></tr>
+</tbody></table></div>
+<p>Si el atacante no consigue entrar, los campos de lo que no hizo son <code>null</code> y solo hay dos pasos. Si no hay ataque, todo es <code>null</code>, los intentos son <code>0</code> y <code>pasos</code> es una lista vacía. </p>
+<p>En <a href="../temas/01-fases-de-un-ataque.html#attack">Ataques 1</a> tienes cómo se busca una técnica. Vale la general, como <code>T1234</code>, o la subtécnica, como <code>T1234.001</code>. Si pones la subtécnica, tiene que ser la de ese ataque: la <a href="../temas/02-tipos-de-ataques.html#contrasenas">fuerza bruta y el rociado</a> no tienen la misma. El servicio se puede clasificar por el programa que instala o por cómo se queda en el equipo, y las dos formas valen.</p>
+<p>El corrector marca fallo si:</p>
+<ul class="falla">
+<li><code>detector.py</code> termina con error, tarda más de 30 segundos o no escribe solo JSON.</li>
+<li>Un dato no coincide con tu registro.</li>
+<li>Se equivoca con otros registros: un ataque de fuerza bruta, uno de rociado, uno que no consigue entrar y un día sin ataques.</li>
+<li>Una técnica no es la de ese paso. Solo lo mira el corrector.</li>
+</ul>
+
+<h2 class="step"><span class="n">5</span>Pruébalo en tu equipo</h2>
+<p>Guarda tu trabajo en un commit, porque las pruebas solo ven lo que está en commits, y lanza las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra1/u3-e1
+git commit -m "feat(ra1-u3-e1): detector de ataques en el registro"
+py ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u3-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra1/u3-e1
+git commit -m "feat(ra1-u3-e1): detector de ataques en el registro"
+python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u3-e1</code></pre></div>
+<p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas usan tu registro y cuatro más. El corrector genera otros ocho, distintos en cada corrección.</p>
+
+<h2 class="step"><span class="n">6</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">7</span>Etiqueta</h2>
+<p>Cuando la fila <code>U3-E1</code> salga sin fallos:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra1-u3-e1 -m "RA1 u3-e1 resuelto"
+git push origin entrega-ra1-u3-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
+
+<nav class="ejercicios" aria-label="Páginas de Ataques"><a href="../temas/02-tipos-de-ataques.html">← Ataques 2 · Tipos de ataques</a><a href="../temas/03-clearnet-deep-dark-web.html">Ataques 3 · ClearNet, Deep Web y Dark Web →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

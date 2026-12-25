@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitorización 3 · Elegir herramientas según la organización · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Monitorización</a></nav>
+<header>
+<p class="eyebrow">RA1 · Monitorización 3 de 3 · Criterio i</p>
+<h1>Elegir herramientas según la organización</h1>
+<p class="lead">Una tienda con tres ordenadores no vigila igual que un banco. La herramienta correcta es la que alguien va a mirar: una alerta que nadie lee no protege a nadie.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e2.html">E2</a></span></div>
+</header>
+
+<section class="seccion">
+<h2>Las cuatro preguntas</h2>
+<ol>
+<li><b>¿Qué hay que proteger?</b> Datos de salud, pagos o servicios públicos piden más que un catálogo de productos.</li>
+<li><b>¿Dónde está?</b> En equipos propios, en la nube, en servicios como Microsoft 365. Cada sitio se vigila con herramientas distintas.</li>
+<li><b>¿Quién mira las alertas?</b> Sin nadie de sistemas, la herramienta tiene que funcionar sola o con un servicio externo.</li>
+<li><b>¿A qué obliga la ley?</b> El sector público aplica el Esquema Nacional de Seguridad (ENS). La directiva europea NIS2 amplía las obligaciones a los sectores esenciales y a muchas empresas medianas, pero cada país tiene que convertirla en una ley propia. Comprueba en el <a href="https://www.boe.es">BOE</a> si la española ya se ha publicado.</li>
+</ol>
+</section>
+
+<section class="seccion">
+<h2>De pequeña a grande</h2>
+<div class="tabla"><table><thead><tr><th>Organización</th><th>Lo habitual</th><th>Lo que no tiene sentido</th></tr></thead><tbody>
+<tr><td><b>Autónomo o microempresa</b>, sin informático</td><td>El antivirus/EDR que trae el sistema bien configurado, el cortafuegos del router y los avisos de seguridad del correo en la nube.</td><td>Un SIEM o un IDS que nadie va a mirar.</td></tr>
+<tr><td><b>Pyme</b> con alguien de sistemas a tiempo parcial</td><td>EDR gestionado desde una consola, cortafuegos con registro y un escáner de vulnerabilidades de vez en cuando.</td><td>Montar un SOC propio.</td></tr>
+<tr><td><b>Empresa mediana</b> con equipo de sistemas</td><td>Todo lo anterior y un SIEM que junte los registros, o un SOC gestionado que lo vigile.</td><td>Herramientas sueltas sin nadie que relacione sus alertas.</td></tr>
+<tr><td><b>Empresa en la nube</b> con desarrollo propio</td><td>El registro de la nube (CloudTrail, GuardDuty), analizadores de código en cada cambio y EDR en los equipos.</td><td>Vigilar solo la red de la oficina cuando el negocio está en AWS.</td></tr>
+<tr><td><b>Grande o sector regulado</b></td><td>SOC propio o contratado 24 horas, SIEM, IDS/IPS, EDR en todo, red team periódico.</td><td>Depender de que alguien mire una consola en horario de oficina.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="elegir">
+<h2>Cómo se elige, con un ejemplo</h2>
+<p>Una tienda online de diez personas tiene 100 € al mes y 4 horas a la semana de su informático. Ha contado tres problemas:</p>
+<div class="tabla"><table><thead><tr><th>Lo que cuentan</th><th>Lo que necesitan de verdad</th><th>Familia</th></tr></thead><tbody>
+<tr><td>«Alguien escribe cosas muy raras en el buscador de la web».</td><td>Cortar esas peticiones antes de que lleguen a la tienda.</td><td>cortafuegos (un WAF)</td></tr>
+<tr><td>«La web la hizo un programador con muchas piezas de otros».</td><td>Que algo revise el código y sus dependencias en cada cambio.</td><td>analizador de código</td></tr>
+<tr><td>«Todo está en AWS y no sabemos quién toca qué».</td><td>Saber quién entra en la cuenta y qué cambia.</td><td>registro de la nube</td></tr>
+</tbody></table></div>
+<p>Para una misma familia suele haber una opción que cuesta dinero y otra que cuesta tiempo. Los precios son inventados:</p>
+<div class="tabla"><table><thead><tr><th>Familia</th><th>Opción</th><th>€ al mes</th><th>Horas a la semana</th></tr></thead><tbody>
+<tr><td>cortafuegos (un WAF)</td><td>El de su proveedor de nube</td><td>30</td><td>1</td></tr>
+<tr><td rowspan="2">analizador de código</td><td>Uno libre, que configuran ellos</td><td>0</td><td>2</td></tr>
+<tr><td>Uno contratado</td><td>150</td><td>0,5</td></tr>
+<tr><td>registro de la nube</td><td>El de su cuenta de AWS</td><td>10</td><td>1</td></tr>
+</tbody></table></div>
+<p>El analizador contratado se pasa del dinero. Con el libre suman 40 € y 4 horas, justo las que tienen. No queda sitio para un SIEM, aunque sea gratis, porque nadie tendría horas para atenderlo.</p>
+<p>Falta una última pregunta: <b>¿qué se queda sin ver?</b> Mira la tabla de fases de <a href="01-tipos-de-herramientas.html">Monitorización 1</a> con lo que has elegido. En esta tienda nadie se enteraría de que un atacante borra sus huellas, y un plan honrado lo dice. Así la empresa sabe qué riesgo acepta y qué añadiría primero si tuviera más presupuesto.</p>
+</section>
+
+<section class="seccion">
+<h2>Ayuda que no cuesta dinero</h2>
+<ul>
+<li><a href="https://www.incibe.es/empresas">INCIBE</a> tiene guías y la línea de ayuda <b>017</b> para empresas y ciudadanos.</li>
+<li>Las administraciones públicas pueden apoyarse en el <a href="https://www.ccn-cert.cni.es/">CCN-CERT</a> y en sus herramientas.</li>
+<li>Muchas herramientas de la tabla de Monitorización 1 son libres: Wazuh, Suricata, OpenVAS, Trivy. Lo que cuesta es el tiempo de quien las mantiene.</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes explicar por qué un SIEM puede ser un error en una empresa de cinco personas.</li>
+<li>Sabes qué familia de herramientas falta si una empresa tiene todo su negocio en AWS y solo vigila la oficina.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Monitorización"><a href="../ejercicios/e1.html">← E1 · Escribir una regla de Suricata</a><a href="../ejercicios/e2.html">E2 · Elegir las herramientas de monitorización de un hospital →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+</body>
+</html>

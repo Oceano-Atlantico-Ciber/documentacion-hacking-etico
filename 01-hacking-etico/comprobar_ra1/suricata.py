@@ -1,4 +1,4 @@
-"""El laboratorio de Suricata del U4·E1, levantado con las reglas del alumno y con un recorrido fijo.
+"""El laboratorio de Suricata del u4-e1, levantado con las reglas del alumno y con un recorrido fijo.
 
 Nunca se usa el docker-compose.yml del alumno: se monta un laboratorio propio, con la web de la plantilla, y
 del repositorio solo se toma suricata/local.rules. El recorrido repite los pasos del enunciado: primero

@@ -27,10 +27,10 @@ from typing import Callable, Mapping
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra1"
 UNIDADES = {
-    "u1": "01-el-encargo",
-    "u2": "02-que-puede-fallar",
-    "u3": "03-como-atacan",
-    "u4": "04-como-se-vigila",
+    "u1": "01-etica-y-alcance",
+    "u2": "02-vulnerabilidades",
+    "u3": "03-ataques",
+    "u4": "04-monitorizacion",
 }
 EJERCICIOS = ("u1-e1", "u2-e1", "u2-e2", "u3-e1", "u4-e1", "u4-e2")
 
@@ -69,7 +69,7 @@ def _api(carpeta: str) -> tuple[str, ...]:
     return tuple(f"{carpeta}/{n}" for n in ("main.py", "requirements.txt", "Dockerfile"))
 
 
-# --- U1·E1 · El guardián del alcance ---------------------------------------------------------------
+# --- u1-e1 · Definir el alcance y comprobarlo con una API -----------------------------------------
 
 def u1_e1_encargo(usuario: str) -> dict:
     r = _azar(usuario, "u1-e1")
@@ -89,20 +89,20 @@ def u1_e1(usuario: str) -> Mapping[str, str]:
     e = u1_e1_encargo(usuario)
     inicio, fin = datetime.fromisoformat(e["inicio"]), datetime.fromisoformat(e["fin"])
     texto = {**e, "inicio_texto": f"{inicio.day} de febrero de 2027", "fin_texto": f"{fin.day} de febrero de 2027"}
-    return {**_copiar("u1-e1", "alcance.json", "docker-compose.yml", *_api("guardian")),
+    return {**_copiar("u1-e1", "alcance.json", "docker-compose.yml", *_api("api")),
             "LEEME.md": _leer("u1-e1", "LEEME.md").format(**texto)}
 
 
-# --- U2·E1 · La API de citas -----------------------------------------------------------------------
+# --- u2-e2 · La API de citas ----------------------------------------------------------------------
 
 PERSONAS = ("marta", "luis", "carmen", "jorge", "lucia", "pablo", "elena", "raul", "nuria", "ivan")
 ESPECIALIDADES = ("cardiologia", "traumatologia", "pediatria", "dermatologia")
 
 
-def u2_e1_datos(usuario: str, sal: str = "") -> dict:
+def u2_e2_datos(usuario: str, sal: str = "") -> dict:
     """Los datos de la API. Con otra sal cambian los textos privados, pero no los usuarios ni los números de cita:
     así el corrector repite las peticiones del alumno sobre datos que nadie ha visto."""
-    r = _azar(usuario, "u2-e1")
+    r = _azar(usuario, "u2-e2")
     personas = [f"{n}{r.randrange(10, 99)}" for n in r.sample(PERSONAS, 5)]
     medicos = [{"id": i, "nombre": f"Dra. {n}", "especialidad": ESPECIALIDADES[i % 4], "precio": r.randrange(40, 200, 5)}
                for i, n in enumerate(("Soler", "Prieto", "Lozano", "Rey", "Campos", "Vega"), 1)]
@@ -122,26 +122,26 @@ def u2_e1_datos(usuario: str, sal: str = "") -> dict:
     }
 
 
-def u2_e1(usuario: str) -> Mapping[str, str]:
-    d = u2_e1_datos(usuario)
+def u2_e2(usuario: str) -> Mapping[str, str]:
+    d = u2_e2_datos(usuario)
     yo = d["pacientes"][0]
     citas = ", ".join(str(c["id"]) for c in d["citas"] if c["paciente"] == yo["usuario"])
-    return {**_copiar("u2-e1", "hallazgos.json", "docker-compose.yml", *_api("citas")),
-            "LEEME.md": _leer("u2-e1", "LEEME.md").format(**yo, citas=citas),
+    return {**_copiar("u2-e2", "hallazgos.json", "docker-compose.yml", *_api("citas")),
+            "LEEME.md": _leer("u2-e2", "LEEME.md").format(**yo, citas=citas),
             "datos/datos.json": json.dumps(d, indent=2, ensure_ascii=False) + "\n"}
 
 
-# --- U2·E2 · Dependencias con fallos conocidos -----------------------------------------------------
+# --- u2-e1 · Dependencias con fallos conocidos ----------------------------------------------------
 
 SOBRAN = ("sqlparse==0.4.3", "Mako==1.2.1", "certifi==2022.9.24", "urllib3==1.26.4", "waitress==2.1.1")
 
 
-def u2_e2_sobran(usuario: str) -> list[str]:
+def u2_e1_sobran(usuario: str) -> list[str]:
     """Las dos dependencias de este alumno que la aplicación no usa."""
-    return _azar(usuario, "u2-e2").sample(SOBRAN, 2)
+    return _azar(usuario, "u2-e1").sample(SOBRAN, 2)
 
 
-def u2_e2_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
+def u2_e1_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
     """Un informe de Trivy y un catálogo KEV inventados, y la lista en orden de urgencia de la que han salido."""
     r = random.Random(semilla)
     notas = sorted((r.randrange(40, 100) / 10 for _ in range(r.randrange(8, 16))), reverse=True)
@@ -175,15 +175,15 @@ def u2_e2_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
     return trivy, {"title": "KEV de ejemplo", "vulnerabilities": [{"cveID": c, "dateAdded": "2026-01-15"} for c in kev]}, lista
 
 
-def u2_e2(usuario: str) -> Mapping[str, str]:
-    trivy, kev, lista = u2_e2_informe(f"{usuario}:ejemplo")
+def u2_e1(usuario: str) -> Mapping[str, str]:
+    trivy, kev, lista = u2_e1_informe(f"{usuario}:ejemplo")
     texto = lambda x: json.dumps(x, indent=2) + "\n"  # noqa: E731
-    ficheros = _copiar("u2-e2", "priorizar.py", "docker-compose.yml", ".gitignore", *_api("miniaturas"))
-    ficheros["miniaturas/requirements.txt"] = ficheros["miniaturas/requirements.txt"].format(sobran="\n".join(u2_e2_sobran(usuario)))
+    ficheros = _copiar("u2-e1", "priorizar.py", "docker-compose.yml", ".gitignore", *_api("miniaturas"))
+    ficheros["miniaturas/requirements.txt"] = ficheros["miniaturas/requirements.txt"].format(sobran="\n".join(u2_e1_sobran(usuario)))
     return {**ficheros, "ejemplo/trivy.json": texto(trivy), "ejemplo/kev.json": texto(kev), "ejemplo/esperado.json": texto(lista)}
 
 
-# --- U3·E1 · El detector ---------------------------------------------------------------------------
+# --- u3-e1 · El detector --------------------------------------------------------------------------
 
 EMPLEADOS = ("marta", "luis", "carmen", "jorge", "lucia", "pablo", "elena", "raul")
 SOSPECHOSOS = ("administrador", "admin", "contabilidad", "soporte", "backup", "usuario", "test", "recepcion", "ventas",
@@ -279,7 +279,7 @@ def u3_e1(usuario: str) -> Mapping[str, str]:
     return {"registro.csv": u3_e1_propio(usuario)[1], **_copiar("u3-e1", "detector.py")}
 
 
-# --- U4·E1 · Un sensor vigilando la web -----------------------------------------------------------
+# --- u4-e1 · Escribir una regla de Suricata -------------------------------------------------------
 
 def u4_e1_ruta(usuario: str) -> str:
     """El directorio de copias olvidado en la web de este alumno."""
@@ -299,7 +299,7 @@ def u4_e1(usuario: str) -> Mapping[str, str]:
             **u4_e1_web(usuario), "salidas/.gitkeep": ""}
 
 
-# --- U4·E2 · El plan de vigilancia ----------------------------------------------------------------
+# --- u4-e2 · Elegir las herramientas de monitorización de un hospital -----------------------------
 # Qué necesidad cubre cada herramienta y en qué fase ve algo solo lo sabe el corrector. Cada necesidad suma al
 # presupuesto (euros al mes, horas a la semana): con uno holgado en dinero, o con uno holgado en horas.
 
