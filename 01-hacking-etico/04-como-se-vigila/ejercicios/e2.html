@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Cómo se vigila</a></nav>
 
 <h1>U4·E2 · El plan de vigilancia</h1>
-<p class="lead">Una empresa te pide que decidas cómo vigilar sus sistemas con el dinero y las horas que tiene. Elige las herramientas del catálogo, di qué necesidad atiende cada una y comprueba en qué fases de un ataque se enteraría alguien.</p>
+<p class="lead">Un hospital te pide que decidas cómo vigilar sus sistemas con el dinero y las horas que tiene. Elige las herramientas del catálogo, di qué necesidad atiende cada una y comprueba en qué fases de un ataque se enteraría alguien.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/01-clasificacion-de-herramientas.html">4.1 · Clasificación de herramientas</a> y <a href="../temas/02-monitorizacion-segun-organizacion.html">4.2 · Monitorización según la organización</a></dd>
 <dt>Aprendes</dt><dd>A elegir herramientas por lo que necesita una organización y por lo que puede mantener, y no por lo conocidas que sean.</dd>
@@ -39,13 +39,13 @@ code LEEME.md catalogo.json plan.json</code></pre></div>
 python3 ../documentacion-hacking-etico/01-hacking-etico/preparar.py u4-e2
 cd ra1/u4-e2
 code LEEME.md catalogo.json plan.json</code></pre></div>
-<p><code>LEEME.md</code> cuenta qué preocupa a la empresa, en cinco necesidades, y cuánto dinero y cuántas horas tiene. Cambia de un alumno a otro. <code>catalogo.json</code> es la lista de herramientas, con su familia, su precio al mes, las horas a la semana que pide y lo que necesita para funcionar. Si en <code>requiere</code> hay varias, basta con que elijas una de ellas.</p>
+<p><code>LEEME.md</code> cuenta qué preocupa al hospital, en cinco necesidades, y cuánto dinero y cuántas horas tiene. Cambia de un alumno a otro. <code>catalogo.json</code> es la lista de herramientas, con su familia, su precio al mes, las horas a la semana que pide y lo que necesita para funcionar. Si en <code>requiere</code> hay varias, basta con que elijas una de ellas.</p>
 
 <h2 class="step"><span class="n">2</span>Traduce cada necesidad a una familia</h2>
-<p>La empresa no pide «un SIEM»: cuenta un problema. Para cada necesidad, busca en la tabla de <a href="../temas/01-clasificacion-de-herramientas.html">4.1</a> qué familia la resuelve. Fíjate en los límites: hay aparatos en los que no se puede instalar nada, y una alerta de madrugada no sirve si no la atiende nadie.</p>
+<p>El hospital no pide «un SIEM»: cuenta un problema. Para cada necesidad, busca en la tabla de <a href="../temas/01-clasificacion-de-herramientas.html">4.1</a> qué familia la resuelve. Fíjate en los límites: hay aparatos en los que no se puede instalar nada, y una alerta de madrugada no sirve si no la atiende nadie.</p>
 
 <h2 class="step"><span class="n">3</span>Elige con lo que hay</h2>
-<p>En <a href="../temas/02-monitorizacion-segun-organizacion.html#elegir">4.2</a> hay un ejemplo resuelto con otra empresa. Casi siempre habrá dos herramientas de la misma familia: una cuesta dinero y la otra, horas. Suma las dos cosas y quédate dentro de lo que tiene la empresa. Puede haber más de un plan válido.</p>
+<p>En <a href="../temas/02-monitorizacion-segun-organizacion.html#elegir">4.2</a> hay un ejemplo resuelto con otra empresa. Casi siempre habrá dos herramientas de la misma familia: una cuesta dinero y la otra, horas. Suma las dos cosas y quédate dentro de lo que tiene el hospital. Puede haber más de un plan válido.</p>
 <p>Escribe el plan con los <code>id</code> del catálogo. Este es el de otra empresa, con otro catálogo:</p>
 <div class="cmd"><pre><code>{
   "herramientas": ["camaras", "alarma"],
@@ -64,7 +64,7 @@ code LEEME.md catalogo.json plan.json</code></pre></div>
 </tbody></table></div>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
-<li>El plan pasa del dinero o de las horas de la empresa.</li>
+<li>El plan pasa del dinero o de las horas del hospital.</li>
 <li>Falta lo que otra herramienta necesita para funcionar.</li>
 <li>Hay una herramienta que no atiende ninguna necesidad ni hace falta para otra. Lo que sobra también cuesta horas.</li>
 <li>Una herramienta no atiende la necesidad que le has puesto, o no ve nada en esa fase. Solo lo mira el corrector, que te dice en cuál.</li>

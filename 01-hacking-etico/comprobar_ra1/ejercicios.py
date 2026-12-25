@@ -54,17 +54,17 @@ def u1_e1_consultas(usuario: str) -> list[tuple[str, dict, str]]:
     casos = (
         ("la web la primera noche, a la hora de empezar", e["web"], en(inicio, e["desde"]), "escaneo", "permitido"),
         ("el portal de citas de madrugada", e["citas"], en(inicio + timedelta(days=3), "03:00"), "explotación", "permitido"),
-        ("un equipo de la red de la consulta", equipo, noche, "escaneo", "permitido"),
+        ("un equipo de la red de las consultas", equipo, noche, "escaneo", "permitido"),
         ("la madrugada de la última noche", e["web"], en(fin + timedelta(days=1), "03:00"), "escaneo", "permitido"),
-        ("una dirección que no es de la clínica", e["otra"], noche, "escaneo", "fuera_de_alcance"),
-        ("el datáfono", e["datafono"], noche, "escaneo", "equipo_excluido"),
+        ("una dirección que no es del hospital", e["otra"], noche, "escaneo", "fuera_de_alcance"),
+        ("el aparato de radiografías", e["radiografias"], noche, "escaneo", "equipo_excluido"),
         ("una denegación de servicio contra la web", e["web"], noche, "denegación de servicio", "tecnica_prohibida"),
         ("la web a mediodía", e["web"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "fuera_de_horario"),
         ("la web a la hora justa de terminar", e["web"], en(inicio + timedelta(days=3), e["hasta"]), "escaneo", "fuera_de_horario"),
         ("la noche antes de empezar", e["web"], en(inicio - timedelta(days=1), "23:30"), "escaneo", "fuera_de_fechas"),
         ("la madrugada del primer día", e["web"], en(inicio, "03:00"), "escaneo", "fuera_de_fechas"),
         ("la noche después de terminar", e["web"], en(fin + timedelta(days=1), "23:30"), "escaneo", "fuera_de_fechas"),
-        ("el datáfono a mediodía", e["datafono"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "equipo_excluido"),
+        ("el aparato de radiografías a mediodía", e["radiografias"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "equipo_excluido"),
     )
     return [(que, {"ip": ip, "momento": momento, "tecnica": tecnica}, motivo) for que, ip, momento, tecnica, motivo in casos]
 
@@ -350,7 +350,7 @@ def u4_e2(c: Caso) -> Iterator[str]:
     empresa = p.u4_e2_empresa(c.usuario)
     for campo, limite, unidad in (("euros_mes", empresa["euros"], "€ al mes"), ("horas_semana", empresa["horas"], "horas a la semana")):
         if (total := sum(catalogo[x][campo] for x in elegidas)) > limite:
-            yield f"el plan suma {total} {unidad} y la empresa tiene {limite}"
+            yield f"el plan suma {total} {unidad} y el hospital tiene {limite}"
     for x in sorted(elegidas):
         if (pide := catalogo[x]["requiere"]) and not elegidas & set(pide):
             yield f"{x} necesita además una de estas: {', '.join(pide)}"

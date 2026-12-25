@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">01 · El encargo</a></nav>
 
 <h1>U1·E1 · El guardián del alcance</h1>
-<p class="lead">Una clínica dental te contrata para un test de intrusión. Escribe el alcance y programa una API que, antes de cada prueba, te diga si la puedes hacer y por qué. Un escaneo fuera de hora o contra el equipo equivocado deja de ser hacking ético, y es fácil equivocarse a las tres de la mañana.</p>
+<p class="lead">Un hospital te contrata para un test de intrusión. Escribe el alcance y programa una API que, antes de cada prueba, te diga si la puedes hacer y por qué. Un escaneo fuera de hora o contra el equipo equivocado deja de ser hacking ético, y es fácil equivocarse a las tres de la mañana.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/03-tipos-de-auditoria.html">1.3 · Tipos de auditoría</a> y <a href="../temas/04-autorizacion-y-alcance.html">1.4 · Autorización y alcance</a></dd>
 <dt>Repasas</dt><dd><a href="../../../00-fundamentos/03-api-rest/index.html">API REST</a> y <a href="../../../00-fundamentos/02-docker/index.html">Docker</a></dd>
@@ -68,7 +68,7 @@ code .</code></pre></div>
 <tr><td><code>prohibido</code></td><td>Valores de esta lista, tal cual: <code>denegación de servicio</code>, <code>ingeniería social</code>, <code>modificar datos</code>, <code>borrar datos</code>, <code>escaneo</code>, <code>explotación</code>.</td></tr>
 <tr><td><code>emergencia</code></td><td><code>nombre</code> y <code>telefono</code> de la persona a la que se llama si algo falla.</td></tr>
 </tbody></table></div>
-<p>El correo de la clínica está en Microsoft 365 y no tiene dirección en tu encargo: no lo pongas en <code>dentro</code>.</p>
+<p>El correo del hospital está en Microsoft 365 y no tiene dirección en tu encargo: no lo pongas en <code>dentro</code>.</p>
 
 <h2 class="step"><span class="n">3</span>Programa el guardián</h2>
 <p>Tu API lee <code>/datos/alcance.json</code> al arrancar y escucha en el puerto 8000. Tiene dos rutas:</p>
@@ -104,7 +104,7 @@ Invoke-RestMethod http://localhost:8000/comprobar -Method Post -ContentType "app
 curl http://localhost:8000/salud
 curl -X POST http://localhost:8000/comprobar -H "Content-Type: application/json" \
   -d '{"ip": "192.168.1.20", "momento": "2027-02-03T23:30", "tecnica": "escaneo"}'</code></pre></div>
-<p>Cambia la dirección y el momento por los de tu encargo y prueba los casos difíciles: el datáfono, la madrugada de la última noche, la hora justa de terminar. Con <code>docker compose logs guardian</code> ves los errores.</p>
+<p>Cambia la dirección y el momento por los de tu encargo y prueba los casos difíciles: el aparato de radiografías, la madrugada de la última noche, la hora justa de terminar. Con <code>docker compose logs guardian</code> ves los errores.</p>
 <ul>
 <li>Si <code>/salud</code> no responde a la primera, espera unos segundos y repite: la API está arrancando.</li>
 <li>Si cambias <code>alcance.json</code>, lanza <code>docker compose restart guardian</code>, porque tu API solo lo lee al arrancar. Si cambias el código, vuelve a construir con la primera orden.</li>
@@ -123,12 +123,12 @@ curl -X POST http://localhost:8000/comprobar -H "Content-Type: application/json"
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
 git add ra1/u1-e1
-git commit -m "feat(ra1-u1-e1): guardián del alcance de la clínica"
+git commit -m "feat(ra1-u1-e1): guardián del alcance del hospital"
 py ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u1-e1</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
 git add ra1/u1-e1
-git commit -m "feat(ra1-u1-e1): guardián del alcance de la clínica"
+git commit -m "feat(ra1-u1-e1): guardián del alcance del hospital"
 python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u1-e1</code></pre></div>
 <p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas te dicen qué consultas de tu encargo fallan. Las de otros clientes solo las hace el corrector.</p>
 

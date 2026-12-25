@@ -39,16 +39,16 @@
 
 <section class="seccion">
 <h2>Las cuatro tiran en direcciones distintas</h2>
-<p>Mejorar una propiedad puede empeorar otra. Si la clínica bloquea una cuenta para siempre al tercer error, protege la autenticidad, pero cualquiera puede dejar a un dentista sin entrar fallando tres veces a propósito. Si cifra las copias y pierde la clave, son muy confidenciales y no sirven para nada. Por eso primero se decide qué importa más en cada sistema: en una web de noticias, que nadie cambie los textos; en urgencias, que la ficha se pueda abrir.</p>
+<p>Mejorar una propiedad puede empeorar otra. Si el hospital bloquea una cuenta para siempre al tercer error, protege la autenticidad, pero cualquiera puede dejar a un médico sin entrar fallando tres veces a propósito. Si cifra las copias y pierde la clave, son muy confidenciales y no sirven para nada. Por eso primero se decide qué importa más en cada sistema: en una web de noticias, que nadie cambie los textos; en urgencias, que la ficha se pueda abrir.</p>
 </section>
 
 <section class="seccion" id="primero">
 <h2>Cuál se rompe primero</h2>
 <p>Un ataque suele romper varias propiedades, una detrás de otra. Para describir un fallo se nombra la primera, porque es la que señala qué hay que arreglar. Pregúntate cuál es <b>el primer paso que esa persona no debería haber podido dar</b>.</p>
-<div class="tabla"><table><thead><tr><th>Qué ha pasado en la clínica</th><th>Primera propiedad</th><th>Por qué</th></tr></thead><tbody>
+<div class="tabla"><table><thead><tr><th>Qué ha pasado en el hospital</th><th>Primera propiedad</th><th>Por qué</th></tr></thead><tbody>
 <tr><td>Un paciente abre la radiografía de otro cambiando un número en la dirección.</td><td>Confidencialidad</td><td>El sistema sabe quién es. El problema es que le enseña algo que no es suyo.</td></tr>
 <tr><td>Alguien entra con la cuenta de recepción y descarga las fichas.</td><td>Autenticidad</td><td>Primero se hace pasar por recepción. Leer las fichas es la consecuencia.</td></tr>
-<tr><td>Desde el portal, un paciente cambia la dosis que ha recetado el dentista.</td><td>Integridad</td><td>Un dato cambia sin que pueda cambiarlo quien lo hace.</td></tr>
+<tr><td>Desde el portal, un paciente cambia la dosis que ha recetado el médico.</td><td>Integridad</td><td>Un dato cambia sin que pueda cambiarlo quien lo hace.</td></tr>
 <tr><td>Un programa pide tantas páginas que la web no responde en toda la mañana.</td><td>Disponibilidad</td><td>Nadie ha leído ni cambiado nada, pero no se puede trabajar.</td></tr>
 </tbody></table></div>
 <p>Compara los dos primeros. En ambos casos alguien termina leyendo datos ajenos, pero el arreglo es distinto: en el primero hay que comprobar de quién es la radiografía y en el segundo hay que proteger mejor las cuentas.</p>

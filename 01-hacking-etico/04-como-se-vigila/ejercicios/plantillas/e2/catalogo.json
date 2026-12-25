@@ -1,15 +1,15 @@
 [
-  {"id": "defender", "nombre": "Microsoft Defender for Business", "familia": "antivirus/EDR", "euros_mes": 25, "horas_semana": 1, "requiere": []},
-  {"id": "falcon", "nombre": "CrowdStrike Falcon", "familia": "antivirus/EDR", "euros_mes": 120, "horas_semana": 1, "requiere": []},
-  {"id": "wazuh", "nombre": "Wazuh como SIEM, en un servidor propio", "familia": "SIEM", "euros_mes": 40, "horas_semana": 8, "requiere": []},
-  {"id": "sentinel", "nombre": "Microsoft Sentinel", "familia": "SIEM", "euros_mes": 180, "horas_semana": 4, "requiere": []},
-  {"id": "suricata", "nombre": "Suricata en un equipo junto al router", "familia": "IDS/IPS", "euros_mes": 15, "horas_semana": 5, "requiere": []},
+  {"id": "defender", "nombre": "Microsoft Defender for Business", "familia": "antivirus/EDR", "euros_mes": 250, "horas_semana": 1, "requiere": []},
+  {"id": "falcon", "nombre": "CrowdStrike Falcon", "familia": "antivirus/EDR", "euros_mes": 1200, "horas_semana": 1, "requiere": []},
+  {"id": "wazuh", "nombre": "Wazuh como SIEM, en un servidor propio", "familia": "SIEM", "euros_mes": 400, "horas_semana": 8, "requiere": []},
+  {"id": "sentinel", "nombre": "Microsoft Sentinel", "familia": "SIEM", "euros_mes": 1800, "horas_semana": 4, "requiere": []},
+  {"id": "suricata", "nombre": "Suricata en un equipo junto al router", "familia": "IDS/IPS", "euros_mes": 150, "horas_semana": 5, "requiere": []},
   {"id": "auditoria365", "nombre": "Registro de auditoría de Microsoft 365", "familia": "registro de la nube", "euros_mes": 0, "horas_semana": 1, "requiere": []},
-  {"id": "waf", "nombre": "WAF delante de la web", "familia": "cortafuegos", "euros_mes": 20, "horas_semana": 1, "requiere": []},
+  {"id": "waf", "nombre": "WAF delante de la web", "familia": "cortafuegos", "euros_mes": 200, "horas_semana": 1, "requiere": []},
   {"id": "greenbone", "nombre": "Greenbone, en un equipo propio", "familia": "escáner de vulnerabilidades", "euros_mes": 0, "horas_semana": 3, "requiere": []},
-  {"id": "nessus", "nombre": "Nessus Professional", "familia": "escáner de vulnerabilidades", "euros_mes": 290, "horas_semana": 1, "requiere": []},
+  {"id": "nessus", "nombre": "Nessus Professional", "familia": "escáner de vulnerabilidades", "euros_mes": 2900, "horas_semana": 1, "requiere": []},
   {"id": "nmap", "nombre": "nmap una vez por semana", "familia": "escáner de red", "euros_mes": 0, "horas_semana": 1, "requiere": []},
   {"id": "trivy", "nombre": "Trivy en cada cambio", "familia": "analizador de código", "euros_mes": 0, "horas_semana": 1, "requiere": []},
-  {"id": "sonarqube", "nombre": "SonarQube Cloud", "familia": "analizador de código", "euros_mes": 130, "horas_semana": 1, "requiere": []},
-  {"id": "soc", "nombre": "SOC gestionado, 24 horas", "familia": "SOC gestionado", "euros_mes": 350, "horas_semana": 1, "requiere": ["defender", "falcon"]}
+  {"id": "sonarqube", "nombre": "SonarQube Cloud", "familia": "analizador de código", "euros_mes": 1300, "horas_semana": 1, "requiere": []},
+  {"id": "soc", "nombre": "SOC gestionado, 24 horas", "familia": "SOC gestionado", "euros_mes": 3500, "horas_semana": 1, "requiere": ["defender", "falcon"]}
 ]

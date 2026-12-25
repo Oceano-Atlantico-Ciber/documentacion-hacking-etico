@@ -42,15 +42,15 @@
 
 <section class="seccion" id="ingenieria-social">
 <h2>Ingeniería social: atacar a la persona</h2>
-<p>El <b>phishing</b> es un correo que se hace pasar por alguien de confianza. Si llega por SMS se llama <b>smishing</b>, y si es una llamada, <b>vishing</b>. Cuando está preparado para una persona concreta, con su nombre y algo que solo sabría un conocido, es <b>spear phishing</b>. Este llega a la recepción de la clínica:</p>
-<pre><code>De:      Suministros Dentales &lt;facturas@suministros-denta1es.example&gt;
+<p>El <b>phishing</b> es un correo que se hace pasar por alguien de confianza. Si llega por SMS se llama <b>smishing</b>, y si es una llamada, <b>vishing</b>. Cuando está preparado para una persona concreta, con su nombre y algo que solo sabría un conocido, es <b>spear phishing</b>. Este llega a la recepción del hospital:</p>
+<pre><code>De:      Suministros Médicos &lt;facturas@suministros-hospita1arios.example&gt;
 Asunto:  URGENTE: factura vencida, hoy se bloquea su cuenta
 Adjunto: factura.pdf.exe
 
 Estimado cliente: abra la factura adjunta antes de las 14:00 para evitar
 la suspensión del servicio.</code></pre>
 <ul>
-<li><b>La dirección casi es la buena</b>: en <code>denta1es</code> hay un uno en lugar de una ele. El nombre que aparece delante lo escribe quien manda el correo.</li>
+<li><b>La dirección casi es la buena</b>: en <code>hospita1arios</code> hay un uno en lugar de una ele. El nombre que aparece delante lo escribe quien manda el correo.</li>
 <li><b>Mete prisa y miedo</b>, para que nadie se pare a pensar.</li>
 <li><b>Pide algo que no toca</b>: abrir un fichero que nadie esperaba, y que además es un programa.</li>
 </ul>
@@ -75,7 +75,7 @@ la suspensión del servicio.</code></pre>
 <li><b>El nombre completo.</b> Lo que cuenta es la última extensión, <code>.exe</code>. Windows la esconde si no se cambia el ajuste.</li>
 <li><b>Los textos que lleva dentro.</b> Hay una dirección de Internet y la ruta de Windows donde se apuntan los programas que arrancan solos. En una factura no pintan nada.</li>
 <li><b>Lo que le pide a Windows.</b> Quiere saber qué teclas se pulsan, escribir en el registro de Windows y conectarse a Internet. Cada cosa por separado puede ser normal; juntas, en una factura, no.</li>
-<li><b>Su huella.</b> El <i>hash</i> es un número que sale de todo el contenido del fichero. Con él se busca en webs como VirusTotal si alguien ya lo ha analizado, sin subir el fichero, que podría llevar datos de la clínica.</li>
+<li><b>Su huella.</b> El <i>hash</i> es un número que sale de todo el contenido del fichero. Con él se busca en webs como VirusTotal si alguien ya lo ha analizado, sin subir el fichero, que podría llevar datos del hospital.</li>
 </ol>
 <p class="note">Un fichero sospechoso no se mira en tu equipo de diario. Se usa una máquina virtual sin red y sin carpetas compartidas. Lo harás en RA4.</p>
 </section>
@@ -126,7 +126,7 @@ la suspensión del servicio.</code></pre>
 <p>Piensa tu respuesta antes de abrir cada una.</p>
 <details class="duda"><summary>Llega un SMS del banco con un enlace. Quien lo abre escribe su contraseña en una página falsa, y con ella le vacían la cuenta. ¿Qué tipos de ataque hay?</summary><p><b>Ingeniería social</b> por SMS (smishing) y <b>suplantación</b>, primero del banco y después de la víctima. La primera propiedad que se rompe es la autenticidad. Mover el dinero rompe la integridad.</p></details>
 <details class="duda"><summary>En una hora hay 40 inicios de sesión fallidos desde la misma dirección, con 40 usuarios distintos.</summary><p>Es un <b>rociado</b> o un relleno de credenciales. El registro no guarda la contraseña que se ha probado, así que no siempre se puede distinguir. Lo que seguro que no es: fuerza bruta contra una cuenta.</p></details>
-<details class="duda"><summary>Un programa cifra las fichas de la clínica y aparece una nota que pide dinero. Había llegado como un PDF adjunto.</summary><p>Es un <b>troyano</b> por cómo entra y un <b>ransomware</b> por lo que hace. Rompe la disponibilidad. Si además se ha llevado una copia, también la confidencialidad.</p></details>
+<details class="duda"><summary>Un programa cifra las fichas del hospital y aparece una nota que pide dinero. Había llegado como un PDF adjunto.</summary><p>Es un <b>troyano</b> por cómo entra y un <b>ransomware</b> por lo que hace. Rompe la disponibilidad. Si además se ha llevado una copia, también la confidencialidad.</p></details>
 </section>
 
 <section class="seccion check">

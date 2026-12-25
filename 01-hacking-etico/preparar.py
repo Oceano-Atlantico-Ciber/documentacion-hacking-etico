@@ -79,7 +79,7 @@ def u1_e1_encargo(usuario: str) -> dict:
     desde, hasta = r.choice((("20:00", "07:00"), ("21:00", "06:00"), ("22:00", "07:00")))
     return {
         "web": f"203.0.113.{web}", "citas": f"203.0.113.{web + 1}", "red": f"192.168.{red}.0/24",
-        "datafono": f"192.168.{red}.{r.randrange(200, 250)}", "otra": f"198.51.100.{r.randrange(1, 250)}",
+        "radiografias": f"192.168.{red}.{r.randrange(200, 250)}", "otra": f"198.51.100.{r.randrange(1, 250)}",
         "inicio": inicio.strftime("%Y-%m-%d"), "fin": (inicio + timedelta(days=11)).strftime("%Y-%m-%d"),
         "desde": desde, "hasta": hasta,
     }
@@ -96,7 +96,7 @@ def u1_e1(usuario: str) -> Mapping[str, str]:
 # --- U2·E1 · La API de citas -----------------------------------------------------------------------
 
 PERSONAS = ("marta", "luis", "carmen", "jorge", "lucia", "pablo", "elena", "raul", "nuria", "ivan")
-ESPECIALIDADES = ("ortodoncia", "endodoncia", "implantes", "odontopediatria")
+ESPECIALIDADES = ("cardiologia", "traumatologia", "pediatria", "dermatologia")
 
 
 def u2_e1_datos(usuario: str, sal: str = "") -> dict:
@@ -114,7 +114,7 @@ def u2_e1_datos(usuario: str, sal: str = "") -> dict:
         citas.append({"id": numero, "paciente": personas[i % 5], "medico": medico["id"], "precio": medico["precio"],
                       "fecha": f"2027-03-{r.randrange(1, 29):02}", "motivo": f"motivo-{privado(numero)}"})
     return {
-        "pacientes": [{"usuario": x, "clave": f"clave-{privado(x)}" if i else f"sonrisa{r.randrange(1000, 9999)}"}
+        "pacientes": [{"usuario": x, "clave": f"clave-{privado(x)}" if i else f"salud{r.randrange(1000, 9999)}"}
                       for i, x in enumerate(personas)],  # el primero es la cuenta de prueba: su clave no cambia
         "medicos": medicos, "citas": citas,
         "historias": [{"paciente": x, "texto": f"historia-{privado(x + '-historia')}"} for x in personas],
@@ -304,16 +304,16 @@ def u4_e1(usuario: str) -> Mapping[str, str]:
 # presupuesto (euros al mes, horas a la semana): con uno holgado en dinero, o con uno holgado en horas.
 
 NECESIDADES = {
-    "equipos": ("Las ocho personas trabajan con portátiles que salen de la oficina, y hace un año un programa malicioso entró en uno.", (30, 1), (30, 1)),
-    "registros": ("El seguro les pide guardar un año de registros de todos los sistemas en un solo sitio, para poder investigar aunque un atacante los borre del equipo.", (50, 8), (190, 4)),
-    "fallos": ("Quieren saber cada mes qué equipos y servidores tienen fallos conocidos sin parchear.", (10, 3), (300, 1)),
+    "equipos": ("Ochenta personas trabajan con portátiles que a veces salen del hospital, y hace un año un programa malicioso entró en uno.", (300, 1), (300, 1)),
+    "registros": ("El seguro les pide guardar un año de registros de todos los sistemas en un solo sitio, para poder investigar aunque un atacante los borre del equipo.", (500, 8), (1900, 4)),
+    "fallos": ("Quieren saber cada mes qué equipos y servidores tienen fallos conocidos sin parchear.", (100, 3), (3000, 1)),
     "nube": ("El correo y los documentos están en Microsoft 365, y quieren saber si alguien entra en una cuenta desde un sitio raro.", (0, 1), (0, 1)),
-    "web": ("Su web de citas recibe intentos de inyección SQL, y quieren que se corten antes de que lleguen al servidor.", (25, 1), (25, 1)),
-    "guardia": ("Si salta una alerta de madrugada, alguien tiene que atenderla. En la empresa no hay nadie que pueda hacerlo.", (360, 1), (360, 1)),
-    "codigo": ("Un programador les mantiene una aplicación propia, y quieren revisar sus dependencias en cada cambio.", (5, 1), (5, 1)),
-    "aparatos": ("En la red hay aparatos de radiografía en los que el fabricante no deja instalar nada, y quieren detectar ataques contra ellos.", (20, 5), (20, 5)),
+    "web": ("Su web de citas recibe intentos de inyección SQL, y quieren que se corten antes de que lleguen al servidor.", (250, 1), (250, 1)),
+    "guardia": ("Si salta una alerta de madrugada, alguien tiene que atenderla. A esas horas no hay nadie de informática.", (3600, 1), (3600, 1)),
+    "codigo": ("Un programador les mantiene una aplicación propia, y quieren revisar sus dependencias en cada cambio.", (50, 1), (50, 1)),
+    "aparatos": ("En la red hay aparatos de radiografía en los que el fabricante no deja instalar nada, y quieren detectar ataques contra ellos.", (200, 5), (200, 5)),
 }
-ORGANIZACIONES = ("Clínica Sonrisa", "Clínica Bahía", "Centro dental Moncayo", "Clínica Delicias", "Dental Ribera")
+ORGANIZACIONES = ("Hospital Valdesol", "Hospital Puente Alto", "Hospital Las Encinas", "Hospital Montealto", "Hospital Río Claro")
 
 
 def u4_e2_empresa(usuario: str) -> dict:

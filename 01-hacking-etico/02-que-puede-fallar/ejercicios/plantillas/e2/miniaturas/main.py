@@ -1,4 +1,4 @@
-"""Miniaturas de las fotos que suben los pacientes de la clínica.
+"""Miniaturas de las fotos que suben los pacientes del hospital.
 
 GET  /salud
 POST /miniatura     una imagen en el cuerpo -> la misma en PNG, de 128 píxeles de lado como mucho

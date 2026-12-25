@@ -1,4 +1,4 @@
-"""API de citas de la clínica. Tiene seis fallos de seguridad a propósito: no la publiques en Internet.
+"""API de citas del hospital. Tiene seis fallos de seguridad a propósito: no la publiques en Internet.
 
 GET  /salud
 POST /sesion                       {"usuario", "clave"} -> {"token"}
@@ -34,7 +34,7 @@ bd.executemany("INSERT INTO medicos VALUES (:id, :nombre, :especialidad, :precio
 bd.executemany("INSERT INTO citas VALUES (:id, :paciente, :medico, :fecha, :motivo, :precio)", datos["citas"])
 bd.executemany("INSERT INTO historias VALUES (:paciente, :texto)", datos["historias"])
 
-app = FastAPI(title="Citas de la clínica")
+app = FastAPI(title="Citas del hospital")
 
 
 class Sesion(BaseModel):

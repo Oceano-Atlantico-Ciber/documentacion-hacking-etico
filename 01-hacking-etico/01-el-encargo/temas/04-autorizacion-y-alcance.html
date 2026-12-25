@@ -46,7 +46,7 @@
 <text class="tenue peq" x="16" y="74">de 192.168.10.1 a 192.168.10.254…</text>
 <rect class="caja" x="16" y="88" width="90" height="34" rx="6"/><text class="mono" x="61" y="110" text-anchor="middle">.10 web</text>
 <rect class="caja" x="118" y="88" width="90" height="34" rx="6"/><text class="mono" x="163" y="110" text-anchor="middle">.11 correo</text>
-<rect class="caja-peligro" x="220" y="88" width="96" height="34" rx="6"/><text class="mono" x="268" y="110" text-anchor="middle">.200 datáfono</text>
+<rect class="caja-peligro" x="220" y="88" width="96" height="34" rx="6"/><text class="mono" x="268" y="110" text-anchor="middle" textLength="88" lengthAdjust="spacingAndGlyphs">.200 radiografías</text>
 <rect class="caja-peligro" x="220" y="132" width="96" height="34" rx="6"/><text class="mono" x="268" y="154" text-anchor="middle" textLength="88" lengthAdjust="spacingAndGlyphs">.250 centralita</text>
 <text class="peligro peq" x="16" y="154">…menos las que están en «fuera»</text>
 <rect class="caja-peligro" x="0" y="192" width="330" height="40" rx="8"/><text x="165" y="217" text-anchor="middle"><tspan class="tit">Tampoco:</tspan> <tspan class="mono">198.51.100.7</tspan>, del proveedor</text>
@@ -85,10 +85,10 @@ print(ipaddress.ip_address("192.168.10.200") in red)    # False</code></pre></di
 
 <section class="seccion" id="decidir">
 <h2>¿Puedo hacer esta prueba?</h2>
-<p>Un alcance bien escrito no deja dudas: con las mismas preguntas, dos personas llegan a la misma respuesta. Estas son para el alcance del diagrama, con la red <code>192.168.10.0/24</code>, el datáfono y la centralita fuera, y las noches del 1 al 12 de febrero de 22:00 a 06:00:</p>
+<p>Un alcance bien escrito no deja dudas: con las mismas preguntas, dos personas llegan a la misma respuesta. Estas son para el alcance del diagrama, con la red <code>192.168.10.0/24</code>, el aparato de radiografías y la centralita fuera, y las noches del 1 al 12 de febrero de 22:00 a 06:00:</p>
 <div class="tabla"><table><thead><tr><th>Qué quieres probar</th><th>¿Puedes?</th><th>Por qué</th></tr></thead><tbody>
 <tr><td>El correo, <code>192.168.10.11</code>, el 3 a las 23:00</td><td><b>Sí</b></td><td>Está dentro, no está excluido y es una noche del encargo.</td></tr>
-<tr><td>El datáfono, <code>192.168.10.200</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es de la red, pero está en la lista de lo que no se toca. Lo excluido gana siempre.</td></tr>
+<tr><td>El aparato de radiografías, <code>192.168.10.200</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es de la red, pero está en la lista de lo que no se toca. Lo excluido gana siempre.</td></tr>
 <tr><td>Un equipo en <code>192.168.11.5</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es otra red. Que la hayas encontrado durante la prueba no la mete en el alcance.</td></tr>
 <tr><td>La web, <code>192.168.10.10</code>, el 3 a las 12:00</td><td><b>No</b></td><td>A esa hora están trabajando.</td></tr>
 <tr><td>La web, el 13 a las 03:00</td><td><b>Sí</b></td><td>Es el final de la noche del 12, que es la última.</td></tr>
@@ -102,7 +102,7 @@ print(ipaddress.ip_address("192.168.10.200") in red)    # False</code></pre></di
 <p>El alcance completo puede ir en un anexo. La carta es corta, para que la entienda cualquiera que te pregunte qué haces ahí:</p>
 <pre><code>AUTORIZACIÓN PARA UNA PRUEBA DE SEGURIDAD
 
-Carmen Soto, directora de Clínica Ejemplo SL, autoriza a Lucía Gómez a probar
+Carmen Soto, directora del Hospital Ejemplo, autoriza a Lucía Gómez a probar
 la seguridad de los sistemas del anexo 1, del 1 al 12 de febrero de 2027,
 de 22:00 a 06:00.
 

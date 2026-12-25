@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">02 · Qué puede fallar</a></nav>
 
 <h1>U2·E1 · Ataca y arregla la API de citas</h1>
-<p class="lead">La clínica te da el código de la API de citas de sus pacientes. Tiene seis fallos. Encuéntralos, demuéstralos con una petición que los aproveche y arréglalos sin romper nada de lo que ya funcionaba.</p>
+<p class="lead">El hospital te da el código de la API de citas de sus pacientes. Tiene seis fallos. Encuéntralos, demuéstralos con una petición que los aproveche y arréglalos sin romper nada de lo que ya funcionaba.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/01-propiedades.html">2.1 · Las propiedades de la seguridad</a>, <a href="../temas/02-tipos-de-vulnerabilidades.html">2.2 · Tipos de vulnerabilidades</a> y <a href="../temas/04-documentar-una-vulnerabilidad.html">2.4 · Documentar una vulnerabilidad</a></dd>
 <dt>Repasas</dt><dd><a href="../../../00-fundamentos/03-api-rest/temas/04-seguridad.html">API 4 · Seguridad</a> y <a href="../../../00-fundamentos/02-docker/index.html">Docker</a></dd>
@@ -64,12 +64,12 @@ code .</code></pre></div>
 <div class="cmd"><pre><code>$s = Invoke-RestMethod http://localhost:8000/sesion -Method Post -ContentType "application/json" -Body '{"usuario": "&lt;usuario&gt;", "clave": "&lt;clave&gt;"}'
 $s.token
 curl.exe http://localhost:8000/citas -H "Authorization: Bearer $($s.token)"
-curl.exe "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
+curl.exe "http://localhost:8000/medicos?especialidad=pediatria"</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>curl -X POST http://localhost:8000/sesion -H "Content-Type: application/json" \
   -d '{"usuario": "&lt;usuario&gt;", "clave": "&lt;clave&gt;"}'
 curl http://localhost:8000/citas -H "Authorization: Bearer &lt;token&gt;"
-curl "http://localhost:8000/medicos?especialidad=implantes"</code></pre></div>
+curl "http://localhost:8000/medicos?especialidad=pediatria"</code></pre></div>
 <p>FastAPI también te da una página para probar todas las rutas: <a href="http://localhost:8000/docs">http://localhost:8000/docs</a>.</p>
 
 <h2 class="step"><span class="n">3</span>Encuentra los seis fallos</h2>
