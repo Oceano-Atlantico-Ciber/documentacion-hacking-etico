@@ -32,15 +32,15 @@
 <p>Así quedaría el alcance de otro encargo, el de una gestoría:</p>
 <div class="cmd"><pre><code>{
   "cliente": "Gestoría Norte SL",
-  "autoriza": "Pedro Sanz, director",
-  "tipo": "caja negra",
-  "dentro": ["198.51.100.20", "10.20.0.0/24"],
-  "fuera": ["10.20.0.5"],
-  "inicio": "2027-03-08",
-  "fin": "2027-03-10",
+  "autorizado_por": "Pedro Sanz, director",
+  "tipo_auditoria": "caja negra",
+  "ips_permitidas": ["198.51.100.20", "10.20.0.0/24"],
+  "ips_excluidas": ["10.20.0.5"],
+  "fecha_inicio": "2027-03-08",
+  "fecha_fin": "2027-03-10",
   "horario": {"desde": "08:00", "hasta": "14:00"},
-  "prohibido": ["denegación de servicio"],
-  "emergencia": {"nombre": "Lola Vidal", "telefono": "611 222 333"}
+  "tecnicas_prohibidas": ["denegación de servicio"],
+  "contacto_emergencia": {"nombre": "Lola Vidal", "telefono": "611 222 333"}
 }</code></pre></div>
 
 <h2 class="step"><span class="n">1</span>Prepara el ejercicio</h2>
@@ -59,37 +59,37 @@ code .</code></pre></div>
 
 <h2 class="step"><span class="n">2</span>Escribe el alcance</h2>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
-<tr><td><code>cliente</code>, <code>autoriza</code></td><td>La empresa, y el nombre y el cargo de quien firma.</td></tr>
-<tr><td><code>tipo</code></td><td><code>caja negra</code>, <code>caja gris</code> o <code>caja blanca</code>, según lo que te dan.</td></tr>
-<tr><td><code>dentro</code></td><td>Direcciones y redes que se pueden probar.</td></tr>
-<tr><td><code>fuera</code></td><td>Direcciones y redes que no se tocan, aunque estén dentro de una red de <code>dentro</code>.</td></tr>
-<tr><td><code>inicio</code>, <code>fin</code></td><td>Primera y última jornada de la prueba, como <code>2027-02-01</code>.</td></tr>
+<tr><td><code>cliente</code>, <code>autorizado_por</code></td><td>La empresa, y el nombre y el cargo de quien firma.</td></tr>
+<tr><td><code>tipo_auditoria</code></td><td><code>caja negra</code>, <code>caja gris</code> o <code>caja blanca</code>, según lo que te dan.</td></tr>
+<tr><td><code>ips_permitidas</code></td><td>Direcciones y redes que te dejan probar.</td></tr>
+<tr><td><code>ips_excluidas</code></td><td>Direcciones y redes que no se tocan, aunque pertenezcan a una red de <code>ips_permitidas</code>.</td></tr>
+<tr><td><code>fecha_inicio</code>, <code>fecha_fin</code></td><td>Primera y última jornada de la prueba, como <code>2027-02-01</code>.</td></tr>
 <tr><td><code>horario</code></td><td><code>desde</code> y <code>hasta</code>, como <code>20:00</code>.</td></tr>
-<tr><td><code>prohibido</code></td><td>Valores de esta lista, tal cual: <code>denegación de servicio</code>, <code>ingeniería social</code>, <code>modificar datos</code>, <code>borrar datos</code>, <code>escaneo</code>, <code>explotación</code>.</td></tr>
-<tr><td><code>emergencia</code></td><td><code>nombre</code> y <code>telefono</code> de la persona a la que se llama si algo falla.</td></tr>
+<tr><td><code>tecnicas_prohibidas</code></td><td>Valores de esta lista, tal cual: <code>denegación de servicio</code>, <code>ingeniería social</code>, <code>modificar datos</code>, <code>borrar datos</code>, <code>escaneo</code>, <code>explotación</code>.</td></tr>
+<tr><td><code>contacto_emergencia</code></td><td><code>nombre</code> y <code>telefono</code> de la persona a la que se llama si algo falla.</td></tr>
 </tbody></table></div>
-<p>El correo del hospital está en Microsoft 365 y no tiene dirección en tu encargo: no lo pongas en <code>dentro</code>.</p>
+<p>El correo del hospital está en Microsoft 365 y no tiene dirección en tu encargo: no lo pongas en <code>ips_permitidas</code>.</p>
 
 <h2 class="step"><span class="n">3</span>Programa la API</h2>
 <p>Tu API lee <code>/datos/alcance.json</code> al arrancar y escucha en el puerto 8000. Tiene dos rutas:</p>
 <div class="tabla"><table><thead><tr><th>Ruta</th><th>Qué hace</th></tr></thead><tbody>
 <tr><td><code>GET /salud</code></td><td>Responde <code>200</code> cuando está lista.</td></tr>
-<tr><td><code>POST /comprobar</code></td><td>Recibe una consulta y responde <code>200</code> con la decisión. Si la dirección o el momento no son válidos, <code>400</code> o <code>422</code>. El momento lleva siempre fecha y hora.</td></tr>
+<tr><td><code>POST /comprobar</code></td><td>Recibe una consulta y responde <code>200</code> con la decisión. Si la dirección o la fecha y la hora no son válidas, <code>400</code> o <code>422</code>. <code>fecha_hora</code> lleva siempre las dos cosas.</td></tr>
 </tbody></table></div>
 <p>Una consulta y su respuesta:</p>
-<div class="cmd"><pre><code>{"ip": "10.20.0.5", "momento": "2027-03-08T09:30", "tecnica": "escaneo"}
+<div class="cmd"><pre><code>{"ip": "10.20.0.5", "fecha_hora": "2027-03-08T09:30", "tecnica": "escaneo"}
 
-{"permitido": false, "motivo": "equipo_excluido"}</code></pre></div>
+{"permitido": false, "motivo": "ip_excluida"}</code></pre></div>
 <p>Comprueba las reglas en este orden. La primera que no se cumpla decide el motivo:</p>
 <div class="tabla"><table><thead><tr><th></th><th>Regla</th><th>Motivo si no se cumple</th></tr></thead><tbody>
-<tr><td>1</td><td>La dirección está en <code>dentro</code>.</td><td><code>fuera_de_alcance</code></td></tr>
-<tr><td>2</td><td>La dirección no está en <code>fuera</code>.</td><td><code>equipo_excluido</code></td></tr>
-<tr><td>3</td><td>La técnica no está en <code>prohibido</code>.</td><td><code>tecnica_prohibida</code></td></tr>
+<tr><td>1</td><td>La dirección está en <code>ips_permitidas</code>.</td><td><code>ip_no_permitida</code></td></tr>
+<tr><td>2</td><td>La dirección no está en <code>ips_excluidas</code>.</td><td><code>ip_excluida</code></td></tr>
+<tr><td>3</td><td>La técnica no está en <code>tecnicas_prohibidas</code>.</td><td><code>tecnica_prohibida</code></td></tr>
 <tr><td>4</td><td>La hora está dentro del horario. La hora de <code>desde</code> entra y la de <code>hasta</code> ya no.</td><td><code>fuera_de_horario</code></td></tr>
-<tr><td>5</td><td>La jornada está entre <code>inicio</code> y <code>fin</code>, los dos incluidos.</td><td><code>fuera_de_fechas</code></td></tr>
+<tr><td>5</td><td>La jornada está entre <code>fecha_inicio</code> y <code>fecha_fin</code>, las dos incluidas.</td><td><code>fuera_de_fechas</code></td></tr>
 </tbody></table></div>
 <p>Si se cumplen las cinco, <code>permitido</code> es <code>true</code> y el motivo es <code>permitido</code>.</p>
-<p>Una dirección de <code>dentro</code> o de <code>fuera</code> puede ser un equipo o una red entera. En <a href="../temas/04-autorizacion-y-alcance.html#redes">Ética 4</a> tienes cómo se escriben y cómo se comprueba si un equipo pertenece a una red.</p>
+<p>Una dirección de <code>ips_permitidas</code> o de <code>ips_excluidas</code> puede ser un equipo o una red entera. En <a href="../temas/04-autorizacion-y-alcance.html#redes">Ética 4</a> tienes cómo se escriben y cómo se comprueba si un equipo pertenece a una red.</p>
 <p>El horario puede cruzar la medianoche. En ese caso, la madrugada cuenta como parte de la jornada que empezó la tarde anterior: si trabajas de 20:00 a 07:00, las 03:00 del martes son de la jornada del lunes. Los casos resueltos de <a href="../temas/04-autorizacion-y-alcance.html#decidir">Ética 4</a> te ayudan a verlo.</p>
 <p class="note">No escribas en el código ninguna dirección, fecha ni hora de tu encargo. El corrector arranca tu API también con los alcances de otros clientes, y alguno trabaja de día.</p>
 
@@ -97,14 +97,14 @@ code .</code></pre></div>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>docker compose up -d --build
 curl.exe http://localhost:8000/salud
-$q = @{ip = "192.168.1.20"; momento = "2027-02-03T23:30"; tecnica = "escaneo"} | ConvertTo-Json
+$q = @{ip = "192.168.1.20"; fecha_hora = "2027-02-03T23:30"; tecnica = "escaneo"} | ConvertTo-Json
 Invoke-RestMethod http://localhost:8000/comprobar -Method Post -ContentType "application/json" -Body $q</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>docker compose up -d --build
 curl http://localhost:8000/salud
 curl -X POST http://localhost:8000/comprobar -H "Content-Type: application/json" \
-  -d '{"ip": "192.168.1.20", "momento": "2027-02-03T23:30", "tecnica": "escaneo"}'</code></pre></div>
-<p>Cambia la dirección y el momento por los de tu encargo y prueba los casos difíciles: el aparato de radiografías, la madrugada de la última noche, la hora justa de terminar. Con <code>docker compose logs api</code> ves los errores.</p>
+  -d '{"ip": "192.168.1.20", "fecha_hora": "2027-02-03T23:30", "tecnica": "escaneo"}'</code></pre></div>
+<p>Cambia la dirección, la fecha y la hora por los de tu encargo y prueba los casos difíciles: el aparato de radiografías, la madrugada de la última noche, la hora justa de terminar. Con <code>docker compose logs api</code> ves los errores.</p>
 <ul>
 <li>Si <code>/salud</code> no responde a la primera, espera unos segundos y repite: la API está arrancando.</li>
 <li>Si cambias <code>alcance.json</code>, lanza <code>docker compose restart api</code>, porque tu API solo lo lee al arrancar. Si cambias el código, vuelve a construir con la primera orden.</li>
@@ -112,7 +112,7 @@ curl -X POST http://localhost:8000/comprobar -H "Content-Type: application/json"
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
 <li><code>alcance.json</code> no es JSON válido, le falta un campo o no tiene el formato de la tabla.</li>
-<li>El tipo, lo prohibido, quién autoriza o el contacto de emergencia no son los del encargo. Solo lo mira el corrector.</li>
+<li>El tipo de auditoría, las técnicas prohibidas, quién autoriza o el contacto de emergencia no son los del encargo. Solo lo mira el corrector.</li>
 <li>La imagen no se construye o <code>/salud</code> no responde.</li>
 <li>La API contesta mal a alguna de las trece consultas sobre tu encargo.</li>
 <li>La API contesta mal con los alcances de otros clientes. Solo lo mira el corrector.</li>

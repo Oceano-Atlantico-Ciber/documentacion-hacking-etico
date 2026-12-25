@@ -117,7 +117,7 @@ def u2_e2_datos(usuario: str, sal: str = "") -> dict:
         "pacientes": [{"usuario": x, "clave": f"clave-{privado(x)}" if i else f"salud{r.randrange(1000, 9999)}"}
                       for i, x in enumerate(personas)],  # el primero es la cuenta de prueba: su clave no cambia
         "medicos": medicos, "citas": citas,
-        "historias": [{"paciente": x, "texto": f"historia-{privado(x + '-historia')}"} for x in personas],
+        "historias_clinicas": [{"paciente": x, "texto": f"historia-{privado(x + '-historia')}"} for x in personas],
         "configuracion": {"clave_copias": f"copias-{privado('copias')}"},
     }
 
@@ -149,20 +149,20 @@ def u2_e1_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
     grupos = [(True, n) for n in en_kev] + [(False, n) for n in notas] + [(False, None)]
     cves = sorted(f"CVE-20{r.randrange(18, 27)}-{n}" for n in r.sample(range(1000, 9999), len(grupos)))
     r.shuffle(cves)
-    lista = [{"cve": cve, "paquete": r.choice(("alfa", "beta", "gamma", "delta")), "instalada": f"1.{r.randrange(9)}.0",
-              "corregida": r.choice((None, f"2.{r.randrange(9)}.1")), "nota": nota, "kev": kev}
+    lista = [{"cve": cve, "paquete": r.choice(("alfa", "beta", "gamma", "delta")), "version_instalada": f"1.{r.randrange(9)}.0",
+              "version_corregida": r.choice((None, f"2.{r.randrange(9)}.1")), "nota_cvss": nota, "en_kev": kev}
              for cve, (kev, nota) in zip(cves, grupos)]
-    lista = [x for _, g in groupby(lista, key=lambda x: (x["kev"], x["nota"])) for x in sorted(g, key=lambda x: x["cve"])]
+    lista = [x for _, g in groupby(lista, key=lambda x: (x["en_kev"], x["nota_cvss"])) for x in sorted(g, key=lambda x: x["cve"])]
     avisos = []
     for x in lista:
-        v = {"VulnerabilityID": x["cve"], "PkgName": x["paquete"], "InstalledVersion": x["instalada"], "Severity": "HIGH"}
-        if x["corregida"]:
-            v["FixedVersion"] = x["corregida"]
-        if x["nota"] is not None:
-            otra = {"V3Score": round(max(x["nota"] - 1.5, 0.1), 1)}
-            mas = {"V3Score": min(round(x["nota"] + 0.7, 1), 10.0)}
-            v["CVSS"] = r.choice(({"ghsa": mas, "nvd": {"V3Score": x["nota"]}}, {"redhat": otra, "ghsa": {"V3Score": x["nota"]}},
-                                  {"ghsa": {"V40Score": 5.1}, "nvd": {"V2Score": 9.9, "V3Score": x["nota"]}}))
+        v = {"VulnerabilityID": x["cve"], "PkgName": x["paquete"], "InstalledVersion": x["version_instalada"], "Severity": "HIGH"}
+        if x["version_corregida"]:
+            v["FixedVersion"] = x["version_corregida"]
+        if x["nota_cvss"] is not None:
+            otra = {"V3Score": round(max(x["nota_cvss"] - 1.5, 0.1), 1)}
+            mas = {"V3Score": min(round(x["nota_cvss"] + 0.7, 1), 10.0)}
+            v["CVSS"] = r.choice(({"ghsa": mas, "nvd": {"V3Score": x["nota_cvss"]}}, {"redhat": otra, "ghsa": {"V3Score": x["nota_cvss"]}},
+                                  {"ghsa": {"V40Score": 5.1}, "nvd": {"V2Score": 9.9, "V3Score": x["nota_cvss"]}}))
         avisos.append(v)
     r.shuffle(avisos)
     corte = len(avisos) // 2
@@ -170,7 +170,7 @@ def u2_e1_informe(semilla: str) -> tuple[dict, dict, list[dict]]:
         {"Target": "requirements.txt", "Vulnerabilities": avisos[:corte]},
         {"Target": "Dockerfile", "Class": "config"},  # sin avisos, Trivy no pone la lista
         {"Target": "otro/requirements.txt", "Vulnerabilities": avisos[corte:] + avisos[:2]}]}  # con dos repetidos
-    kev = [x["cve"] for x in lista if x["kev"]] + [f"CVE-2017-{r.randrange(1000, 9999)}" for _ in range(5)]
+    kev = [x["cve"] for x in lista if x["en_kev"]] + [f"CVE-2017-{r.randrange(1000, 9999)}" for _ in range(5)]
     r.shuffle(kev)
     return trivy, {"title": "KEV de ejemplo", "vulnerabilities": [{"cveID": c, "dateAdded": "2026-01-15"} for c in kev]}, lista
 
@@ -189,7 +189,7 @@ EMPLEADOS = ("marta", "luis", "carmen", "jorge", "lucia", "pablo", "elena", "rau
 SOSPECHOSOS = ("administrador", "admin", "contabilidad", "soporte", "backup", "usuario", "test", "recepcion", "ventas",
                "almacen", "invitado", "oficina")
 PUERTOS = (21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445, 993, 1433, 3306, 5432, 5900, 8080, 8443)
-VARIANTES = ("fuerza_bruta", "rociado", "sin_exito", "normal")
+VARIANTES = ("fuerza_bruta", "password_spraying", "sin_exito", "normal")
 
 
 def u3_e1_incidente(semilla: str, variante: str) -> tuple[dict, str]:
@@ -226,20 +226,20 @@ def u3_e1_incidente(semilla: str, variante: str) -> tuple[dict, str]:
     anotar(alta + timedelta(minutes=9), "Sistema", 7045, "", tecnico, "Se instaló el servicio Impresora")
     escanear(dia.replace(hour=r.randrange(18, 23), minute=r.randrange(50)), curioso)
 
-    esperado = {"ataque": None, "ip_atacante": None, "intentos_fallidos": 0, "primer_acceso": None, "cuenta_usada": None,
-                "cuenta_creada": None, "servicio_instalado": None, "registro_borrado": None, "pasos": []}
+    esperado = {"tipo_ataque": None, "ip_atacante": None, "intentos_fallidos": 0, "fecha_primer_acceso": None, "cuenta_usada": None,
+                "cuenta_creada": None, "servicio_instalado": None, "fecha_borrado_registro": None, "pasos": []}
 
     def paso(fase: str, t: datetime) -> None:
-        esperado["pasos"].append({"fase": fase, "momento": t.strftime(fmt)})
+        esperado["pasos"].append({"fase": fase, "fecha_hora": t.strftime(fmt)})
 
     if variante != "normal":
         t = dia + timedelta(days=1, hours=1, minutes=r.randrange(20))
         escanear(t, atacante)
         paso("escaneo", t)
         anotar(t + timedelta(seconds=16), "Cortafuegos", 5156, atacante, "", "Conexión permitida al puerto 3389")
-        rociado = variante == "rociado" or (variante == "sin_exito" and r.random() < 0.5)
+        spraying = variante == "password_spraying" or (variante == "sin_exito" and r.random() < 0.5)
         victima = r.choice([e for e in EMPLEADOS if e != tecnico])
-        if rociado:  # pocas contraseñas para muchas cuentas
+        if spraying:  # pocas contraseñas para muchas cuentas
             cuentas = r.sample([*SOSPECHOSOS, *(e for e in EMPLEADOS if e != victima)], r.randrange(9, 13)) + [victima]
             intentos = [c for _ in range(r.randrange(2, 4)) for c in r.sample(cuentas, len(cuentas))]
         else:  # muchas contraseñas para una cuenta
@@ -249,7 +249,7 @@ def u3_e1_incidente(semilla: str, variante: str) -> tuple[dict, str]:
         for cuenta in intentos:
             anotar(t, "Seguridad", 4625, atacante, cuenta, "Error de inicio de sesión: contraseña incorrecta (tipo 10)")
             t += timedelta(seconds=r.randrange(2, 9))
-        esperado.update(ataque="rociado" if rociado else "fuerza_bruta", ip_atacante=atacante, intentos_fallidos=len(intentos))
+        esperado.update(tipo_ataque="password_spraying" if spraying else "fuerza_bruta", ip_atacante=atacante, intentos_fallidos=len(intentos))
         if variante != "sin_exito":
             anotar(t, "Seguridad", 4624, atacante, victima, "Inicio de sesión correcto (tipo 10, escritorio remoto)")
             acceso, creada, servicio = t, f"soporte{r.randrange(2, 99)}", r.choice(("AnyDesk", "TeamViewer", "RustDesk"))
@@ -263,8 +263,8 @@ def u3_e1_incidente(semilla: str, variante: str) -> tuple[dict, str]:
             t += timedelta(minutes=r.randrange(30, 90))
             anotar(t, "Seguridad", 1102, "", creada, "Se borró el registro de auditoría")
             paso("borrar huellas", t)
-            esperado.update(primer_acceso=acceso.strftime(fmt), cuenta_usada=victima, cuenta_creada=creada,
-                            servicio_instalado=servicio, registro_borrado=t.strftime(fmt))
+            esperado.update(fecha_primer_acceso=acceso.strftime(fmt), cuenta_usada=victima, cuenta_creada=creada,
+                            servicio_instalado=servicio, fecha_borrado_registro=t.strftime(fmt))
     jornada((dia + timedelta(days=1)).replace(hour=8), 6)
     eventos.sort(key=lambda e: e[0])
     lineas = [f'{t:{fmt}},{origen},{ident},{ip},{cuenta},"{mensaje}"' for t, origen, ident, ip, cuenta, mensaje in eventos]
@@ -295,7 +295,7 @@ def u4_e1_web(usuario: str) -> Mapping[str, str]:
 
 
 def u4_e1(usuario: str) -> Mapping[str, str]:
-    return {**_copiar("u4-e1", "docker-compose.yml", "etiquetar.py", "suricata/local.rules", ".gitignore"),
+    return {**_copiar("u4-e1", "docker-compose.yml", "resumir_alertas.py", "suricata/local.rules", ".gitignore"),
             **u4_e1_web(usuario), "salidas/.gitkeep": ""}
 
 

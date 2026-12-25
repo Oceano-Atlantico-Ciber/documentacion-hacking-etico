@@ -84,18 +84,18 @@ la suspensión del servicio.</code></pre>
 <h2>Contraseñas: tres ataques que dejan rastros distintos</h2>
 <div class="tabla"><table><thead><tr><th>Ataque</th><th>Qué hace</th><th>Qué se ve en el registro</th></tr></thead><tbody>
 <tr><td><b>Fuerza bruta</b></td><td>Muchas contraseñas contra <b>una</b> cuenta. Si salen de una lista de las más usadas, se llama ataque de diccionario.</td><td>Un solo usuario con muchos fallos seguidos.</td></tr>
-<tr><td><b>Rociado</b> (<i>password spraying</i>)</td><td>Una o dos contraseñas muy comunes, como <code>Verano2026</code>, contra <b>muchas</b> cuentas.</td><td>Muchos usuarios con uno o dos fallos cada uno, todos desde el mismo sitio.</td></tr>
-<tr><td><b>Relleno de credenciales</b> (<i>credential stuffing</i>)</td><td>Parejas de usuario y contraseña robadas en otra web, por si la víctima las ha repetido.</td><td>Muchos usuarios, algunos que ni existen, y cada uno con una contraseña distinta.</td></tr>
+<tr><td><b>Password spraying</b></td><td>Una o dos contraseñas muy comunes, como <code>Verano2026</code>, contra <b>muchas</b> cuentas.</td><td>Muchos usuarios con uno o dos fallos cada uno, todos desde el mismo sitio.</td></tr>
+<tr><td><b>Credential stuffing</b></td><td>Parejas de usuario y contraseña robadas en otra web, por si la víctima las ha repetido.</td><td>Muchos usuarios, algunos que ni existen, y cada uno con una contraseña distinta.</td></tr>
 </tbody></table></div>
 <figure>
-<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="En la fuerza bruta, muchos intentos van a una sola cuenta. En el rociado, un intento va a cada una de muchas cuentas">
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="En la fuerza bruta, muchos intentos van a una sola cuenta. En el password spraying, un intento va a cada una de muchas cuentas">
 <defs><marker id="pw-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
 <text class="tit" x="0" y="18">Fuerza bruta: 12 fallos, 1 cuenta</text>
 <rect class="caja-peligro" x="0" y="80" width="100" height="44" rx="8"/><text class="tit" x="50" y="107" text-anchor="middle">Atacante</text>
 <path class="linea-peligro" d="M100 88H218" marker-end="url(#pw-f)"/><path class="linea-peligro" d="M100 102H218" marker-end="url(#pw-f)"/><path class="linea-peligro" d="M100 116H218" marker-end="url(#pw-f)"/>
-<text class="peligro peq" x="158" y="78" text-anchor="middle">12 claves</text>
+<text class="peligro peq" x="158" y="78" text-anchor="middle">12 contraseñas</text>
 <rect class="caja" x="220" y="80" width="100" height="44" rx="8"/><text class="mono" x="270" y="106" text-anchor="middle">marta</text>
-<text class="tit" x="390" y="18">Rociado: 12 fallos, 12 cuentas</text>
+<text class="tit" x="390" y="18">Password spraying: 12 fallos, 12 cuentas</text>
 <rect class="caja-peligro" x="390" y="80" width="100" height="44" rx="8"/><text class="tit" x="440" y="107" text-anchor="middle">Atacante</text>
 <path class="linea-peligro" d="M490 92L608 54" marker-end="url(#pw-f)"/><path class="linea-peligro" d="M490 102H608" marker-end="url(#pw-f)"/><path class="linea-peligro" d="M490 112L608 150" marker-end="url(#pw-f)"/>
 <rect class="caja" x="610" y="36" width="110" height="34" rx="8"/><text class="mono" x="665" y="58" text-anchor="middle">marta</text>
@@ -125,14 +125,14 @@ la suspensión del servicio.</code></pre>
 <h2>Ponte a prueba</h2>
 <p>Piensa tu respuesta antes de abrir cada una.</p>
 <details class="duda"><summary>Llega un SMS del banco con un enlace. Quien lo abre escribe su contraseña en una página falsa, y con ella le vacían la cuenta. ¿Qué tipos de ataque hay?</summary><p><b>Ingeniería social</b> por SMS (smishing) y <b>suplantación</b>, primero del banco y después de la víctima. La primera propiedad que se rompe es la autenticidad. Mover el dinero rompe la integridad.</p></details>
-<details class="duda"><summary>En una hora hay 40 inicios de sesión fallidos desde la misma dirección, con 40 usuarios distintos.</summary><p>Es un <b>rociado</b> o un relleno de credenciales. El registro no guarda la contraseña que se ha probado, así que no siempre se puede distinguir. Lo que seguro que no es: fuerza bruta contra una cuenta.</p></details>
+<details class="duda"><summary>En una hora hay 40 inicios de sesión fallidos desde la misma dirección, con 40 usuarios distintos.</summary><p>Es <b>password spraying</b> o <b>credential stuffing</b>. El registro no guarda la contraseña que se ha probado, así que no siempre se puede distinguir. Lo que seguro que no es: fuerza bruta contra una cuenta.</p></details>
 <details class="duda"><summary>Un programa cifra las fichas del hospital y aparece una nota que pide dinero. Había llegado como un PDF adjunto.</summary><p>Es un <b>troyano</b> por cómo entra y un <b>ransomware</b> por lo que hace. Rompe la disponibilidad. Si además se ha llevado una copia, también la confidencialidad.</p></details>
 </section>
 
 <section class="seccion check">
 <h2>Comprobación</h2>
 <ul>
-<li>Distingues en un registro una fuerza bruta de un rociado de contraseñas.</li>
+<li>Distingues en un registro un ataque de fuerza bruta de uno de password spraying.</li>
 <li>Sabes explicar por qué un programa puede ser troyano y ransomware a la vez.</li>
 <li>Sabes clasificar un ransomware por la propiedad que rompe y por su camino de entrada más habitual.</li>
 <li>Sabes poner un ejemplo de ataque a la cadena de suministro.</li>

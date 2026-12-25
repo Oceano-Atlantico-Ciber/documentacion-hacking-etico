@@ -27,12 +27,12 @@ bd.executescript("""
     CREATE TABLE pacientes (usuario TEXT PRIMARY KEY, clave TEXT);
     CREATE TABLE medicos (id INTEGER PRIMARY KEY, nombre TEXT, especialidad TEXT, precio INTEGER);
     CREATE TABLE citas (id INTEGER PRIMARY KEY, paciente TEXT, medico INTEGER, fecha TEXT, motivo TEXT, precio INTEGER);
-    CREATE TABLE historias (paciente TEXT, texto TEXT);
+    CREATE TABLE historias_clinicas (paciente TEXT, texto TEXT);
 """)
 bd.executemany("INSERT INTO pacientes VALUES (:usuario, :clave)", datos["pacientes"])
 bd.executemany("INSERT INTO medicos VALUES (:id, :nombre, :especialidad, :precio)", datos["medicos"])
 bd.executemany("INSERT INTO citas VALUES (:id, :paciente, :medico, :fecha, :motivo, :precio)", datos["citas"])
-bd.executemany("INSERT INTO historias VALUES (:paciente, :texto)", datos["historias"])
+bd.executemany("INSERT INTO historias_clinicas VALUES (:paciente, :texto)", datos["historias_clinicas"])
 
 app = FastAPI(title="Citas del hospital")
 

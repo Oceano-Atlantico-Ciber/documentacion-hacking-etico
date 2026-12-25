@@ -63,10 +63,10 @@ curl -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/know
 <p>Cada elemento de la lista lleva estos campos:</p>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>De dónde sale</th></tr></thead><tbody>
 <tr><td><code>cve</code></td><td><code>VulnerabilityID</code></td></tr>
-<tr><td><code>paquete</code>, <code>instalada</code></td><td><code>PkgName</code> e <code>InstalledVersion</code></td></tr>
-<tr><td><code>corregida</code></td><td><code>FixedVersion</code>, o <code>null</code> si todavía no hay corrección.</td></tr>
-<tr><td><code>nota</code></td><td>El <code>V3Score</code> de <code>nvd</code>, dentro de <code>CVSS</code>. Si NVD no lo da, el <code>V3Score</code> más alto de las demás fuentes. Si nadie lo da, <code>null</code>, aunque haya nota de otra versión, como <code>V2Score</code> o <code>V40Score</code>.</td></tr>
-<tr><td><code>kev</code></td><td><code>true</code> si el CVE está en el catálogo de CISA, o <code>false</code>.</td></tr>
+<tr><td><code>paquete</code>, <code>version_instalada</code></td><td><code>PkgName</code> e <code>InstalledVersion</code></td></tr>
+<tr><td><code>version_corregida</code></td><td><code>FixedVersion</code>, o <code>null</code> si todavía no hay corrección.</td></tr>
+<tr><td><code>nota_cvss</code></td><td>El <code>V3Score</code> de <code>nvd</code>, dentro de <code>CVSS</code>. Si NVD no lo da, el <code>V3Score</code> más alto de las demás fuentes. Si nadie lo da, <code>null</code>, aunque haya nota de otra versión, como <code>V2Score</code> o <code>V40Score</code>.</td></tr>
+<tr><td><code>en_kev</code></td><td><code>true</code> si el CVE está en el catálogo de CISA, o <code>false</code>.</td></tr>
 </tbody></table></div>
 <p>El orden es este: primero los que están en KEV, porque ya se están usando para atacar. Dentro de cada grupo, de mayor a menor nota, con los que no tienen nota al final. Si dos empatan, por orden alfabético del CVE.</p>
 <p>Mira bien el informe antes de programar. Un mismo CVE puede salir en dos sitios y cuenta una sola vez, y hay resultados que no traen la lista <code>Vulnerabilities</code>.</p>

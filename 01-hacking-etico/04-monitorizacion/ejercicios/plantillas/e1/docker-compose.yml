@@ -1,4 +1,4 @@
-# Laboratorio del u4-e1: el servidor web del hospital con un sensor Suricata pegado a él,
+# Laboratorio del u4-e1: el servidor web del hospital vigilado por un sensor Suricata,
 # y tu puesto de auditor en la misma red. Se lanza desde ra1/u4-e1/ de tu repositorio de entregas.
 #   docker compose up -d                                     # web y Suricata
 #   docker compose run --rm auditor -sn 172.28.0.0/24        # nmap desde tu puesto

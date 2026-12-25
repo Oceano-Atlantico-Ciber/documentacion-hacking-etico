@@ -2,9 +2,9 @@
 
 Uso, desde ra1/u4-e1/:
 
-    py etiquetar.py                  muestra el resumen en pantalla   (en Linux o macOS, python3)
-    py etiquetar.py alertas.txt      lo guarda en alertas.txt, en UTF-8
-    py etiquetar.py alertas.txt --eve otra/ruta/eve.json
+    py resumir_alertas.py                  muestra el resumen en pantalla   (en Linux o macOS, python3)
+    py resumir_alertas.py alertas.txt      lo guarda en alertas.txt, en UTF-8
+    py resumir_alertas.py alertas.txt --eve otra/ruta/eve.json
 
 Las fases salen de la primera palabra del mensaje de cada regla (RECONOCIMIENTO, ENUMERACION...).
 Completa FASES_POR_SID para las reglas que escribas tú si su mensaje no empieza por la fase.

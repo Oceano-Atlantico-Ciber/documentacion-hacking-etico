@@ -17,7 +17,7 @@ app = FastAPI(title="Alcance de la auditoría")
 
 class Consulta(BaseModel):
     ip: str
-    momento: str  # 2027-02-03T23:30
+    fecha_hora: str  # 2027-02-03T23:30
     tecnica: str
 
 
@@ -30,4 +30,4 @@ def salud():
 def comprobar(consulta: Consulta):
     # Completa: aplica las cinco reglas del enunciado, en su orden, y responde con el motivo.
     # Los módulos ipaddress y datetime de Python ya saben comparar direcciones, redes, fechas y horas.
-    return {"permitido": False, "motivo": "fuera_de_alcance"}
+    return {"permitido": False, "motivo": "ip_no_permitida"}
