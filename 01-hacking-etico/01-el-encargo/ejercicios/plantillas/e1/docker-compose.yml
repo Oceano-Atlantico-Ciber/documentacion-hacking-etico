@@ -1,0 +1,9 @@
+# El guardián lee tu alcance.json montado en /datos: si lo cambias, basta con reiniciar el contenedor.
+name: ra1-guardian
+services:
+  guardian:
+    build: ./guardian
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./alcance.json:/datos/alcance.json:ro

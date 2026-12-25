@@ -1,0 +1,6 @@
+name: ra1-miniaturas
+services:
+  miniaturas:
+    build: ./miniaturas
+    ports:
+      - "127.0.0.1:8000:8000"

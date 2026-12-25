@@ -109,6 +109,15 @@ dl.ficha dt { color: var(--muted); }
 dl.ficha dd { margin: 0; min-width: 0; }
 .step { display: flex; align-items: baseline; gap: 12px; }
 .step .n { flex: none; font: 700 13px/1 var(--f-mono); color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; width: 28px; height: 28px; display: inline-grid; place-items: center; transform: translateY(-3px); }
+/* Dos versiones del mismo código, una al lado de la otra. */
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .par { grid-template-columns: minmax(0, 1fr); } }
+/* Preguntas para pensar antes de abrir la respuesta. */
+details.duda { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+details.duda summary { cursor: pointer; font-weight: 600; }
+details.duda p { margin-top: 8px; }
+/* Enlace al vídeo del tema: lo rellena assets/videos.js cuando está publicado. */
+.video:not([hidden]) { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
 .cmd { position: relative; }
 .cmd pre { padding-right: 84px; }
 .cmd button { position: absolute; top: 8px; right: 8px; font: 500 12px var(--f-body); padding: 3px 10px; border-radius: 6px; border: 1px solid var(--muted); background: var(--ink); color: var(--bg); cursor: pointer; }

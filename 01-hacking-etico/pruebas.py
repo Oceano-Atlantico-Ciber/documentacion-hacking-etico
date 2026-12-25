@@ -10,9 +10,9 @@ Se evalúa lo mismo que evaluará el corrector: lo que hay en la etiqueta entreg
 y, si no, lo que hay en main. Lo que no tienes en un commit no cuenta. Se trabaja sobre una copia, así que tu
 carpeta no cambia.
 
-Comprueba el formato y todo lo que sale de tu escenario (direcciones, fechas, registros, rutas). Lo que va con
-clave (figuras, tipos de fallo, CWE, datos del CVE, técnicas…) lo compara el corrector: aquí no se dice si es
-lo correcto. El U4·E2 necesita Docker Desktop en marcha; los demás, nada más que Python.
+Construye y ejecuta tu código en contenedores aparte, que quita al terminar: ten Docker Desktop en marcha (el
+U4·E2 es el único que no lo necesita). Lo que te daría la solución (qué fallos tiene la API, otros ataques y
+otros alcances, qué cubre cada herramienta) solo lo mira el corrector.
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ sys.path.insert(0, str(AQUI))
 
 import preparar as p  # noqa: E402
 from comprobar_ra1.base import Caso, Fallo  # noqa: E402
+from comprobar_ra1.contenedores import limpiar  # noqa: E402
 from comprobar_ra1.ejercicios import COMPROBACIONES  # noqa: E402
 
 
@@ -69,6 +70,8 @@ def main(argv: list[str]) -> int:
                 if not f.is_symlink():
                     os.utime(f)
             print(f"{ej.upper()} · {que} · comprobando…", flush=True)
+            if ref == etiqueta and git("diff", "--name-only", etiqueta, "main", "--", f"{p.RAIZ}/{ej}", cwd=raiz):
+                print("  ! main tiene cambios que la etiqueta no incluye: para que cuenten, mueve la etiqueta")
             fallos: list[str] = []
             try:
                 fallos.extend(COMPROBACIONES[ej](Caso(usuario, copia, ej)))
@@ -81,7 +84,11 @@ def main(argv: list[str]) -> int:
             for f in fallos:
                 print(f"  ✗ {f}")
         else:
-            print("  ✓ formato correcto; las respuestas con clave las revisa el corrector")
+            print("  ✓ pasa las pruebas públicas; falta lo que solo mira el corrector")
+    try:
+        limpiar()
+    except FileNotFoundError:  # sin Docker no hay nada que quitar
+        pass
     return 1 if mal else 0
 
 

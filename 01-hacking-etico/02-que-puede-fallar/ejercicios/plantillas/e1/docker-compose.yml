@@ -1,0 +1,8 @@
+name: ra1-citas
+services:
+  citas:
+    build: ./citas
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./datos:/datos:ro

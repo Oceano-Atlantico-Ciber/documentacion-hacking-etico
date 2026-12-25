@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.2 · Tipos de vulnerabilidades · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">02 · Qué puede fallar</a></nav>
+<header>
+<p class="eyebrow">RA1 · Qué puede fallar · Tema 2 de 4 · Criterio f</p>
+<h1>Tipos de vulnerabilidades</h1>
+<p class="lead">Un fallo se clasifica por dónde nace, porque eso dice cómo se corrige. Aquí tienes los cuatro tipos y los fallos que más se repiten en las webs y en las APIs.</p>
+<div class="meta"><span>Antes: <a href="01-propiedades.html">2.1 · Las propiedades de la seguridad</a></span><span>Ejercicio: <a href="../ejercicios/e1.html">U2·E1</a></span></div>
+</header>
+
+<section class="seccion">
+<h2>Dónde nace el fallo</h2>
+<div class="tabla"><table><thead><tr><th>Tipo</th><th>Qué es</th><th>Ejemplo</th><th>Cómo se corrige</th></tr></thead><tbody>
+<tr><td><b>De diseño</b></td><td>La idea está mal, aunque el código haga exactamente lo que se pensó.</td><td>Hackea el ranking se fiaba de la puntuación que calculaba el navegador.</td><td>Cambiando cómo funciona. Un parche no basta.</td></tr>
+<tr><td><b>De configuración</b></td><td>El software está bien, pero se ha montado mal.</td><td>Un bucket (un almacén de ficheros en la nube, como los de Amazon S3) abierto a cualquiera, una contraseña por defecto, un puerto abierto a todo Internet.</td><td>Cambiando la configuración. Los analizadores como Trivy las encuentran leyendo el código de la infraestructura.</td></tr>
+<tr><td><b>De software</b></td><td>Un error al programar, en un producto o en tu propio código.</td><td>PHP2Shell en el motor de PHP; Log4Shell en Log4j; una consulta SQL mal hecha en la web de la empresa.</td><td>En un producto, actualizando a la versión corregida: suele tener CVE. En tu código, corrigiéndolo.</td></tr>
+<tr><td><b>Humanas</b></td><td>El fallo está en lo que hace una persona.</td><td>Reutilizar contraseñas, abrir un adjunto, contar algo por teléfono.</td><td>Formación, procedimientos y medidas técnicas que no dependan solo de la persona, como el segundo factor.</td></tr>
+</tbody></table></div>
+<p>Si dudas entre dos, piensa en cómo se arreglaría. Si basta con cambiar un ajuste, es de configuración. Si hay que cambiar una línea de código o instalar otra versión, es de software. Si el código hace lo que se pidió y aun así es inseguro, es de diseño. Y si depende de lo que haga una persona, es humana.</p>
+<p>Así se clasifican cuatro hallazgos en el hospital:</p>
+<div class="tabla"><table><thead><tr><th>Hallazgo</th><th>Tipo</th><th>Arreglo</th></tr></thead><tbody>
+<tr><td>La carpeta de copias se puede abrir desde Internet.</td><td>Configuración</td><td>Sacarla de la web y cerrar el acceso.</td></tr>
+<tr><td>El programa de citas usa una versión de Log4j de 2020.</td><td>Software</td><td>Actualizar Log4j.</td></tr>
+<tr><td>Para recuperar la contraseña solo se pide la fecha de nacimiento.</td><td>Diseño</td><td>Pensar otra forma de recuperarla, por ejemplo con un enlace al correo.</td></tr>
+<tr><td>Recepción usa la misma contraseña en el servidor y en la base de datos.</td><td>Humana</td><td>Un gestor de contraseñas y segundo factor.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="fallos">
+<h2>Los fallos que más vas a encontrar en una web</h2>
+<p>Casi todos se parecen en algo: <b>el programa se fía de lo que escribe otra persona</b>. Los ejemplos son de una tienda online.</p>
+<h3>Inyección: un dato que se convierte en orden</h3>
+<p>La tienda busca productos por categoría y construye la consulta SQL pegando textos. Si alguien pide <code>juegos</code>, funciona. Pero si en la categoría escribe un trozo de SQL, la base de datos no sabe qué parte la ha escrito el programador y qué parte el visitante:</p>
+<div class="par">
+<figure><figcaption>Con el fallo: pega el texto</figcaption><pre><code>bd.execute(
+  "SELECT nombre, precio FROM productos"
+  f" WHERE categoria = '{categoria}'")</code></pre></figure>
+<figure><figcaption>Corregido: usa un parámetro</figcaption><pre><code>bd.execute(
+  "SELECT nombre, precio FROM productos"
+  " WHERE categoria = ?", (categoria,))</code></pre></figure>
+</div>
+<p>Si en la categoría llega <code>x' UNION SELECT usuario, clave FROM clientes--</code>, la primera versión ejecuta esto:</p>
+<pre><code>SELECT nombre, precio FROM productos WHERE categoria = 'x'
+UNION SELECT usuario, clave FROM clientes--'</code></pre>
+<ul>
+<li>La comilla que va detrás de la <code>x</code> cierra el texto, y lo siguiente ya es una orden.</li>
+<li><code>UNION</code> añade a los productos el resultado de otra consulta. Las dos tienen que pedir el mismo número de columnas; aquí, dos.</li>
+<li>Los dos guiones convierten en comentario lo que sobra, que es la última comilla.</li>
+</ul>
+<p>El resultado es una lista de «productos» con los usuarios y las contraseñas. En la versión corregida, el <code>?</code> es un <b>parámetro</b>: la base de datos recibe la orden por un lado y el dato por otro, así que solo busca una categoría con ese nombre tan raro. Es CWE-89.</p>
+<h3>Codificar, cifrar y firmar</h3>
+<p>Cuando inicias sesión, el servidor te da un token para reconocerte después. Si cualquiera puede fabricar uno, puede entrar como otra persona. Hay tres operaciones que se confunden mucho:</p>
+<div class="tabla"><table><thead><tr><th>Operación</th><th>Qué hace</th><th>¿Protege?</th></tr></thead><tbody>
+<tr><td><b>Codificar</b> (base64, URL)</td><td>Escribe lo mismo con otros caracteres: <code>lucia</code> pasa a <code>bHVjaWE=</code>.</td><td>No. Cualquiera lo deshace y lo rehace, sin ninguna clave.</td></tr>
+<tr><td><b>Cifrar</b></td><td>Lo hace ilegible para quien no tenga la clave.</td><td>La confidencialidad.</td></tr>
+<tr><td><b>Firmar</b></td><td>Añade un código que solo puede calcular quien tiene la clave. El contenido se sigue leyendo.</td><td>La integridad y la autenticidad: si alguien cambia algo, la firma ya no coincide.</td></tr>
+</tbody></table></div>
+<p>Hay dos formas habituales de dar un token seguro. Una es inventar un texto largo al azar (en Python, con <code>secrets.token_urlsafe()</code>) y apuntar en el servidor de quién es. La otra es firmar el nombre del usuario con una clave que solo conoce el servidor.</p>
+<h3>Los demás, en una tabla</h3>
+<div class="tabla"><table><thead><tr><th>Fallo</th><th>En la tienda</th><th>Cómo se corrige</th></tr></thead><tbody>
+<tr><td><b>Cross-site scripting</b> (XSS)<br><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79</a></td><td>Una opinión lleva código JavaScript, que se ejecuta en el navegador de quien la lee.</td><td>Mostrar como texto todo lo que escriben los usuarios.</td></tr>
+<tr><td><b>Acceso a lo que es de otro</b><br><a href="https://cwe.mitre.org/data/definitions/639.html">CWE-639</a></td><td>Pides <code>/pedidos/41</code>, que es tuyo, pruebas con el 42 y ves el de otra persona.</td><td>Comprobar de quién es, además de si existe. Lo programaste en <a href="../../../00-fundamentos/03-api-rest/temas/04-seguridad.html">API 4</a>.</td></tr>
+<tr><td><b>Contraseñas en el código</b><br><a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a></td><td>La clave de la base de datos está en el repositorio.</td><td>Sacarla a una variable de entorno y cambiarla, porque la antigua ya se ha visto.</td></tr>
+<tr><td><b>Consumo sin límite</b><br><a href="https://cwe.mitre.org/data/definitions/770.html">CWE-770</a></td><td>Con <code>/productos?limite=50000000</code> el servidor se queda sin memoria.</td><td>Un máximo para todo lo que se pueda pedir.</td></tr>
+<tr><td><b>Salirse de la carpeta</b><br><a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a></td><td>Con <code>/fotos?nombre=../../config.json</code> se descarga un fichero que no es una foto.</td><td>Aceptar solo nombres conocidos, nunca rutas.</td></tr>
+<tr><td><b>Fiarse de lo que decide el cliente</b><br><a href="https://cwe.mitre.org/data/definitions/602.html">CWE-602</a></td><td>El navegador manda el total del carrito, y alguien lo cambia a 1 €.</td><td>El servidor calcula lo importante con sus propios datos.</td></tr>
+<tr><td><b>Restos de cuando se programaba</b><br><a href="https://cwe.mitre.org/data/definitions/489.html">CWE-489</a></td><td>Una página <code>/test</code> que enseña la configuración sigue publicada.</td><td>Quitarla antes de publicar. Esconder el enlace no sirve.</td></tr>
+<tr><td><b>Autenticación que se puede saltar</b><br><a href="https://cwe.mitre.org/data/definitions/287.html">CWE-287</a></td><td>La cookie dice <code>usuario=lucia</code>, y basta con escribir otro nombre.</td><td>Un token al azar o firmado, como has visto arriba.</td></tr>
+</tbody></table></div>
+<p>En todos se arregla <b>la causa</b>, no el ataque que has visto. Si prohíbes la palabra <code>UNION</code>, alguien encontrará otra forma de escribir la orden. Con un parámetro, da igual lo que escriba.</p>
+<p>Para poner nombre a un fallo que no está en la tabla, busca en la <a href="https://cwe.mitre.org/">web de CWE</a> lo que hace mal el programa, no lo que consigue el atacante. Un mismo fallo puede encajar en varios números: elige el que mejor describa el error que hay que corregir.</p>
+</section>
+
+<section class="seccion">
+<h2>Las listas de referencia</h2>
+<ul>
+<li><a href="https://owasp.org/Top10/">OWASP Top 10</a>: los diez riesgos más frecuentes en aplicaciones web. El primero, desde 2021, es el <b>control de acceso roto</b>: usuarios que llegan a datos o acciones que no son suyos. Lo trabajarás en RA5.</li>
+<li><a href="https://cwe.mitre.org/top25/">CWE Top 25</a>: los tipos de debilidad más peligrosos del año, sacados de los CVE publicados. Suelen aparecer la inyección SQL (CWE-89), el cross-site scripting (CWE-79: meter código JavaScript en una página para que se ejecute en el navegador de otro usuario) y la falta de autenticación en funciones críticas (CWE-306).</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes explicar por qué un parámetro evita una inyección SQL y prohibir una palabra no.</li>
+<li>Sabes por qué codificar un token en base64 no lo protege.</li>
+<li>Sabes de qué tipo es una contraseña por defecto que nadie cambió, y cómo se corrige.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Temas de la unidad"><a href="01-propiedades.html">← 2.1 · Las propiedades de la seguridad</a><a href="03-medir-y-priorizar.html">2.3 · Medir y priorizar →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

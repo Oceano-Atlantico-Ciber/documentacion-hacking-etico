@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>U4·E2 · El plan de vigilancia · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Cómo se vigila</a></nav>
+
+<h1>U4·E2 · El plan de vigilancia</h1>
+<p class="lead">Un hospital te pide que decidas cómo vigilar sus sistemas con el dinero y las horas que tiene. Elige las herramientas del catálogo, di qué necesidad atiende cada una y comprueba en qué fases de un ataque se enteraría alguien.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-clasificacion-de-herramientas.html">4.1 · Clasificación de herramientas</a> y <a href="../temas/02-monitorizacion-segun-organizacion.html">4.2 · Monitorización según la organización</a></dd>
+<dt>Aprendes</dt><dd>A elegir herramientas por lo que necesita una organización y por lo que puede mantener, y no por lo conocidas que sean.</dd>
+<dt>Criterio</dt><dd>i</dd>
+<dt>Trabajas en</dt><dd><code>ra1/u4-e2/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra1-u4-e2</code> sobre <code>main</code></dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra1/u4-e2/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>plan.json</code></td><td>Tu plan.</td></tr>
+<tr><td><code>LEEME.md</code>, <code>catalogo.json</code></td><td>Tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el ejercicio</h2>
+<p>Desde tu repositorio de entregas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/01-hacking-etico/preparar.py u4-e2
+cd ra1/u4-e2
+code LEEME.md catalogo.json plan.json</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/01-hacking-etico/preparar.py u4-e2
+cd ra1/u4-e2
+code LEEME.md catalogo.json plan.json</code></pre></div>
+<p><code>LEEME.md</code> cuenta qué preocupa al hospital, en cinco necesidades, y cuánto dinero y cuántas horas tiene. Cambia de un alumno a otro. <code>catalogo.json</code> es la lista de herramientas, con su familia, su precio al mes, las horas a la semana que pide y lo que necesita para funcionar. Si en <code>requiere</code> hay varias, basta con que elijas una de ellas.</p>
+
+<h2 class="step"><span class="n">2</span>Traduce cada necesidad a una familia</h2>
+<p>El hospital no pide «un SIEM»: cuenta un problema. Para cada necesidad, busca en la tabla de <a href="../temas/01-clasificacion-de-herramientas.html">4.1</a> qué familia la resuelve. Fíjate en los límites: hay aparatos en los que no se puede instalar nada, y una alerta de madrugada no sirve si no la atiende nadie.</p>
+
+<h2 class="step"><span class="n">3</span>Elige con lo que hay</h2>
+<p>En <a href="../temas/02-monitorizacion-segun-organizacion.html#elegir">4.2</a> hay un ejemplo resuelto con otra empresa. Casi siempre habrá dos herramientas de la misma familia: una cuesta dinero y la otra, horas. Suma las dos cosas y quédate dentro de lo que tiene el hospital. Puede haber más de un plan válido.</p>
+<p>Escribe el plan con los <code>id</code> del catálogo. Este es el de otra empresa, con otro catálogo:</p>
+<div class="cmd"><pre><code>{
+  "herramientas": ["camaras", "alarma"],
+  "necesidades": {"N1": "camaras", "N2": "alarma", "N3": "alarma", "N4": "camaras", "N5": "alarma"},
+  "fases": {
+    "escaneo": "ninguna",
+    "obtener acceso": "alarma",
+    "mantener el acceso": "camaras",
+    "borrar huellas": "ninguna"
+  }
+}</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
+<tr><td><code>herramientas</code></td><td>Todas las que elijas.</td></tr>
+<tr><td><code>necesidades</code></td><td>Para cada necesidad de <code>LEEME.md</code>, la herramienta que la atiende.</td></tr>
+<tr><td><code>fases</code></td><td>Para cada fase de un ataque, una de tus herramientas que podría verla según la tabla «En qué fase ve cada una» del tema 4.1. Si no la ve ninguna, <code>ninguna</code>. El SOC no cuenta: son personas que miran lo que ven las demás.</td></tr>
+</tbody></table></div>
+<p>El corrector marca fallo si:</p>
+<ul class="falla">
+<li>El plan pasa del dinero o de las horas del hospital.</li>
+<li>Falta lo que otra herramienta necesita para funcionar.</li>
+<li>Hay una herramienta que no atiende ninguna necesidad ni hace falta para otra. Lo que sobra también cuesta horas.</li>
+<li>Una herramienta no atiende la necesidad que le has puesto, o no ve nada en esa fase. Solo lo mira el corrector, que te dice en cuál.</li>
+</ul>
+
+<h2 class="step"><span class="n">4</span>Pruébalo en tu equipo</h2>
+<p>Guarda tu trabajo en un commit, porque las pruebas solo ven lo que está en commits, y lanza las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra1/u4-e2
+git commit -m "docs(ra1-u4-e2): plan de vigilancia"
+py ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u4-e2</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra1/u4-e2
+git commit -m "docs(ra1-u4-e2): plan de vigilancia"
+python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u4-e2</code></pre></div>
+<p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas suman el dinero y las horas y revisan que el plan esté completo. Este ejercicio no necesita Docker.</p>
+
+<h2 class="step"><span class="n">5</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">6</span>Etiqueta</h2>
+<p>Cuando la fila de U4·E2 salga sin fallos:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra1-u4-e2 -m "U4·E2 resuelto"
+git push origin entrega-ra1-u4-e2</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
+
+<nav class="ejercicios" aria-label="Ejercicios de la unidad"><a href="e1.html">← U4·E1 · Un sensor vigilando la web</a><a href="../../index.html">RA1 · Hacking ético →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

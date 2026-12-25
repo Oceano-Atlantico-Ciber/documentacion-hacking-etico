@@ -1,0 +1,10 @@
+{
+  "hallazgos": [
+    {
+      "titulo": "",
+      "cwe": "",
+      "propiedad": "",
+      "peticion": {"metodo": "GET", "ruta": "/", "cabeceras": {}, "cuerpo": null}
+    }
+  ]
+}

@@ -101,7 +101,7 @@ aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::000000000000:
         },
         …</code></pre>
 <p>Para guardar la respuesta como prueba, añade al final de la orden <code>&gt; simulacion.json</code>: no sale nada en pantalla y el JSON queda en el fichero. Cada acción sale con su <code>EvalDecision</code>: <code>allowed</code>, <code>implicitDeny</code> o <code>explicitDeny</code>. Un <code>allowed</code> en <code>iam:PutUserPolicy</code> sobre el propio usuario es la prueba del riesgo, sin haber cambiado nada en la cuenta. Así se trabaja en una auditoría: se demuestra con la mínima intervención y se documenta.</p>
-<p class="note">Usar la clave de otra persona, aunque la encuentres publicada, es acceder con una identidad que no es tuya. En un encargo real solo se hace si el <a href="../../../01-hacking-etico/02-permisos-y-alcance/temas/02-autorizacion-y-alcance.html">alcance</a> lo permite por escrito. En esta unidad no hace falta: la simulación basta.</p>
+<p class="note">Usar la clave de otra persona, aunque la encuentres publicada, es acceder con una identidad que no es tuya. En un encargo real solo se hace si el <a href="../../../01-hacking-etico/01-el-encargo/temas/04-autorizacion-y-alcance.html">alcance</a> lo permite por escrito. En esta unidad no hace falta: la simulación basta.</p>
 </section>
 
 <section class="seccion" id="hallazgos">
@@ -114,7 +114,7 @@ aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::000000000000:
 <tr><td>SSH, RDP o la base de datos abiertos a <code>0.0.0.0/0</code></td><td>CWE-284</td><td>Abrir solo a la red de administración, o a otro grupo de seguridad.</td></tr>
 <tr><td>Bucket sin bloqueo de acceso público</td><td>CWE-284</td><td><code>aws_s3_bucket_public_access_block</code> con todo a <code>true</code>.</td></tr>
 </tbody></table></div>
-<p>Muchos de estos fallos los encuentra también <b>Trivy</b>, un analizador de código (ver <a href="../../../01-hacking-etico/04-herramientas-y-monitorizacion/temas/01-clasificacion-de-herramientas.html">Clasificación de herramientas</a>). El analizador lee el texto; la simulación pregunta a la cuenta. Una auditoría usa los dos.</p>
+<p>Muchos de estos fallos los encuentra también <b>Trivy</b>, un analizador de código (ver <a href="../../../01-hacking-etico/04-como-se-vigila/temas/01-clasificacion-de-herramientas.html">Clasificación de herramientas</a>). El analizador lee el texto; la simulación pregunta a la cuenta. Una auditoría usa los dos.</p>
 </section>
 
 <section class="seccion">
