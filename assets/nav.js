@@ -89,48 +89,49 @@
       ]],
     ]],
     ["RA1 · Hacking ético", "01-hacking-etico/index.html", [
-      ["01 · El encargo", "01-hacking-etico/01-el-encargo/index.html", [
-        ["Temas", "01-hacking-etico/01-el-encargo/index.html#temas", [
-          ["1.1 · Terminología", "01-hacking-etico/01-el-encargo/temas/01-terminologia.html"],
-          ["1.2 · Ética y ley", "01-hacking-etico/01-el-encargo/temas/02-etica-y-ley.html"],
-          ["1.3 · Tipos de auditoría", "01-hacking-etico/01-el-encargo/temas/03-tipos-de-auditoria.html"],
-          ["1.4 · Autorización y alcance", "01-hacking-etico/01-el-encargo/temas/04-autorizacion-y-alcance.html"],
+      ["01 · Ética y alcance", "01-hacking-etico/01-etica-y-alcance/index.html", [
+        ["Temas", "01-hacking-etico/01-etica-y-alcance/index.html#temas", [
+          ["Ética 1 · Conceptos básicos del hacking ético", "01-hacking-etico/01-etica-y-alcance/temas/01-conceptos-basicos.html"],
+          ["Ética 2 · Ley y ética profesional", "01-hacking-etico/01-etica-y-alcance/temas/02-ley-y-etica-profesional.html"],
+          ["Ética 3 · Tipos de auditoría", "01-hacking-etico/01-etica-y-alcance/temas/03-tipos-de-auditoria.html"],
+          ["Ética 4 · Autorización y alcance", "01-hacking-etico/01-etica-y-alcance/temas/04-autorizacion-y-alcance.html"],
         ]],
-        ["Ejercicios", "01-hacking-etico/01-el-encargo/index.html#ejercicios", [
-          ["U1·E1 · El guardián del alcance", "01-hacking-etico/01-el-encargo/ejercicios/e1.html"],
-        ]],
-      ]],
-      ["02 · Qué puede fallar", "01-hacking-etico/02-que-puede-fallar/index.html", [
-        ["Temas", "01-hacking-etico/02-que-puede-fallar/index.html#temas", [
-          ["2.1 · Las propiedades de la seguridad", "01-hacking-etico/02-que-puede-fallar/temas/01-propiedades.html"],
-          ["2.2 · Tipos de vulnerabilidades", "01-hacking-etico/02-que-puede-fallar/temas/02-tipos-de-vulnerabilidades.html"],
-          ["2.3 · Medir y priorizar", "01-hacking-etico/02-que-puede-fallar/temas/03-medir-y-priorizar.html"],
-          ["2.4 · Documentar una vulnerabilidad", "01-hacking-etico/02-que-puede-fallar/temas/04-documentar-una-vulnerabilidad.html"],
-        ]],
-        ["Ejercicios", "01-hacking-etico/02-que-puede-fallar/index.html#ejercicios", [
-          ["Caso real · PHP2Shell", "01-hacking-etico/02-que-puede-fallar/ejercicios/php2shell.html"],
-          ["U2·E1 · Ataca y arregla la API de citas", "01-hacking-etico/02-que-puede-fallar/ejercicios/e1.html"],
-          ["U2·E2 · ¿Qué parche va primero?", "01-hacking-etico/02-que-puede-fallar/ejercicios/e2.html"],
+        ["Ejercicios", "01-hacking-etico/01-etica-y-alcance/index.html#ejercicios", [
+          ["E1 · Definir el alcance y comprobarlo con una API", "01-hacking-etico/01-etica-y-alcance/ejercicios/e1.html"],
         ]],
       ]],
-      ["03 · Cómo atacan", "01-hacking-etico/03-como-atacan/index.html", [
-        ["Temas", "01-hacking-etico/03-como-atacan/index.html#temas", [
-          ["3.1 · Fases de un ataque", "01-hacking-etico/03-como-atacan/temas/01-fases-de-un-ataque.html"],
-          ["3.2 · Tipos de ataques", "01-hacking-etico/03-como-atacan/temas/02-tipos-de-ataques.html"],
-          ["3.3 · ClearNet, Deep Web y Dark Web", "01-hacking-etico/03-como-atacan/temas/03-clearnet-deep-dark-web.html"],
+      ["02 · Vulnerabilidades", "01-hacking-etico/02-vulnerabilidades/index.html", [
+        ["Temas", "01-hacking-etico/02-vulnerabilidades/index.html#temas", [
+          ["Vulnerabilidades 1 · Propiedades de la seguridad", "01-hacking-etico/02-vulnerabilidades/temas/01-propiedades.html"],
+          ["Vulnerabilidades 2 · Tipos de vulnerabilidades", "01-hacking-etico/02-vulnerabilidades/temas/02-tipos-de-vulnerabilidades.html"],
+          ["Vulnerabilidades 3 · Gravedad y prioridad", "01-hacking-etico/02-vulnerabilidades/temas/03-gravedad-y-prioridad.html"],
+          ["Vulnerabilidades 4 · Documentar una vulnerabilidad", "01-hacking-etico/02-vulnerabilidades/temas/04-documentar-una-vulnerabilidad.html"],
+          ["Caso real · PHP2Shell", "01-hacking-etico/02-vulnerabilidades/temas/05-php2shell.html"],
         ]],
-        ["Ejercicios", "01-hacking-etico/03-como-atacan/index.html#ejercicios", [
-          ["U3·E1 · Un detector de ataques", "01-hacking-etico/03-como-atacan/ejercicios/e1.html"],
+        ["Ejercicios", "01-hacking-etico/02-vulnerabilidades/index.html#ejercicios", [
+          ["E1 · Priorizar vulnerabilidades y actualizar un servicio", "01-hacking-etico/02-vulnerabilidades/ejercicios/e1.html"],
+          ["E2 · Encontrar y corregir los fallos de una API", "01-hacking-etico/02-vulnerabilidades/ejercicios/e2.html"],
         ]],
       ]],
-      ["04 · Cómo se vigila", "01-hacking-etico/04-como-se-vigila/index.html", [
-        ["Temas", "01-hacking-etico/04-como-se-vigila/index.html#temas", [
-          ["4.1 · Clasificación de herramientas", "01-hacking-etico/04-como-se-vigila/temas/01-clasificacion-de-herramientas.html"],
-          ["4.2 · Monitorización según la organización", "01-hacking-etico/04-como-se-vigila/temas/02-monitorizacion-segun-organizacion.html"],
+      ["03 · Ataques", "01-hacking-etico/03-ataques/index.html", [
+        ["Temas", "01-hacking-etico/03-ataques/index.html#temas", [
+          ["Ataques 1 · Fases de un ataque", "01-hacking-etico/03-ataques/temas/01-fases-de-un-ataque.html"],
+          ["Ataques 2 · Tipos de ataques", "01-hacking-etico/03-ataques/temas/02-tipos-de-ataques.html"],
+          ["Ataques 3 · ClearNet, Deep Web y Dark Web", "01-hacking-etico/03-ataques/temas/03-clearnet-deep-dark-web.html"],
         ]],
-        ["Ejercicios", "01-hacking-etico/04-como-se-vigila/index.html#ejercicios", [
-          ["U4·E1 · Un sensor vigilando la web", "01-hacking-etico/04-como-se-vigila/ejercicios/e1.html"],
-          ["U4·E2 · El plan de vigilancia", "01-hacking-etico/04-como-se-vigila/ejercicios/e2.html"],
+        ["Ejercicios", "01-hacking-etico/03-ataques/index.html#ejercicios", [
+          ["E1 · Detectar ataques en un registro", "01-hacking-etico/03-ataques/ejercicios/e1.html"],
+        ]],
+      ]],
+      ["04 · Monitorización", "01-hacking-etico/04-monitorizacion/index.html", [
+        ["Temas", "01-hacking-etico/04-monitorizacion/index.html#temas", [
+          ["Monitorización 1 · Tipos de herramientas", "01-hacking-etico/04-monitorizacion/temas/01-tipos-de-herramientas.html"],
+          ["Monitorización 2 · Detección con IDS y SIEM", "01-hacking-etico/04-monitorizacion/temas/02-deteccion-con-ids-y-siem.html"],
+          ["Monitorización 3 · Elegir herramientas según la organización", "01-hacking-etico/04-monitorizacion/temas/03-elegir-herramientas.html"],
+        ]],
+        ["Ejercicios", "01-hacking-etico/04-monitorizacion/index.html#ejercicios", [
+          ["E1 · Escribir una regla de Suricata", "01-hacking-etico/04-monitorizacion/ejercicios/e1.html"],
+          ["E2 · Elegir las herramientas de monitorización de un hospital", "01-hacking-etico/04-monitorizacion/ejercicios/e2.html"],
         ]],
       ]],
       ["Entrega del RA1", "01-hacking-etico/index.html#entrega"],

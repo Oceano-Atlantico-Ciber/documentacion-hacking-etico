@@ -42,7 +42,7 @@ def _texto(valor: object) -> str:
     return valor.strip() if isinstance(valor, str) else ""
 
 
-# --- U1 · El encargo --------------------------------------------------------------------------
+# --- U1 · Ética y alcance -------------------------------------------------------------------------
 
 def u1_e1_consultas(usuario: str) -> list[tuple[str, dict, str]]:
     """Qué se pregunta, la consulta y el motivo esperado."""
@@ -70,7 +70,7 @@ def u1_e1_consultas(usuario: str) -> list[tuple[str, dict, str]]:
 
 
 def u1_e1_preguntar(s: Servicio, consultas: list[tuple[str, dict, str]]) -> list[str]:
-    """Las consultas que el guardián responde mal, contadas para el alumno."""
+    """Las consultas que la API responde mal, contadas para el alumno."""
     mal = []
     for que, consulta, motivo in consultas:
         r = s.pedir("POST", "/comprobar", consulta)
@@ -113,8 +113,8 @@ def u1_e1_alcance(c: Caso) -> dict:
 def u1_e1(c: Caso) -> Iterator[str]:
     u1_e1_alcance(c)
     exigir_docker()
-    imagen = construir(c.carpeta / "guardian", "guardian")
-    with servicio(imagen, "guardian", {"alcance.json": c.leer("alcance.json")}) as s:
+    imagen = construir(c.carpeta / "api", "alcance")
+    with servicio(imagen, "alcance", {"alcance.json": c.leer("alcance.json")}) as s:
         yield from u1_e1_preguntar(s, u1_e1_consultas(c.usuario))
         for que, consulta in (("una ip que no lo es", {"ip": "hola", "momento": "2027-02-03T23:30", "tecnica": "escaneo"}),
                               ("un momento que no lo es", {"ip": "192.0.2.1", "momento": "mañana", "tecnica": "escaneo"})):
@@ -122,9 +122,9 @@ def u1_e1(c: Caso) -> Iterator[str]:
                 yield f"{que}: responde {r.codigo} y se esperaba 400 o 422"
 
 
-# --- U2 · Qué puede fallar --------------------------------------------------------------------
+# --- U2 · Vulnerabilidades ------------------------------------------------------------------------
 
-def u2_e1_hallazgos(c: Caso) -> list[dict]:
+def u2_e2_hallazgos(c: Caso) -> list[dict]:
     lista = _json(c, "hallazgos.json").get("hallazgos")
     if not isinstance(lista, list) or len(lista) != 6 or not all(isinstance(h, dict) for h in lista):
         raise Fallo("hallazgos.json: en hallazgos tiene que haber seis, uno por fallo")
@@ -165,7 +165,7 @@ def iniciar_sesion(s: Servicio, paciente: dict) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def u2_e1_funciona(s: Servicio, datos: dict) -> Iterator[str]:
+def u2_e2_funciona(s: Servicio, datos: dict) -> Iterator[str]:
     """Lo que la API ya hacía bien y tiene que seguir haciendo."""
     yo = datos["pacientes"][0]
     sesion = iniciar_sesion(s, yo)
@@ -191,21 +191,21 @@ def u2_e1_funciona(s: Servicio, datos: dict) -> Iterator[str]:
         yield "POST /citas ya no crea la cita con el precio del médico"
 
 
-def u2_e1_original() -> str:
-    return construir(p.plantilla("u2-e1") / "citas", "citas")
+def u2_e2_original() -> str:
+    return construir(p.plantilla("u2-e2") / "citas", "citas")
 
 
-def u2_e1(c: Caso) -> Iterator[str]:
-    hallazgos = u2_e1_hallazgos(c)
+def u2_e2(c: Caso) -> Iterator[str]:
+    hallazgos = u2_e2_hallazgos(c)
     exigir_docker()
-    datos = p.u2_e1_datos(c.usuario)
+    datos = p.u2_e2_datos(c.usuario)
     ficheros = {"datos.json": json.dumps(datos)}
     arreglada = construir(c.carpeta / "citas", "citas")
     with servicio(arreglada, "citas", ficheros) as s:
-        yield from u2_e1_funciona(s, datos)
+        yield from u2_e2_funciona(s, datos)
     # Cada petición, en una API recién arrancada: una que la tumbe no puede estropear la siguiente.
     # El token propio se cambia por uno de la API arreglada: con el viejo, el 401 taparía los fallos que siguen abiertos.
-    original, yo = u2_e1_original(), datos["pacientes"][0]
+    original, yo = u2_e2_original(), datos["pacientes"][0]
     for n, h in enumerate(hallazgos, 1):
         with servicio(original, "citas", ficheros) as s:
             viejo = iniciar_sesion(s, yo)["Authorization"]
@@ -230,8 +230,8 @@ def _foto(ancho: int, alto: int) -> bytes:
             + trozo(b"IDAT", zlib.compress((b"\0" + b"\x80" * ancho) * alto)) + trozo(b"IEND", b""))
 
 
-def u2_e2_priorizar(c: Caso, semilla: str, que: str) -> Iterator[str]:
-    trivy, kev, esperado = p.u2_e2_informe(semilla)
+def u2_e1_priorizar(c: Caso, semilla: str, que: str) -> Iterator[str]:
+    trivy, kev, esperado = p.u2_e1_informe(semilla)
     dado = programa(c.fichero("priorizar.py"), {"trivy.json": json.dumps(trivy), "kev.json": json.dumps(kev)})
     if dado == esperado:
         return
@@ -247,7 +247,7 @@ def u2_e2_priorizar(c: Caso, semilla: str, que: str) -> Iterator[str]:
         yield f"{que}: los datos de {b['cve']} no son los del informe; se esperaba {json.dumps(b)}"
 
 
-def u2_e2(c: Caso) -> Iterator[str]:
+def u2_e1(c: Caso) -> Iterator[str]:
     c.fichero("priorizar.py")
     versiones: dict[str, tuple[int, ...]] = {}
     for linea in c.leer("miniaturas/requirements.txt").splitlines():
@@ -261,7 +261,7 @@ def u2_e2(c: Caso) -> Iterator[str]:
             yield f"requirements.txt: falta {paquete}, que la aplicación usa"
         elif versiones[paquete] < minima:
             yield f"requirements.txt: la versión de {paquete} todavía tiene fallos altos o críticos"
-    if quedan := [x.split("==")[0] for x in p.u2_e2_sobran(c.usuario) if x.split("==")[0].lower() in versiones]:
+    if quedan := [x.split("==")[0] for x in p.u2_e1_sobran(c.usuario) if x.split("==")[0].lower() in versiones]:
         yield f"requirements.txt: hay dependencias que la aplicación no usa: {', '.join(quedan)}"
     exigir_docker()
     with servicio(construir(c.carpeta / "miniaturas", "miniaturas"), "miniaturas") as s:
@@ -272,11 +272,11 @@ def u2_e2(c: Caso) -> Iterator[str]:
                 yield f"una foto de {ancho}x{alto} tiene que dar una miniatura PNG de {esperado[0]}x{esperado[1]} (responde {r.codigo})"
         if s.pedir("POST", "/miniatura", b"hola", {"Content-Type": "image/png"}).codigo != 400:
             yield "si lo que se sube no es una imagen, la respuesta tiene que seguir siendo 400"
-    yield from u2_e2_priorizar(c, f"{c.usuario}:ejemplo", "con el informe de ejemplo")
-    yield from u2_e2_priorizar(c, f"{c.usuario}:otro", "con otro informe")
+    yield from u2_e1_priorizar(c, f"{c.usuario}:ejemplo", "con el informe de ejemplo")
+    yield from u2_e1_priorizar(c, f"{c.usuario}:otro", "con otro informe")
 
 
-# --- U3 · Cómo atacan -------------------------------------------------------------------------
+# --- U3 · Ataques ---------------------------------------------------------------------------------
 
 TECNICA = re.compile(r"T\d{4}(\.\d{3})?")
 
@@ -308,7 +308,7 @@ def u3_e1(c: Caso) -> Iterator[str]:
         yield from u3_e1_detectar(c, *p.u3_e1_incidente(f"{c.usuario}:{variante}", variante), que)[0]
 
 
-# --- U4 · Cómo se vigila ----------------------------------------------------------------------
+# --- U4 · Monitorización --------------------------------------------------------------------------
 
 def u4_e1(c: Caso) -> Iterator[str]:
     from . import suricata

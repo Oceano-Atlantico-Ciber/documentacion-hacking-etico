@@ -11,7 +11,7 @@ y, si no, lo que hay en main. Lo que no tienes en un commit no cuenta. Se trabaj
 carpeta no cambia.
 
 Construye y ejecuta tu código en contenedores aparte, que quita al terminar: ten Docker Desktop en marcha (el
-U4·E2 es el único que no lo necesita). Lo que te daría la solución (qué fallos tiene la API, otros ataques y
+u4-e2 es el único que no lo necesita). Lo que te daría la solución (qué fallos tiene la API, otros ataques y
 otros alcances, qué cubre cada herramienta) solo lo mira el corrector.
 """
 

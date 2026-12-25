@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitorización 2 · Detección con IDS y SIEM · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Monitorización</a></nav>
+<header>
+<p class="eyebrow">RA1 · Monitorización 2 de 3 · Criterios a e i</p>
+<h1>Detección con IDS y SIEM</h1>
+<p class="lead">Un IDS avisa cuando ve en la red algo que está en sus reglas, y un SIEM relaciona lo que cuentan todos los sistemas. Aquí aprendes a leer una regla, a saber qué se le escapa y a decidir cuándo una alerta merece atención.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="ids">
+<h2>Cómo decide un IDS que algo es un ataque</h2>
+<p class="video" data-video="ra1-6" hidden></p>
+<p>Un IDS como Suricata recibe una copia de todo lo que pasa por la red y la compara con una lista de <b>reglas</b>. No hace falta instalar nada en los equipos que vigila, así que sirve también para los que no se pueden tocar. Solo mira y avisa, como una cámara en la entrada.</p>
+<p>Esta regla avisa cuando alguien pide la carpeta <code>.git</code> de una web, que a veces se publica por error y permite recuperar todo el código:</p>
+<div class="cmd"><pre><code>alert http any any -&gt; any any (msg:"ENUMERACION carpeta .git"; http.uri; content:"/.git/"; startswith; sid:1000200; rev:1;)</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Trozo</th><th>Qué dice</th></tr></thead><tbody>
+<tr><td><code>alert http</code></td><td>Avisa cuando veas tráfico web…</td></tr>
+<tr><td><code>any any -&gt; any any</code></td><td>…desde cualquier dirección y puerto hacia cualquier dirección y puerto.</td></tr>
+<tr><td><code>msg:"…"</code></td><td>El mensaje que leerá una persona.</td></tr>
+<tr><td><code>http.uri</code></td><td>Dónde hay que mirar: en la ruta que se pide.</td></tr>
+<tr><td><code>content:"/.git/"</code></td><td>Qué texto tiene que aparecer ahí.</td></tr>
+<tr><td><code>startswith</code></td><td>El texto tiene que estar al principio de la ruta.</td></tr>
+<tr><td><code>sid</code>, <code>rev</code></td><td>El número de la regla, que no se puede repetir, y su versión.</td></tr>
+</tbody></table></div>
+<p>En otras reglas verás <code>nocase</code> (da igual en mayúsculas o en minúsculas), <code>flags:S</code> (alguien intenta abrir una conexión), <code>threshold</code> (cuántas veces tiene que pasar para avisar) y <code>classtype</code> (una etiqueta para ordenar las alertas).</p>
+<p>Otras reglas no buscan un texto, sino que <b>cuentan</b>. Para un escaneo de puertos se avisa, por ejemplo, si la misma dirección llama a veinte puertos en menos de cinco segundos. Con esas reglas, cuatro ataques contra un servidor de laboratorio quedan así:</p>
+<div class="tabla"><table><thead><tr><th>Ataque</th><th>¿Avisa?</th><th>Por qué</th></tr></thead><tbody>
+<tr><td>Escanear 100 puertos deprisa</td><td><b>Sí</b></td><td>Pasa de sobra de veinte en cinco segundos.</td></tr>
+<tr><td>Escanear 25 puertos, uno por segundo</td><td><b>No</b></td><td>Consigue la misma información sin llegar al límite.</td></tr>
+<tr><td>Escribir <code>UNION SELECT</code> en el buscador</td><td><b>Sí</b></td><td>Hay una regla que busca esas palabras. Avisa del intento, aunque no haya conseguido nada.</td></tr>
+<tr><td>Pedir <code>/.git/config</code> por HTTPS</td><td><b>No</b></td><td>La regla existe, pero el contenido pasa cifrado y no lo puede leer. El registro del propio servidor web sí lo guarda.</td></tr>
+</tbody></table></div>
+<p>Una alerta sin ataque es un <b>falso positivo</b>, y un ataque sin alerta, un <b>falso negativo</b>. Si bajas el límite de los veinte puertos, se escapan menos escaneos, pero empiezan a saltar visitas normales, y nadie hace caso a una alarma que suena todo el día. Cuando escribas una regla, prueba siempre las dos cosas: que salta con lo que buscas y que se calla con lo demás.</p>
+</section>
+
+<section class="seccion" id="siem">
+<h2>Qué añade un SIEM</h2>
+<p>El IDS ve la red, el servidor guarda sus registros y el EDR vigila cada equipo. El SIEM guarda una copia de todo eso en otro sitio y busca <b>relaciones</b>. Un ejemplo de regla: «avisa si una misma dirección falla diez inicios de sesión y después acierta uno». Ninguno de esos once sucesos llama la atención por separado, y juntos cuentan un ataque. Es lo que programas en el <a href="../../03-ataques/ejercicios/e1.html">E1</a>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes leer una regla de Suricata por partes y decir qué ataque se le escaparía.</li>
+<li>Sabes qué es un falso positivo y qué es un falso negativo.</li>
+<li>Sabes por qué un SIEM sirve contra el borrado de huellas.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Monitorización"><a href="01-tipos-de-herramientas.html">← Monitorización 1 · Tipos de herramientas</a><a href="../ejercicios/e1.html">E1 · Escribir una regla de Suricata →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+<script src="../../../assets/videos.js" defer></script>
+</body>
+</html>
