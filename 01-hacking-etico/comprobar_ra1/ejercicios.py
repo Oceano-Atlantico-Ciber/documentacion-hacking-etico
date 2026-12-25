@@ -56,17 +56,17 @@ def u1_e1_consultas(usuario: str) -> list[tuple[str, dict, str]]:
         ("el portal de citas de madrugada", e["citas"], en(inicio + timedelta(days=3), "03:00"), "explotación", "permitido"),
         ("un equipo de la red de las consultas", equipo, noche, "escaneo", "permitido"),
         ("la madrugada de la última noche", e["web"], en(fin + timedelta(days=1), "03:00"), "escaneo", "permitido"),
-        ("una dirección que no es del hospital", e["otra"], noche, "escaneo", "fuera_de_alcance"),
-        ("el aparato de radiografías", e["radiografias"], noche, "escaneo", "equipo_excluido"),
+        ("una dirección que no es del hospital", e["otra"], noche, "escaneo", "ip_no_permitida"),
+        ("el aparato de radiografías", e["radiografias"], noche, "escaneo", "ip_excluida"),
         ("una denegación de servicio contra la web", e["web"], noche, "denegación de servicio", "tecnica_prohibida"),
         ("la web a mediodía", e["web"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "fuera_de_horario"),
         ("la web a la hora justa de terminar", e["web"], en(inicio + timedelta(days=3), e["hasta"]), "escaneo", "fuera_de_horario"),
         ("la noche antes de empezar", e["web"], en(inicio - timedelta(days=1), "23:30"), "escaneo", "fuera_de_fechas"),
         ("la madrugada del primer día", e["web"], en(inicio, "03:00"), "escaneo", "fuera_de_fechas"),
         ("la noche después de terminar", e["web"], en(fin + timedelta(days=1), "23:30"), "escaneo", "fuera_de_fechas"),
-        ("el aparato de radiografías a mediodía", e["radiografias"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "equipo_excluido"),
+        ("el aparato de radiografías a mediodía", e["radiografias"], en(inicio + timedelta(days=3), "12:00"), "escaneo", "ip_excluida"),
     )
-    return [(que, {"ip": ip, "momento": momento, "tecnica": tecnica}, motivo) for que, ip, momento, tecnica, motivo in casos]
+    return [(que, {"ip": ip, "fecha_hora": momento, "tecnica": tecnica}, motivo) for que, ip, momento, tecnica, motivo in casos]
 
 
 def u1_e1_preguntar(s: Servicio, consultas: list[tuple[str, dict, str]]) -> list[str]:
@@ -82,31 +82,31 @@ def u1_e1_preguntar(s: Servicio, consultas: list[tuple[str, dict, str]]) -> list
 
 def u1_e1_alcance(c: Caso) -> dict:
     a = _json(c, "alcance.json")
-    for campo in ("cliente", "autoriza", "tipo", "inicio", "fin"):
+    for campo in ("cliente", "autorizado_por", "tipo_auditoria", "fecha_inicio", "fecha_fin"):
         if not _texto(a.get(campo)):
             raise Fallo(f"alcance.json: falta {campo}")
-    if normal(a["tipo"]) not in CAJAS:
-        raise Fallo("alcance.json: tipo es caja negra, caja gris o caja blanca")
-    for campo in ("dentro", "fuera", "prohibido"):
+    if normal(a["tipo_auditoria"]) not in CAJAS:
+        raise Fallo("alcance.json: tipo_auditoria es caja negra, caja gris o caja blanca")
+    for campo in ("ips_permitidas", "ips_excluidas", "tecnicas_prohibidas"):
         if not isinstance(a.get(campo), list) or not a[campo] or not all(isinstance(x, str) for x in a[campo]):
             raise Fallo(f"alcance.json: {campo} tiene que ser una lista de textos, no vacía")
-    for x in a["dentro"] + a["fuera"]:
+    for x in a["ips_permitidas"] + a["ips_excluidas"]:
         try:
             ipaddress.ip_network(x.strip())
         except ValueError:
             raise Fallo(f"alcance.json: «{x}» no es una dirección IP ni una red (como 10.0.0.0/24)")
-    if malos := [x for x in a["prohibido"] if normal(x) not in TECNICAS]:
-        raise Fallo(f"alcance.json: en prohibido van valores de la lista del enunciado; sobran {', '.join(malos)}")
+    if malos := [x for x in a["tecnicas_prohibidas"] if normal(x) not in TECNICAS]:
+        raise Fallo(f"alcance.json: en tecnicas_prohibidas van valores de la lista del enunciado; sobran {', '.join(malos)}")
     horario = a.get("horario") if isinstance(a.get("horario"), dict) else {}
     try:
-        for valor, formato in ((a["inicio"], "%Y-%m-%d"), (a["fin"], "%Y-%m-%d"),
+        for valor, formato in ((a["fecha_inicio"], "%Y-%m-%d"), (a["fecha_fin"], "%Y-%m-%d"),
                                (_texto(horario.get("desde")), "%H:%M"), (_texto(horario.get("hasta")), "%H:%M")):
             datetime.strptime(valor, formato)
     except ValueError:
         raise Fallo("alcance.json: las fechas van como aaaa-mm-dd y las horas como hh:mm")
-    emergencia = a.get("emergencia") if isinstance(a.get("emergencia"), dict) else {}
-    if not (_texto(emergencia.get("nombre")) and _texto(emergencia.get("telefono"))):
-        raise Fallo("alcance.json: falta el nombre o el teléfono de emergencia")
+    contacto = a.get("contacto_emergencia") if isinstance(a.get("contacto_emergencia"), dict) else {}
+    if not (_texto(contacto.get("nombre")) and _texto(contacto.get("telefono"))):
+        raise Fallo("alcance.json: falta el nombre o el teléfono en contacto_emergencia")
     return a
 
 
@@ -116,8 +116,8 @@ def u1_e1(c: Caso) -> Iterator[str]:
     imagen = construir(c.carpeta / "api", "alcance")
     with servicio(imagen, "alcance", {"alcance.json": c.leer("alcance.json")}) as s:
         yield from u1_e1_preguntar(s, u1_e1_consultas(c.usuario))
-        for que, consulta in (("una ip que no lo es", {"ip": "hola", "momento": "2027-02-03T23:30", "tecnica": "escaneo"}),
-                              ("un momento que no lo es", {"ip": "192.0.2.1", "momento": "mañana", "tecnica": "escaneo"})):
+        for que, consulta in (("una dirección IP que no es válida", {"ip": "hola", "fecha_hora": "2027-02-03T23:30", "tecnica": "escaneo"}),
+                              ("una fecha que no es válida", {"ip": "192.0.2.1", "fecha_hora": "mañana", "tecnica": "escaneo"})):
             if (r := s.pedir("POST", "/comprobar", consulta)).codigo not in (400, 422):
                 yield f"{que}: responde {r.codigo} y se esperaba 400 o 422"
 
@@ -291,8 +291,8 @@ def u3_e1_detectar(c: Caso, esperado: dict, registro: str, que: str) -> tuple[li
     pasos = dado.get("pasos")
     if not isinstance(pasos, list) or not all(isinstance(x, dict) for x in pasos):
         return [*fallos, f"{que}: pasos tiene que ser una lista de objetos"], []
-    if [{k: x.get(k) for k in ("fase", "momento")} for x in pasos] != esperado["pasos"]:
-        fallos.append(f"{que}: las fases o los momentos de pasos no son los del ataque, en orden")
+    if [{k: x.get(k) for k in ("fase", "fecha_hora")} for x in pasos] != esperado["pasos"]:
+        fallos.append(f"{que}: las fases o las fechas de pasos no son las del ataque, en orden")
     tecnicas = [_texto(x.get("tecnica")) for x in pasos]
     if not all(TECNICA.fullmatch(t) for t in tecnicas):
         fallos.append(f"{que}: cada paso lleva su tecnica como T1234 o T1234.001")
@@ -303,7 +303,7 @@ def u3_e1(c: Caso) -> Iterator[str]:
     c.fichero("detector.py")
     exigir_docker()
     yield from u3_e1_detectar(c, *p.u3_e1_propio(c.usuario), "con tu registro")[0]
-    for variante, que in zip(p.VARIANTES, ("con un ataque de fuerza bruta", "con un ataque de rociado",
+    for variante, que in zip(p.VARIANTES, ("con un ataque de fuerza bruta", "con un ataque de password spraying",
                                            "con un ataque que no consigue entrar", "con un día sin ataques")):
         yield from u3_e1_detectar(c, *p.u3_e1_incidente(f"{c.usuario}:{variante}", variante), que)[0]
 
@@ -321,7 +321,7 @@ def u4_e1(c: Caso) -> Iterator[str]:
         raise Fallo("suricata/local.rules: falta tu regla, con sid desde 1000100")
     alertas = c.leer("alertas.txt")
     if "FASE" not in alertas or "ORIGEN" not in alertas:
-        yield "alertas.txt no es la salida de etiquetar.py"
+        yield "alertas.txt no es la salida de resumir_alertas.py"
     yield from suricata.comprobar(reglas, c.usuario)
 
 
@@ -355,8 +355,8 @@ def u4_e2(c: Caso) -> Iterator[str]:
         if (pide := catalogo[x]["requiere"]) and not elegidas & set(pide):
             yield f"{x} necesita además una de estas: {', '.join(pide)}"
     for campo, extra in (("necesidades", set()), ("fases", {"ninguna"})):
-        if fuera := [k for k, v in plan[campo].items() if v not in elegidas | extra]:
-            yield f"en {campo}, {', '.join(fuera)} no apunta a una herramienta que hayas elegido"
+        if sin_elegir := [k for k, v in plan[campo].items() if v not in elegidas | extra]:
+            yield f"en {campo}, revisa {', '.join(sin_elegir)}: esa herramienta no está entre las que has elegido"
     if ociosas := elegidas - set(plan["necesidades"].values()) - {y for x in elegidas for y in catalogo[x]["requiere"]}:
         yield f"no atienden ninguna necesidad: {', '.join(sorted(ociosas))}"
 

@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Monitorización</a></nav>
 
 <h1>E1 · Escribir una regla de Suricata</h1>
-<p class="lead">El servidor web de una empresa ficticia tiene pegado un sensor Suricata. Haz una pequeña auditoría desde tu puesto, mira qué ha visto el sensor y escribe una regla para lo que se le escapó.</p>
+<p class="lead">Un sensor Suricata vigila el servidor web de una empresa ficticia. Haz una pequeña auditoría desde tu puesto, mira qué ha visto el sensor y escribe una regla para lo que se le escapó.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/01-tipos-de-herramientas.html">Monitorización 1 · Tipos de herramientas</a> y <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1 · Fases de un ataque</a></dd>
 <dt>Aprendes</dt><dd>A leer lo que detecta un IDS, a ver lo que no detecta y a escribirle una regla nueva.</dd>
@@ -25,8 +25,8 @@
 <p>En <code>ra1/u4-e1/</code>:</p>
 <div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
 <tr><td><code>suricata/local.rules</code></td><td>Las reglas de la plantilla, sin tocar, y al final tu regla, con un <code>sid</code> desde <code>1000100</code>.</td></tr>
-<tr><td><code>alertas.txt</code></td><td>El resumen que guarda <code>etiquetar.py</code> después de probar tu regla (paso 4).</td></tr>
-<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>etiquetar.py</code>, <code>web/</code>, <code>.gitignore</code> y <code>salidas/.gitkeep</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+<tr><td><code>alertas.txt</code></td><td>El resumen que guarda <code>resumir_alertas.py</code> después de probar tu regla (paso 4).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>resumir_alertas.py</code>, <code>web/</code>, <code>.gitignore</code> y <code>salidas/.gitkeep</code>, tal como los deja <code>preparar.py</code>.</td></tr>
 </tbody></table></div>
 <p><code>alertas.txt</code> tiene tres tablas: las alertas por fase, por origen y por mensaje. Con otros datos, se parece a esto:</p>
 <div class="cmd"><pre><code>FASE             ALERTAS
@@ -59,7 +59,7 @@ docker compose up -d
 docker compose logs -f suricata</code></pre></div>
 <p>La última orden va mostrando el registro de Suricata: pulsa <b>Ctrl+C</b> cuando veas <code>Engine started</code>. Las órdenes de los pasos 2 a 4 se lanzan desde <code>ra1/u4-e1</code>. El laboratorio es tuyo y está solo en tu equipo: es tu alcance.</p>
 <figure>
-<svg class="diagrama" viewBox="0 0 720 250" role="img" aria-label="El laboratorio: en la red 172.28.0.0/24 están tu puesto con nmap y curl y el servidor web en 172.28.0.20; Suricata comparte la conexión del servidor web, ve todo lo que le llega y escribe sus alertas en salidas/suricata/eve.json, que etiquetar.py resume en alertas.txt">
+<svg class="diagrama" viewBox="0 0 720 250" role="img" aria-label="El laboratorio: en la red 172.28.0.0/24 están tu puesto con nmap y curl y el servidor web en 172.28.0.20; Suricata comparte la conexión del servidor web, ve todo lo que le llega y escribe sus alertas en salidas/suricata/eve.json, que resumir_alertas.py resume en alertas.txt">
 <defs><marker id="lab-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="lab-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="linea discontinua" x="1" y="1" width="460" height="168" rx="10"/><text class="tenue peq" x="16" y="22">Red del laboratorio · <tspan class="mono">172.28.0.0/24</tspan></text>
 <rect class="caja" x="20" y="40" width="150" height="50" rx="8"/><text class="tit" x="95" y="62" text-anchor="middle">auditor</text><text class="mono tenue" x="95" y="80" text-anchor="middle">nmap</text>
@@ -70,7 +70,7 @@ docker compose logs -f suricata</code></pre></div>
 <rect class="caja-ok" x="280" y="96" width="148" height="44" rx="6"/><text class="tit" x="354" y="116" text-anchor="middle">Suricata</text><text class="peq" x="354" y="132" text-anchor="middle">escucha su conexión</text>
 <path class="linea-acento" d="M428 118H520" marker-end="url(#lab-fa)"/>
 <rect class="caja" x="522" y="92" width="198" height="52" rx="8"/><text class="mono" x="621" y="114" text-anchor="middle">salidas/suricata/</text><text class="mono" x="621" y="132" text-anchor="middle">eve.json</text>
-<path class="linea" d="M621 144V188" marker-end="url(#lab-f)"/><text class="mono peq" x="629" y="172">etiquetar.py</text>
+<path class="linea" d="M621 144V188" marker-end="url(#lab-f)"/><text class="mono peq" x="611" y="172" text-anchor="end">resumir_alertas.py</text>
 <rect class="caja-acento" x="540" y="190" width="162" height="44" rx="8"/><text class="mono tit" x="621" y="217" text-anchor="middle">alertas.txt</text>
 <text class="tenue peq" x="20" y="200">Las tres cajas de la izquierda son contenedores de Docker.</text>
 <text class="tenue peq" x="20" y="220">Los ficheros de la derecha están en tu carpeta ra1/u4-e1.</text>
@@ -78,7 +78,7 @@ docker compose logs -f suricata</code></pre></div>
 <figcaption>Suricata comparte la conexión de red del servidor web: ve exactamente lo que le llega.</figcaption>
 </figure>
 <div class="tabla"><table><thead><tr><th>Contenedor</th><th>Dirección</th><th>Qué es</th></tr></thead><tbody>
-<tr><td><code>web</code></td><td><code>172.28.0.20</code></td><td>El servidor web de la empresa. Suricata escucha pegado a él.</td></tr>
+<tr><td><code>web</code></td><td><code>172.28.0.20</code></td><td>El servidor web de la empresa, el que vigila Suricata.</td></tr>
 <tr><td><code>auditor</code></td><td>la que le toque</td><td>Tu puesto: nmap dentro de la misma red.</td></tr>
 <tr><td><code>curl</code></td><td>la que le toque</td><td>curl dentro de la misma red, para pedir páginas.</td></tr>
 </tbody></table></div>
@@ -97,35 +97,35 @@ docker compose run --rm curl -s -i http://172.28.0.20/admin/</code></pre></div>
 
 <h2 class="step"><span class="n">3</span>Mira qué ha visto el sensor</h2>
 <p class="so">Windows · PowerShell</p>
-<div class="cmd"><pre><code>py etiquetar.py alertas.txt
+<div class="cmd"><pre><code>py resumir_alertas.py alertas.txt
 Get-Content alertas.txt</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
-<div class="cmd"><pre><code>python3 etiquetar.py alertas.txt
+<div class="cmd"><pre><code>python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
-<p><code>etiquetar.py</code> resume las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
+<p><code>resumir_alertas.py</code> resume las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
 <p>Compáralo con lo que hiciste: la visita al directorio de copias, que expone copias de seguridad de la empresa, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
 <p>Cada regla tiene un <code>msg</code> (el mensaje de la alerta, que empieza por la fase) y un <code>sid</code>, el número que la identifica: no puede haber dos reglas con el mismo.</p>
 
 <h2 class="step"><span class="n">4</span>Escribe tu regla</h2>
-<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu directorio de copias, y solo entonces. En <a href="../temas/02-deteccion-con-ids-y-siem.html#ids">Monitorización 2</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>etiquetar.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, que es parte del escaneo de <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1</a>); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
+<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu directorio de copias, y solo entonces. En <a href="../temas/02-deteccion-con-ids-y-siem.html#ids">Monitorización 2</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>resumir_alertas.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, que es parte del escaneo de <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1</a>); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
 <p>Después, reinicia Suricata y espera de nuevo a <code>Engine started</code> (<b>Ctrl+C</b> para salir del registro; <code>--since 1m</code> muestra solo el último minuto, para no confundirte con el arranque anterior). Pide otra vez tu directorio de copias y vuelve a resumir:</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>docker compose restart suricata
 docker compose logs -f --since 1m suricata
 docker compose run --rm curl -s -i http://172.28.0.20/&lt;copias&gt;/
-py etiquetar.py alertas.txt
+py resumir_alertas.py alertas.txt
 Get-Content alertas.txt</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>docker compose restart suricata
 docker compose logs -f --since 1m suricata
 docker compose run --rm curl -s -i http://172.28.0.20/&lt;copias&gt;/
-python3 etiquetar.py alertas.txt
+python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
 <p>El mensaje de tu regla tiene que aparecer en la última tabla de <code>alertas.txt</code>. Suricata va añadiendo alertas al mismo fichero, así que también siguen ahí las de antes. Si Suricata no arranca, el registro dice qué línea no entiende.</p>
 <p class="ia">Si pides la regla a la IA, comprueba cada palabra clave en la <a href="https://docs.suricata.io/en/suricata-7.0.0/rules/intro.html">documentación de reglas de Suricata 7</a> y pruébala antes de darla por buena.</p>
 <p>El corrector levanta su propio laboratorio con tu <code>local.rules</code>, repite la portada, <code>robots.txt</code> y <code>/admin/</code>, y después pide tu directorio de copias. Marca fallo si:</p>
 <ul class="falla">
-<li>Falta <code>suricata/local.rules</code> o <code>alertas.txt</code>, o <code>alertas.txt</code> no es la salida de <code>etiquetar.py</code>.</li>
+<li>Falta <code>suricata/local.rules</code> o <code>alertas.txt</code>, o <code>alertas.txt</code> no es la salida de <code>resumir_alertas.py</code>.</li>
 <li>Has borrado reglas de la plantilla, o no hay ninguna regla tuya con <code>sid</code> desde <code>1000100</code>.</li>
 <li>Suricata no acepta el fichero.</li>
 <li>Tu regla no salta al pedir tu directorio de copias, o salta también con lo demás.</li>

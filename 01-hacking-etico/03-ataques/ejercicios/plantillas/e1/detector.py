@@ -14,14 +14,14 @@ import sys
 def analizar(eventos: list[dict[str, str]]) -> dict:
     # Completa. Cada evento es un diccionario con las columnas Fecha, Origen, Id, Ip, Usuario y Mensaje.
     return {
-        "ataque": None,
+        "tipo_ataque": None,
         "ip_atacante": None,
         "intentos_fallidos": 0,
-        "primer_acceso": None,
+        "fecha_primer_acceso": None,
         "cuenta_usada": None,
         "cuenta_creada": None,
         "servicio_instalado": None,
-        "registro_borrado": None,
+        "fecha_borrado_registro": None,
         "pasos": [],
     }
 

@@ -1,12 +1,12 @@
 {
   "cliente": "",
-  "autoriza": "",
-  "tipo": "",
-  "dentro": [],
-  "fuera": [],
-  "inicio": "",
-  "fin": "",
+  "autorizado_por": "",
+  "tipo_auditoria": "",
+  "ips_permitidas": [],
+  "ips_excluidas": [],
+  "fecha_inicio": "",
+  "fecha_fin": "",
   "horario": {"desde": "", "hasta": ""},
-  "prohibido": [],
-  "emergencia": {"nombre": "", "telefono": ""}
+  "tecnicas_prohibidas": [],
+  "contacto_emergencia": {"nombre": "", "telefono": ""}
 }
