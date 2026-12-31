@@ -7,7 +7,7 @@ Uso, desde ra1/u4-e1/:
     py resumir_alertas.py alertas.txt --eve otra/ruta/eve.json
 
 Las fases salen de la primera palabra del mensaje de cada regla (RECONOCIMIENTO, ENUMERACION...).
-Completa FASES_POR_SID para las reglas que escribas tú si su mensaje no empieza por la fase.
+Empieza también por la fase el mensaje de tu regla: así no tienes que cambiar nada en este fichero.
 """
 from __future__ import annotations
 
@@ -16,14 +16,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-FASES_POR_SID: dict[int, str] = {
-    # 1000100: "EXPLOTACION",
-}
-
 
 def fase(alerta: dict) -> str:
-    sid = alerta["signature_id"]
-    return FASES_POR_SID.get(sid) or alerta["signature"].split(" ", 1)[0]
+    return alerta["signature"].split(" ", 1)[0]
 
 
 def alertas(ruta: Path):

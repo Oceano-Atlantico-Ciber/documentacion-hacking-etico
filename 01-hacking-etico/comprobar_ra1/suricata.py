@@ -76,8 +76,10 @@ def _visitar(carpeta: Path, rutas: tuple[str, ...]) -> None:
             raise Fallo(f"el laboratorio de comprobación no responde ({r.error.strip()[-200:]}); avisa al docente")
 
 
-def comprobar(reglas: str, usuario: str) -> list[str]:
-    """Los fallos de la regla del alumno en un laboratorio nuevo; [] si salta justo con la visita a sus copias."""
+def comprobar(reglas: str, usuario: str, resumen: str) -> list[str]:
+    """Los fallos de la regla del alumno en un laboratorio nuevo; [] si salta justo con la visita a sus copias.
+
+    resumen es su alertas.txt: tiene que llevar el mensaje con el que salta su regla."""
     exigir_docker()
     ruta = p.u4_e1_ruta(usuario)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -93,8 +95,9 @@ def comprobar(reglas: str, usuario: str) -> list[str]:
         try:
             prueba = docker("run", "--rm", "-v", f"{carpeta}:/r:ro", IMAGENES[0], "-T", "-S", "/r/local.rules", espera=300)
             if prueba.codigo:
-                errores = [l for l in (prueba.salida + prueba.error).splitlines() if "rror" in l]
-                return ["Suricata no acepta suricata/local.rules: " + (errores[-1].strip() if errores else "revisa la sintaxis")]
+                lineas = [l.strip() for l in (prueba.salida + prueba.error).splitlines()]
+                errores = [l for l in lineas if l.startswith("E: ") and "Loading signatures failed" not in l]
+                return ["Suricata no acepta suricata/local.rules: " + (" ".join(errores) or "revisa la sintaxis")]
             r = docker("compose", "up", "-d", "web", "suricata", cwd=carpeta, espera=600)
             if r.codigo:
                 raise Fallo(f"no arranca el laboratorio de comprobación ({r.error.strip()[-200:]}); avisa al docente")
@@ -123,6 +126,8 @@ def comprobar(reglas: str, usuario: str) -> list[str]:
                 fallos.append("tu regla salta también con la portada, robots.txt o /admin/: hazla más precisa")
             if len(propias()) == antes:
                 fallos.append(f"tu regla no salta al visitar {ruta}")
+            elif not any(a["alert"]["signature"] in resumen for a in propias()):
+                fallos.append("alertas.txt no tiene ninguna alerta de tu regla: pide tu carpeta de copias y vuelve a lanzar resumir_alertas.py")
             return fallos
         finally:
             cerrar()

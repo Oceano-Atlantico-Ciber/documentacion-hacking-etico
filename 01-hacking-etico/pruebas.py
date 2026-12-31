@@ -59,7 +59,7 @@ def main(argv: list[str]) -> int:
         ref, que = (etiqueta, f"etiqueta {etiqueta}") if git("tag", "-l", etiqueta, cwd=raiz) else ("main", "main, todavía sin etiqueta")
         archivo = subprocess.run(["git", "archive", "--format=tar", ref, f"{p.RAIZ}/{ej}"], cwd=raiz, capture_output=True)
         if archivo.returncode:
-            print(f"{ej.upper()} · sin empezar: {ref} no tiene {p.RAIZ}/{ej}/")
+            print(f"{ej.upper()} · sin empezar: {ref} no tiene {p.RAIZ}/{ej}/. Si ya lo has hecho, guárdalo en un commit")
             continue
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             copia = Path(tmp) / "repo"

@@ -83,6 +83,13 @@ curl "http://localhost:8000/medicos?especialidad=pediatria"</code></pre></div>
 <li>¿Hay algo que solo servía mientras se programaba?</li>
 </ul>
 <p>Para cada fallo, busca una petición que lo aproveche. No basta con que dé un error: tiene que verse el daño. Por ejemplo, leer el dato de otro paciente, crear una cita con un precio que no es o conseguir una respuesta enorme. En la inyección SQL, <code>UNION SELECT</code> te deja leer otra tabla si pides el mismo número de columnas.</p>
+<p>Algunos tokens llevan texto en Base64, que se puede leer y volver a escribir. Prueba con el tuyo:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("&lt;token&gt;"))
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("&lt;texto&gt;"))</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>printf '%s' '&lt;token&gt;' | base64 -d
+printf '%s' '&lt;texto&gt;' | base64</code></pre></div>
 <p class="ia">La IA te puede explicar un fallo o ayudarte con la sintaxis de una petición. Comprueba tú que funciona contra tu API: el corrector repite la petición de verdad.</p>
 
 <h2 class="step"><span class="n">4</span>Escribe los hallazgos</h2>
@@ -98,7 +105,7 @@ curl "http://localhost:8000/medicos?especialidad=pediatria"</code></pre></div>
 <p>Cambia <code>citas/main.py</code> y vuelve a construir con <code>docker compose up -d --build</code>. Todo lo que hacía un paciente en el paso 2 tiene que seguir funcionando. Además:</p>
 <ul>
 <li>Una cita que no es tuya responde <code>404</code>, igual que si no existiera, o <code>403</code>.</li>
-<li>Un token inventado responde <code>401</code>.</li>
+<li>Un token que no ha dado la API responde <code>401</code>, aunque lleve el nombre de un paciente que existe.</li>
 <li>Una cita nueva siempre lleva el precio del médico. Si el cliente manda otro, lo ignoras o respondes <code>422</code>.</li>
 <li><code>/huecos</code> admite como mucho 31 días. Si piden más, <code>400</code> o <code>422</code>.</li>
 </ul>
@@ -107,7 +114,8 @@ curl "http://localhost:8000/medicos?especialidad=pediatria"</code></pre></div>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
 <li><code>hallazgos.json</code> no tiene seis hallazgos con el formato de la tabla.</li>
-<li>Una petición no aprovecha ningún fallo en la API original, o dos peticiones aprovechan el mismo.</li>
+<li>Una petición no aprovecha ningún fallo en la API original.</li>
+<li>Dos peticiones aprovechan el mismo fallo. Solo lo mira el corrector.</li>
 <li>El CWE o la propiedad no son los de ese fallo. Solo lo mira el corrector.</li>
 <li>Alguna de tus peticiones sigue funcionando en tu API arreglada.</li>
 <li>Otra forma del mismo ataque sigue funcionando. Solo lo mira el corrector, que te dice cuántos fallos quedan abiertos.</li>
@@ -126,18 +134,18 @@ py ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u2-e2</code></pre>
 git add ra1/u2-e2
 git commit -m "fix(ra1-u2-e2): cierra los seis fallos de la API de citas"
 python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u2-e2</code></pre></div>
-<p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas lanzan tus seis peticiones contra la API original y contra la tuya. El corrector añade otros ataques y otros datos.</p>
+<p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas lanzan tus seis peticiones contra la API original y contra la tuya. El corrector añade otros ataques y otros datos. Tardan alrededor de un minuto.</p>
+<p>Cuando las pase, apaga el servicio para dejar libre el puerto 8000:</p>
+<div class="cmd"><pre><code>docker compose -f ra1/u2-e2/docker-compose.yml down</code></pre></div>
 
 <h2 class="step"><span class="n">7</span>Sube y mira el corrector</h2>
 <div class="cmd"><pre><code>git push</code></pre></div>
 <p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
 
-<h2 class="step"><span class="n">8</span>Etiqueta y apaga</h2>
-<p>Cuando la fila <code>U2-E2</code> salga sin fallos:</p>
+<h2 class="step"><span class="n">8</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
 <div class="cmd"><pre><code>git tag -a entrega-ra1-u2-e2 -m "RA1 u2-e2 resuelto"
-git push origin entrega-ra1-u2-e2
-cd ra1/u2-e2
-docker compose down</code></pre></div>
+git push origin entrega-ra1-u2-e2</code></pre></div>
 <p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
 
 <nav class="ejercicios" aria-label="Páginas de Vulnerabilidades"><a href="../temas/05-php2shell.html">← Caso real · PHP2Shell</a><a href="../../03-ataques/index.html">03 · Ataques →</a></nav>
