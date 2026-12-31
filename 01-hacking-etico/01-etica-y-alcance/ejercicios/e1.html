@@ -11,7 +11,7 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">01 · Ética y alcance</a></nav>
 
 <h1>E1 · Definir el alcance y comprobarlo con una API</h1>
-<p class="lead">Un hospital te contrata para un test de intrusión. Escribe el alcance y programa una API que, antes de cada prueba, te diga si la puedes hacer y por qué. Un escaneo fuera de hora o contra el equipo equivocado deja de ser hacking ético, y es fácil equivocarse a las tres de la mañana.</p>
+<p class="lead">Un hospital te contrata para un test de intrusión. Escribe el alcance y programa una API que, antes de cada prueba, te diga si la puedes hacer y por qué. Así evitas hacer una prueba fuera de hora o contra un equipo que no toca.</p>
 <dl class="ficha">
 <dt>Teoría</dt><dd><a href="../temas/03-tipos-de-auditoria.html">Ética 3 · Tipos de auditoría</a> y <a href="../temas/04-autorizacion-y-alcance.html">Ética 4 · Autorización y alcance</a></dd>
 <dt>Repasas</dt><dd><a href="../../../00-fundamentos/03-api-rest/index.html">API REST</a> y <a href="../../../00-fundamentos/02-docker/index.html">Docker</a></dd>
@@ -98,7 +98,7 @@ code .</code></pre></div>
 <div class="cmd"><pre><code>docker compose up -d --build
 curl.exe http://localhost:8000/salud
 $q = @{ip = "192.168.1.20"; fecha_hora = "2027-02-03T23:30"; tecnica = "escaneo"} | ConvertTo-Json
-Invoke-RestMethod http://localhost:8000/comprobar -Method Post -ContentType "application/json" -Body $q</code></pre></div>
+Invoke-RestMethod http://localhost:8000/comprobar -Method Post -ContentType "application/json; charset=utf-8" -Body $q</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>docker compose up -d --build
 curl http://localhost:8000/salud

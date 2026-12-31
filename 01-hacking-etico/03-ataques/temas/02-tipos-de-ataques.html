@@ -12,7 +12,7 @@
 <header>
 <p class="eyebrow">RA1 · Ataques 2 de 3 · Criterio g</p>
 <h1>Tipos de ataques</h1>
-<p class="lead">Un mismo ataque se puede clasificar de dos formas: por lo que rompe y por el camino que sigue. Las dos ayudan: la primera dice el daño, la segunda dónde poner la defensa.</p>
+<p class="lead">Un mismo ataque se puede clasificar de dos formas: por la propiedad que rompe y por el camino que sigue. Con la primera sabes qué daño hace, y con la segunda, dónde puedes frenarlo.</p>
 <div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
 </header>
 
@@ -54,7 +54,7 @@ la suspensión del servicio.</code></pre>
 <li><b>Mete prisa y miedo</b>, para que nadie se pare a pensar.</li>
 <li><b>Pide algo que no toca</b>: abrir un fichero que nadie esperaba, y que además es un programa.</li>
 </ul>
-<p>La defensa no puede ser solo «ten cuidado». El correo puede bloquear los programas adjuntos, el segundo factor hace que una contraseña robada no baste, y ante la duda se llama al proveedor al teléfono de siempre, no al que viene en el mensaje.</p>
+<p>No basta con pedir a la gente que tenga cuidado. El correo puede bloquear los programas adjuntos, el segundo factor hace que una contraseña robada no baste, y ante la duda se llama al proveedor al teléfono de siempre, no al que viene en el mensaje.</p>
 </section>
 
 <section class="seccion" id="malware">
@@ -67,13 +67,13 @@ la suspensión del servicio.</code></pre>
 <tr><td><b>Virus</b></td><td>Se copia dentro de otros ficheros y viaja con ellos.</td></tr>
 <tr><td rowspan="4">Qué hace</td><td><b>Keylogger</b></td><td>Guarda lo que tecleas y lo envía.</td></tr>
 <tr><td><b>Ransomware</b></td><td>Cifra los ficheros y pide un rescate. Muchos grupos los copian antes y amenazan con publicarlos.</td></tr>
-<tr><td><b>RAT</b></td><td>Permite manejar el equipo a distancia.</td></tr>
+<tr><td><b>RAT</b></td><td>Permite controlar el equipo a distancia.</td></tr>
 <tr><td><b>Infostealer</b></td><td>Busca contraseñas y sesiones guardadas en el navegador, y se las lleva de una vez.</td></tr>
 </tbody></table></div>
 <p>La <code>factura.pdf.exe</code> del correo es un troyano, porque se hace pasar por un documento, y también un keylogger. Se puede sospechar sin abrirla:</p>
 <ol>
 <li><b>El nombre completo.</b> Lo que cuenta es la última extensión, <code>.exe</code>. Windows la esconde si no se cambia el ajuste.</li>
-<li><b>Los textos que lleva dentro.</b> Hay una dirección de Internet y la ruta de Windows donde se apuntan los programas que arrancan solos. En una factura no pintan nada.</li>
+<li><b>Los textos que lleva dentro.</b> Hay una dirección de Internet y la ruta de Windows donde se apuntan los programas que arrancan solos. En una factura no deberían estar.</li>
 <li><b>Lo que le pide a Windows.</b> Quiere saber qué teclas se pulsan, escribir en el registro de Windows y conectarse a Internet. Cada cosa por separado puede ser normal; juntas, en una factura, no.</li>
 <li><b>Su huella.</b> El <i>hash</i> es un número que sale de todo el contenido del fichero. Con él se busca en webs como VirusTotal si alguien ya lo ha analizado, sin subir el fichero, que podría llevar datos del hospital.</li>
 </ol>
@@ -111,8 +111,8 @@ la suspensión del servicio.</code></pre>
 <h2>Red, denegación de servicio y proveedores</h2>
 <ul>
 <li><b>Intermediario</b> (<i>man-in-the-middle</i>): el atacante se coloca entre dos equipos, por ejemplo en una wifi abierta, y lee o cambia lo que se dicen. El cifrado de HTTPS lo impide, siempre que nadie acepte el aviso de que el certificado no es válido.</li>
-<li><b>Denegación de servicio</b> (DoS): agotar algo que se acaba, como la conexión, la memoria o el número de visitas que se pueden atender. Si llega desde miles de equipos a la vez, es distribuida (<b>DDoS</b>). A veces basta una sola petición muy cara, si el servidor no pone límites.</li>
-<li><b>Cadena de suministro</b>: en 2024 apareció una puerta trasera en XZ, una pieza que llevan casi todos los Linux (CVE-2024-3094). La había metido una persona que llevaba dos años colaborando en el proyecto para ganarse su confianza. Las empresas que la habrían instalado no habían hecho nada mal: se fiaban de su proveedor.</li>
+<li><b>Denegación de servicio</b> (DoS): gastar toda la conexión, la memoria o las visitas que el servidor puede atender, para que no quede nada para los demás. Si llega desde miles de equipos a la vez, es distribuida (<b>DDoS</b>). A veces basta una sola petición muy cara, si el servidor no pone límites.</li>
+<li><b>Cadena de suministro</b>: en 2024 apareció una puerta trasera (una entrada oculta para el atacante) en XZ, un programa para comprimir ficheros que llevan casi todos los Linux (CVE-2024-3094). La había metido una persona que llevaba dos años colaborando en el proyecto para ganarse su confianza. Las empresas que la instalaran no habrían hecho nada mal, porque era una actualización normal de un programa de confianza.</li>
 </ul>
 </section>
 
