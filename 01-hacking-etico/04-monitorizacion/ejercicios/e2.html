@@ -42,7 +42,7 @@ code LEEME.md catalogo.json plan.json</code></pre></div>
 <p><code>LEEME.md</code> cuenta qué preocupa al hospital, en cinco necesidades, y cuánto dinero y cuántas horas tiene. Cambia de un alumno a otro. <code>catalogo.json</code> es la lista de herramientas, con su familia, su precio al mes, las horas a la semana que pide y lo que necesita para funcionar. Si en <code>requiere</code> hay varias, basta con que elijas una de ellas.</p>
 
 <h2 class="step"><span class="n">2</span>Traduce cada necesidad a una familia</h2>
-<p>El hospital no pide «un SIEM»: cuenta un problema. Para cada necesidad, busca en la tabla de <a href="../temas/01-tipos-de-herramientas.html">Monitorización 1</a> qué familia la resuelve. Fíjate en los límites: hay aparatos en los que no se puede instalar nada, y una alerta de madrugada no sirve si no la atiende nadie.</p>
+<p>El hospital no pide «un SIEM»: cuenta un problema. Para cada necesidad, busca en la tabla de <a href="../temas/01-tipos-de-herramientas.html">Monitorización 1</a> qué familia la resuelve. Si una herramienta aparece allí en dos familias, cuenta la que pone en <code>catalogo.json</code>. Fíjate en los límites: hay aparatos en los que no se puede instalar nada, y una alerta de madrugada no sirve si no la atiende nadie.</p>
 
 <h2 class="step"><span class="n">3</span>Elige con lo que hay</h2>
 <p>En <a href="../temas/03-elegir-herramientas.html#elegir">Monitorización 3</a> hay un ejemplo resuelto con otra empresa. Casi siempre habrá dos herramientas de la misma familia: una cuesta dinero y la otra, horas. Suma las dos cosas y quédate dentro de lo que tiene el hospital. Puede haber más de un plan válido.</p>
@@ -60,7 +60,7 @@ code LEEME.md catalogo.json plan.json</code></pre></div>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Qué va</th></tr></thead><tbody>
 <tr><td><code>herramientas</code></td><td>Todas las que elijas.</td></tr>
 <tr><td><code>necesidades</code></td><td>Para cada necesidad de <code>LEEME.md</code>, la herramienta que la atiende.</td></tr>
-<tr><td><code>fases</code></td><td>Para cada fase de un ataque, una de tus herramientas que podría verla según la tabla «En qué fase ve cada una» de Monitorización 1. Si no la ve ninguna, <code>ninguna</code>. El SOC no cuenta: son personas que miran lo que ven las demás.</td></tr>
+<tr><td><code>fases</code></td><td>Para cada fase de un ataque, una de tus herramientas que podría verla según la tabla «En qué fase ve cada una» de Monitorización 1. Si no la ve ninguna, <code>ninguna</code>, en minúsculas. El SOC no cuenta: son personas que miran lo que ven las demás.</td></tr>
 </tbody></table></div>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">
@@ -89,7 +89,7 @@ python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u4-e2</code><
 <p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
 
 <h2 class="step"><span class="n">6</span>Etiqueta</h2>
-<p>Cuando la fila <code>U4-E2</code> salga sin fallos:</p>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
 <div class="cmd"><pre><code>git tag -a entrega-ra1-u4-e2 -m "RA1 u4-e2 resuelto"
 git push origin entrega-ra1-u4-e2</code></pre></div>
 <p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>

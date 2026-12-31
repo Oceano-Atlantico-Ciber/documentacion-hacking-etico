@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import ipaddress
 import json
-import re
 import struct
 import zlib
 from datetime import datetime, timedelta
@@ -74,6 +73,8 @@ def u1_e1_preguntar(s: Servicio, consultas: list[tuple[str, dict, str]]) -> list
     mal = []
     for que, consulta, motivo in consultas:
         r = s.pedir("POST", "/comprobar", consulta)
+        if r.codigo == 0:  # sin respuesta a tiempo: un equipo cargado no puede contar como fallo del alumno
+            r = s.pedir("POST", "/comprobar", consulta)
         dado = r.json if isinstance(r.json, dict) else {}
         if r.codigo != 200 or (dado.get("permitido"), dado.get("motivo")) != (motivo == "permitido", motivo):
             mal.append(f"{que}: responde {r.codigo} {r.texto[:80]} y se esperaba {motivo}")
@@ -84,7 +85,7 @@ def u1_e1_alcance(c: Caso) -> dict:
     a = _json(c, "alcance.json")
     for campo in ("cliente", "autorizado_por", "tipo_auditoria", "fecha_inicio", "fecha_fin"):
         if not _texto(a.get(campo)):
-            raise Fallo(f"alcance.json: falta {campo}")
+            raise Fallo(f"alcance.json: {campo} falta o está vacío")
     if normal(a["tipo_auditoria"]) not in CAJAS:
         raise Fallo("alcance.json: tipo_auditoria es caja negra, caja gris o caja blanca")
     for campo in ("ips_permitidas", "ips_excluidas", "tecnicas_prohibidas"):
@@ -124,6 +125,20 @@ def u1_e1(c: Caso) -> Iterator[str]:
 
 # --- U2 · Vulnerabilidades ------------------------------------------------------------------------
 
+def _es_numero(texto: str) -> bool:
+    return texto.isascii() and texto.isdigit()
+
+
+def _es_cwe(texto: str) -> bool:
+    """CWE-123"""
+    return texto.startswith("CWE-") and _es_numero(texto[4:])
+
+
+def _es_ruta(ruta: object) -> bool:
+    """Desde la barra, sin espacios ni caracteres que no puedan ir en una petición."""
+    return isinstance(ruta, str) and ruta.startswith("/") and ruta.isascii() and ruta.isprintable() and " " not in ruta
+
+
 def u2_e2_hallazgos(c: Caso) -> list[dict]:
     lista = _json(c, "hallazgos.json").get("hallazgos")
     if not isinstance(lista, list) or len(lista) != 6 or not all(isinstance(h, dict) for h in lista):
@@ -131,14 +146,14 @@ def u2_e2_hallazgos(c: Caso) -> list[dict]:
     for n, h in enumerate(lista, 1):
         if not _texto(h.get("titulo")):
             raise Fallo(f"hallazgo {n}: falta el titulo")
-        if not re.fullmatch(r"CWE-\d+", _texto(h.get("cwe"))):
+        if not _es_cwe(_texto(h.get("cwe"))):
             raise Fallo(f"hallazgo {n}: cwe va como CWE-123")
         if normal(_texto(h.get("propiedad"))) not in PROPIEDADES:
             raise Fallo(f"hallazgo {n}: la propiedad es confidencialidad, integridad, disponibilidad o autenticidad")
         pet = h.get("peticion") if isinstance(h.get("peticion"), dict) else {}
         cabeceras = pet.get("cabeceras") or {}
         if (pet.get("metodo") not in ("GET", "POST", "PUT", "PATCH", "DELETE")
-                or not re.fullmatch(r"/[!-~]*", pet.get("ruta") if isinstance(pet.get("ruta"), str) else "")
+                or not _es_ruta(pet.get("ruta"))
                 or not isinstance(cabeceras, dict) or not all(isinstance(x, str) for x in cabeceras.values())):
             raise Fallo(f"hallazgo {n}: peticion lleva metodo, ruta (desde la barra y sin espacios), cabeceras y cuerpo")
     return lista
@@ -241,7 +256,7 @@ def u2_e1_priorizar(c: Caso, semilla: str, que: str) -> Iterator[str]:
         yield f"{que}: hay {len(esperado)} avisos distintos y tu lista tiene {len(dado)}, o sobran o faltan CVE"
     elif [x["cve"] for x in dado] != [x["cve"] for x in esperado]:
         n = next(i for i, (a, b) in enumerate(zip(dado, esperado)) if a["cve"] != b["cve"])
-        yield f"{que}: el orden falla en el puesto {n + 1}"
+        yield f"{que}: en el puesto {n + 1} va {json.dumps(esperado[n])} y has puesto {dado[n]['cve']}"
     else:
         a, b = next((a, b) for a, b in zip(dado, esperado) if a != b)
         yield f"{que}: los datos de {b['cve']} no son los del informe; se esperaba {json.dumps(b)}"
@@ -252,10 +267,11 @@ def u2_e1(c: Caso) -> Iterator[str]:
     versiones: dict[str, tuple[int, ...]] = {}
     for linea in c.leer("miniaturas/requirements.txt").splitlines():
         if linea := linea.split("#")[0].strip():
-            m = re.fullmatch(r"([A-Za-z0-9._-]+)==(\d+(?:\.\d+)*)", linea)
-            if not m:
+            paquete, _, version = (x.strip() for x in linea.partition("=="))
+            numeros = version.split(".")
+            if not paquete or not all(_es_numero(x) for x in numeros):
                 raise Fallo(f"requirements.txt: «{linea}» no fija la versión como paquete==1.2.3")
-            versiones[re.sub(r"[-_.]+", "-", m[1]).lower()] = tuple(int(x) for x in m[2].split("."))
+            versiones[paquete.lower().replace("_", "-").replace(".", "-")] = tuple(int(x) for x in numeros)
     for paquete, minima in MINIMAS.items():
         if paquete not in versiones:
             yield f"requirements.txt: falta {paquete}, que la aplicación usa"
@@ -278,7 +294,11 @@ def u2_e1(c: Caso) -> Iterator[str]:
 
 # --- U3 · Ataques ---------------------------------------------------------------------------------
 
-TECNICA = re.compile(r"T\d{4}(\.\d{3})?")
+def _es_tecnica(texto: str) -> bool:
+    """T1234 o T1234.001"""
+    tecnica, punto, sub = texto.partition(".")
+    return (tecnica[:1] == "T" and len(tecnica) == 5 and _es_numero(tecnica[1:])
+            and (not punto or len(sub) == 3 and _es_numero(sub)))
 
 
 def u3_e1_detectar(c: Caso, esperado: dict, registro: str, que: str) -> tuple[list[str], list[str]]:
@@ -294,7 +314,7 @@ def u3_e1_detectar(c: Caso, esperado: dict, registro: str, que: str) -> tuple[li
     if [{k: x.get(k) for k in ("fase", "fecha_hora")} for x in pasos] != esperado["pasos"]:
         fallos.append(f"{que}: las fases o las fechas de pasos no son las del ataque, en orden")
     tecnicas = [_texto(x.get("tecnica")) for x in pasos]
-    if not all(TECNICA.fullmatch(t) for t in tecnicas):
+    if not all(_es_tecnica(t) for t in tecnicas):
         fallos.append(f"{que}: cada paso lleva su tecnica como T1234 o T1234.001")
     return fallos, tecnicas
 
@@ -310,19 +330,32 @@ def u3_e1(c: Caso) -> Iterator[str]:
 
 # --- U4 · Monitorización --------------------------------------------------------------------------
 
+def _sids(reglas: str) -> list[int]:
+    """El sid de cada regla activa: las líneas que empiezan por # no cuentan."""
+    sids = []
+    for linea in reglas.splitlines():
+        if linea.strip().startswith("#"):
+            continue
+        for opcion in linea.split(";"):
+            nombre, _, valor = opcion.rpartition("(")[2].partition(":")
+            if nombre.strip() == "sid" and _es_numero(valor.strip()):
+                sids.append(int(valor))
+    return sids
+
+
 def u4_e1(c: Caso) -> Iterator[str]:
     from . import suricata
 
     reglas = c.leer("suricata/local.rules")
-    sids = [int(x) for x in re.findall(r"\bsid\s*:\s*(\d+)", reglas)]
+    sids = _sids(reglas)
     if any(s not in sids for s in range(1000001, 1000007)):
         yield "suricata/local.rules: no borres las reglas de la plantilla (sid 1000001 a 1000006)"
     if not any(s >= 1000100 for s in sids):
-        raise Fallo("suricata/local.rules: falta tu regla, con sid desde 1000100")
+        raise Fallo("suricata/local.rules: falta tu regla con sid desde 1000100, o le falta un punto y coma antes de sid")
     alertas = c.leer("alertas.txt")
     if "FASE" not in alertas or "ORIGEN" not in alertas:
         yield "alertas.txt no es la salida de resumir_alertas.py"
-    yield from suricata.comprobar(reglas, c.usuario)
+    yield from suricata.comprobar(reglas, c.usuario, alertas)
 
 
 FASES = ("escaneo", "obtener acceso", "mantener el acceso", "borrar huellas")
@@ -356,7 +389,7 @@ def u4_e2(c: Caso) -> Iterator[str]:
             yield f"{x} necesita además una de estas: {', '.join(pide)}"
     for campo, extra in (("necesidades", set()), ("fases", {"ninguna"})):
         if sin_elegir := [k for k, v in plan[campo].items() if v not in elegidas | extra]:
-            yield f"en {campo}, revisa {', '.join(sin_elegir)}: esa herramienta no está entre las que has elegido"
+            yield f"en {campo}, revisa {', '.join(sin_elegir)}: falta la herramienta o no está entre las que has elegido"
     if ociosas := elegidas - set(plan["necesidades"].values()) - {y for x in elegidas for y in catalogo[x]["requiere"]}:
         yield f"no atienden ninguna necesidad: {', '.join(sorted(ociosas))}"
 

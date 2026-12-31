@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,5 +39,6 @@ def normal(texto: str) -> str:
     """Minúsculas, sin tildes, sin marcas de Markdown y con un solo espacio entre palabras."""
     texto = unicodedata.normalize("NFD", texto)
     texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
-    texto = re.sub(r"[`*_]", "", texto).lower()
-    return re.sub(r"\s+", " ", texto).strip()
+    for marca in "`*_":
+        texto = texto.replace(marca, "")
+    return " ".join(texto.lower().split())

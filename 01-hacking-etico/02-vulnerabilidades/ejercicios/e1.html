@@ -52,7 +52,7 @@ curl.exe -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/
 <div class="cmd"><pre><code>docker run --rm -v "${PWD}/miniaturas:/codigo:ro" aquasec/trivy:0.58.0 fs --scanners vuln --severity HIGH,CRITICAL /codigo
 docker run --rm -v "${PWD}:/codigo" aquasec/trivy:0.58.0 fs --scanners vuln --severity HIGH,CRITICAL --format json --output /codigo/trivy.json /codigo/miniaturas
 curl -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json</code></pre></div>
-<p>La primera orden enseña una tabla para leerla tú. La segunda guarda el mismo informe en <code>trivy.json</code>, para tu programa. Ninguno de los dos ficheros se entrega: el <code>.gitignore</code> de la plantilla los deja fuera.</p>
+<p>La primera orden enseña una tabla para leerla tú. La segunda guarda el mismo informe en <code>trivy.json</code>, para tu programa. Cada vez que lo lanzas, Trivy descarga su lista de avisos, así que tarda un poco. Ninguno de los dos ficheros se entrega: el <code>.gitignore</code> de la plantilla los deja fuera.</p>
 
 <h2 class="step"><span class="n">3</span>Programa priorizar.py</h2>
 <p>Recibe los dos ficheros y escribe en la salida una lista JSON, de lo más urgente a lo menos:</p>
@@ -69,8 +69,8 @@ curl -L -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/main/know
 <tr><td><code>en_kev</code></td><td><code>true</code> si el CVE está en el catálogo de CISA, o <code>false</code>.</td></tr>
 </tbody></table></div>
 <p>El orden es este: primero los que están en KEV, porque ya se están usando para atacar. Dentro de cada grupo, de mayor a menor nota, con los que no tienen nota al final. Si dos empatan, por orden alfabético del CVE.</p>
-<p>Mira bien el informe antes de programar. Un mismo CVE puede salir en dos sitios y cuenta una sola vez, y hay resultados que no traen la lista <code>Vulnerabilities</code>.</p>
-<p>Cuando tu salida coincida con <code>ejemplo/esperado.json</code>, pruébalo con tu informe real. ¿El primero de la lista es el de la nota más alta?</p>
+<p>Mira bien el informe antes de programar. Un mismo CVE puede salir en dos sitios con los mismos datos y cuenta una sola vez, y hay resultados que no traen la lista <code>Vulnerabilities</code>.</p>
+<p>Abre <code>ejemplo/esperado.json</code> y compáralo con tu salida: tienen que salir los mismos CVE, en el mismo orden y con los mismos datos. Cuando coincidan, pruébalo con tu informe real. ¿El primero de la lista es el de la nota más alta?</p>
 
 <h2 class="step"><span class="n">4</span>Actualiza el servicio</h2>
 <p>Primero comprueba que funciona. Copia en <code>ra1/u2-e1</code> cualquier foto que tengas, con el nombre <code>foto.jpg</code>:</p>
@@ -83,8 +83,8 @@ curl --data-binary "@foto.jpg" -o miniatura.png -w "%{http_code}\n" http://local
 <p>Tiene que salir <code>200</code>, y al abrir <code>miniatura.png</code> tienes que ver tu foto en pequeño. Si no responde, espera unos segundos y repite, porque el servicio está arrancando. Si sale <code>500</code>, <code>miniatura.png</code> no es una imagen: es el mensaje de error.</p>
 <p>Después cambia <code>miniaturas/requirements.txt</code>, con los pasos de <a href="../temas/03-gravedad-y-prioridad.html#actualizar">Vulnerabilidades 3</a>:</p>
 <ul>
-<li>Quita las dependencias que el servicio no usa. Antes de borrar una, mira <code>main.py</code>, el <code>Dockerfile</code> y si la necesita alguna de las otras.</li>
-<li>Sube las demás hasta que Trivy no saque ningún aviso alto ni crítico, con la versión exacta: <code>paquete==1.2.3</code>.</li>
+<li>Quita las dependencias que el servicio no usa. Antes de borrar una, mira <code>main.py</code>, el <code>Dockerfile</code> y si la necesita alguna de las otras. Si quieres, añade las que instala Flask, como Jinja2: esas no sobran.</li>
+<li>Sube las demás hasta que Trivy no saque ningún aviso alto ni crítico, con la versión exacta: <code>paquete==1.2.3</code>. Cuando ya no queda ninguno, Trivy no enseña la tabla: la última línea es <code>Detecting vulnerabilities</code>.</li>
 <li>Vuelve a construir y prueba otra vez la miniatura. Una versión nueva puede haber quitado algo que el código usaba: <code>docker compose logs miniaturas</code> te dice qué, y las notas de la versión dicen cómo cambiarlo.</li>
 </ul>
 <p>Los avisos cambian con el tiempo. El corrector exige las versiones que quitaban los avisos conocidos cuando se escribió la práctica; si hoy Trivy pide una más nueva, también vale.</p>
@@ -109,17 +109,17 @@ git add ra1/u2-e1
 git commit -m "fix(ra1-u2-e1): actualiza el servicio de miniaturas"
 python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u2-e1</code></pre></div>
 <p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrígelo, haz otro commit y repite. Las pruebas usan dos informes. El corrector usa más, distintos en cada corrección.</p>
+<p>Cuando las pase, apaga el servicio para dejar libre el puerto 8000:</p>
+<div class="cmd"><pre><code>docker compose -f ra1/u2-e1/docker-compose.yml down</code></pre></div>
 
 <h2 class="step"><span class="n">6</span>Sube y mira el corrector</h2>
 <div class="cmd"><pre><code>git push</code></pre></div>
 <p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
 
-<h2 class="step"><span class="n">7</span>Etiqueta y apaga</h2>
-<p>Cuando la fila <code>U2-E1</code> salga sin fallos:</p>
+<h2 class="step"><span class="n">7</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
 <div class="cmd"><pre><code>git tag -a entrega-ra1-u2-e1 -m "RA1 u2-e1 resuelto"
-git push origin entrega-ra1-u2-e1
-cd ra1/u2-e1
-docker compose down</code></pre></div>
+git push origin entrega-ra1-u2-e1</code></pre></div>
 <p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
 
 <nav class="ejercicios" aria-label="Páginas de Vulnerabilidades"><a href="../temas/03-gravedad-y-prioridad.html">← Vulnerabilidades 3 · Gravedad y prioridad</a><a href="../temas/04-documentar-una-vulnerabilidad.html">Vulnerabilidades 4 · Documentar una vulnerabilidad →</a></nav>

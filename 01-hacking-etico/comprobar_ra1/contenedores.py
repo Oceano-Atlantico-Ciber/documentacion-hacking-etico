@@ -8,7 +8,6 @@ from __future__ import annotations
 import http.client
 import json
 import os
-import re
 import subprocess
 import tempfile
 import time
@@ -165,8 +164,8 @@ def servicio(imagen: str, que: str, ficheros: Mapping[str, str] | None = None) -
             raise Fallo(f"no arranca el contenedor de {que}/: {r.motivo}")
         ident = r.salida.strip()
         try:
-            puerto = re.search(r":(\d+)\s*$", docker("port", ident, "8000/tcp").salida.strip())
-            s = Servicio(f"http://127.0.0.1:{puerto.group(1)}") if puerto else None
+            direccion = docker("port", ident, "8000/tcp").salida.strip()  # 127.0.0.1:<puerto>; vacío si se ha parado
+            s = Servicio(f"http://{direccion}") if direccion else None
             limite = time.monotonic() + 40
             while s is None or s.pedir("GET", "/salud", segundos=3).codigo != 200:
                 parado = docker("inspect", "-f", "{{.State.Running}}", ident).salida.strip() != "true"

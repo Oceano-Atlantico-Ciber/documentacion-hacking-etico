@@ -16,7 +16,6 @@ from __future__ import annotations
 import hashlib
 import json
 import random
-import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -351,10 +350,11 @@ def _git(*args: str, cwd: Path) -> str:
 
 
 def usuario_de(remoto: str) -> str:
-    m = re.search(r"/entregas-([A-Za-z0-9-]+?)(?:\.git)?/?$", remoto)
-    if not m:
+    repositorio = remoto.replace("\\", "/").rstrip("/").rpartition("/")[2].removesuffix(".git")
+    usuario = repositorio.removeprefix("entregas-").lower()
+    if usuario == repositorio.lower() or not usuario.replace("-", "").isalnum():
         raise Error(f"el remoto origin ({remoto}) no es un repositorio entregas-<usuario>")
-    return m.group(1).lower()
+    return usuario
 
 
 def preparar(ejercicio: str, cwd: Path) -> None:

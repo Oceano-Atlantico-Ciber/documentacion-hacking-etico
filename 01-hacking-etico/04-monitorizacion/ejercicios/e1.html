@@ -28,7 +28,7 @@
 <tr><td><code>alertas.txt</code></td><td>El resumen que guarda <code>resumir_alertas.py</code> después de probar tu regla (paso 4).</td></tr>
 <tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>resumir_alertas.py</code>, <code>web/</code>, <code>.gitignore</code> y <code>salidas/.gitkeep</code>, tal como los deja <code>preparar.py</code>.</td></tr>
 </tbody></table></div>
-<p><code>alertas.txt</code> tiene tres tablas: las alertas por fase, por origen y por mensaje. Con otros datos, se parece a esto:</p>
+<p><code>alertas.txt</code> tiene tres tablas: las alertas por fase, por origen y por mensaje. Con otros datos y con uno o varios orígenes, se parece a esto:</p>
 <div class="cmd"><pre><code>FASE             ALERTAS
 ENUMERACION            7
 RECONOCIMIENTO         2
@@ -121,11 +121,11 @@ docker compose logs -f --since 1m suricata
 docker compose run --rm curl -s -i http://172.28.0.20/&lt;copias&gt;/
 python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
-<p>El mensaje de tu regla tiene que aparecer en la última tabla de <code>alertas.txt</code>. Suricata va añadiendo alertas al mismo fichero, así que también siguen ahí las de antes. Si Suricata no arranca, el registro dice qué línea no entiende.</p>
+<p>El mensaje de tu regla tiene que aparecer en la última tabla de <code>alertas.txt</code>. Suricata va añadiendo alertas al mismo fichero, así que también siguen ahí las de antes. Si no aparece, mira el registro: aunque una regla esté mal escrita, Suricata arranca y enseña <code>Engine started</code>, pero sin esa regla. Antes sale una línea que empieza por <code>E:</code> y dice qué no entiende.</p>
 <p class="ia">Si pides la regla a la IA, comprueba cada palabra clave en la <a href="https://docs.suricata.io/en/suricata-7.0.0/rules/intro.html">documentación de reglas de Suricata 7</a> y pruébala antes de darla por buena.</p>
 <p>El corrector levanta su propio laboratorio con tu <code>local.rules</code>, repite la portada, <code>robots.txt</code> y <code>/admin/</code>, y después pide tu carpeta de copias. Marca fallo si:</p>
 <ul class="falla">
-<li>Falta <code>suricata/local.rules</code> o <code>alertas.txt</code>, o <code>alertas.txt</code> no es la salida de <code>resumir_alertas.py</code>.</li>
+<li>Falta <code>suricata/local.rules</code> o <code>alertas.txt</code>, o <code>alertas.txt</code> no es la salida de <code>resumir_alertas.py</code> con una alerta de tu regla.</li>
 <li>Has borrado reglas de la plantilla, o no hay ninguna regla tuya con <code>sid</code> desde <code>1000100</code>.</li>
 <li>Suricata no acepta el fichero.</li>
 <li>Tu regla no salta al pedir tu carpeta de copias, o salta también con lo demás.</li>
@@ -141,18 +141,18 @@ git commit -m "feat(ra1-u4-e1): regla de Suricata para las copias expuestas"</co
 <div class="cmd"><pre><code>py ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u4-e1</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
 <div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/01-hacking-etico/pruebas.py u4-e1</code></pre></div>
-<p>Montan un laboratorio aparte, igual que el del corrector, y lo quitan al terminar; tardan un par de minutos. Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Montan un laboratorio aparte, igual que el del corrector, y lo quitan al terminar. Tardan entre medio minuto y dos minutos. Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra1/u4-e1/docker-compose.yml down</code></pre></div>
 
 <h2 class="step"><span class="n">6</span>Sube y mira el corrector</h2>
 <div class="cmd"><pre><code>git push</code></pre></div>
 <p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra1</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
 
-<h2 class="step"><span class="n">7</span>Etiqueta y apaga</h2>
-<p>Cuando la fila <code>U4-E1</code> salga sin fallos, etiqueta y apaga el laboratorio:</p>
+<h2 class="step"><span class="n">7</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
 <div class="cmd"><pre><code>git tag -a entrega-ra1-u4-e1 -m "RA1 u4-e1 resuelto"
-git push origin entrega-ra1-u4-e1
-cd ra1/u4-e1
-docker compose down</code></pre></div>
+git push origin entrega-ra1-u4-e1</code></pre></div>
 <p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>.</p>
 
 <nav class="ejercicios" aria-label="Páginas de Monitorización"><a href="../temas/02-deteccion-con-ids-y-siem.html">← Monitorización 2 · Detección con IDS y SIEM</a><a href="../temas/03-elegir-herramientas.html">Monitorización 3 · Elegir herramientas según la organización →</a></nav>
