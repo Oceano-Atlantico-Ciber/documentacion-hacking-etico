@@ -92,7 +92,7 @@ docker compose run --rm auditor -sV 172.28.0.20</code></pre></div>
 <div class="cmd"><pre><code>docker compose run --rm curl -s -i http://172.28.0.20/
 docker compose run --rm curl -s -i http://172.28.0.20/robots.txt
 docker compose run --rm curl -s -i http://172.28.0.20/admin/</code></pre></div>
-<p>En el <code>robots.txt</code> aparece, además de <code>/admin/</code>, un directorio de copias de seguridad, con un nombre distinto para cada alumno. Pídelo, cambiando <code>&lt;copias&gt;</code> por ese nombre (sin las barras):</p>
+<p>En el <code>robots.txt</code> aparece, además de <code>/admin/</code>, una carpeta de copias de seguridad, con un nombre distinto para cada alumno. Pídela, cambiando <code>&lt;copias&gt;</code> por ese nombre (sin las barras):</p>
 <div class="cmd"><pre><code>docker compose run --rm curl -s -i http://172.28.0.20/&lt;copias&gt;/</code></pre></div>
 
 <h2 class="step"><span class="n">3</span>Mira qué ha visto el sensor</h2>
@@ -103,12 +103,12 @@ Get-Content alertas.txt</code></pre></div>
 <div class="cmd"><pre><code>python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
 <p><code>resumir_alertas.py</code> resume las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
-<p>Compáralo con lo que hiciste: la visita al directorio de copias, que deja a la vista copias de seguridad del hospital, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
+<p>Compáralo con lo que hiciste: la visita a la carpeta de copias, que deja a la vista copias de seguridad del hospital, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
 <p>Cada regla tiene un <code>msg</code> (el mensaje de la alerta, que empieza por la fase) y un <code>sid</code>, el número que la identifica: no puede haber dos reglas con el mismo.</p>
 
 <h2 class="step"><span class="n">4</span>Escribe tu regla</h2>
-<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu directorio de copias, y solo entonces. En <a href="../temas/02-deteccion-con-ids-y-siem.html#ids">Monitorización 2</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>resumir_alertas.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, que es parte del escaneo de <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1</a>); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
-<p>Después, reinicia Suricata y espera de nuevo a <code>Engine started</code> (<b>Ctrl+C</b> para salir del registro; <code>--since 1m</code> muestra solo el último minuto, para no confundirte con el arranque anterior). Pide otra vez tu directorio de copias y vuelve a resumir:</p>
+<p>Añade al final de <code>suricata/local.rules</code> una regla que salte cuando alguien pida tu carpeta de copias, y solo entonces. En <a href="../temas/02-deteccion-con-ids-y-siem.html#ids">Monitorización 2</a> tienes una regla explicada trozo a trozo. Copia la de <code>/admin</code> como punto de partida, cambia lo que haga falta y usa un <code>sid</code> desde <code>1000100</code>. Empieza el mensaje por la fase, en mayúsculas y sin tildes, para que <code>resumir_alertas.py</code> la cuente bien. Las reglas del laboratorio usan dos: <code>RECONOCIMIENTO</code> (descubrir qué equipos y servicios hay) y <code>ENUMERACION</code> (pedir rutas concretas de la web para ver qué expone, que es parte del escaneo de <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1</a>); por ejemplo, para otra ruta: <code>msg:"ENUMERACION ruta /phpmyadmin";</code>.</p>
+<p>Después, reinicia Suricata y espera de nuevo a <code>Engine started</code> (<b>Ctrl+C</b> para salir del registro; <code>--since 1m</code> muestra solo el último minuto, para no confundirte con el arranque anterior). Pide otra vez tu carpeta de copias y vuelve a resumir:</p>
 <p class="so">Windows · PowerShell</p>
 <div class="cmd"><pre><code>docker compose restart suricata
 docker compose logs -f --since 1m suricata
@@ -123,12 +123,12 @@ python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
 <p>El mensaje de tu regla tiene que aparecer en la última tabla de <code>alertas.txt</code>. Suricata va añadiendo alertas al mismo fichero, así que también siguen ahí las de antes. Si Suricata no arranca, el registro dice qué línea no entiende.</p>
 <p class="ia">Si pides la regla a la IA, comprueba cada palabra clave en la <a href="https://docs.suricata.io/en/suricata-7.0.0/rules/intro.html">documentación de reglas de Suricata 7</a> y pruébala antes de darla por buena.</p>
-<p>El corrector levanta su propio laboratorio con tu <code>local.rules</code>, repite la portada, <code>robots.txt</code> y <code>/admin/</code>, y después pide tu directorio de copias. Marca fallo si:</p>
+<p>El corrector levanta su propio laboratorio con tu <code>local.rules</code>, repite la portada, <code>robots.txt</code> y <code>/admin/</code>, y después pide tu carpeta de copias. Marca fallo si:</p>
 <ul class="falla">
 <li>Falta <code>suricata/local.rules</code> o <code>alertas.txt</code>, o <code>alertas.txt</code> no es la salida de <code>resumir_alertas.py</code>.</li>
 <li>Has borrado reglas de la plantilla, o no hay ninguna regla tuya con <code>sid</code> desde <code>1000100</code>.</li>
 <li>Suricata no acepta el fichero.</li>
-<li>Tu regla no salta al pedir tu directorio de copias, o salta también con lo demás.</li>
+<li>Tu regla no salta al pedir tu carpeta de copias, o salta también con lo demás.</li>
 </ul>
 
 <h2 class="step"><span class="n">5</span>Pruébalo en tu equipo</h2>
