@@ -11,9 +11,9 @@
 <nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA1</a> · <a href="../index.html">04 · Monitorización</a></nav>
 
 <h1>E1 · Escribir una regla de Suricata</h1>
-<p class="lead">Un sensor Suricata vigila el servidor web de una empresa ficticia. Haz una pequeña auditoría desde tu puesto, mira qué ha visto el sensor y escribe una regla para lo que se le escapó.</p>
+<p class="lead">Suricata vigila el servidor web del hospital. Haz una pequeña auditoría desde tu puesto, mira qué ha detectado y escribe una regla para lo que se le ha escapado.</p>
 <dl class="ficha">
-<dt>Teoría</dt><dd><a href="../temas/01-tipos-de-herramientas.html">Monitorización 1 · Tipos de herramientas</a> y <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1 · Fases de un ataque</a></dd>
+<dt>Teoría</dt><dd><a href="../temas/02-deteccion-con-ids-y-siem.html">Monitorización 2 · Detección con IDS y SIEM</a> y <a href="../../03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1 · Fases de un ataque</a></dd>
 <dt>Aprendes</dt><dd>A leer lo que detecta un IDS, a ver lo que no detecta y a escribirle una regla nueva.</dd>
 <dt>Criterios</dt><dd>a, i</dd>
 <dt>Trabajas en</dt><dd><code>ra1/u4-e1/</code></dd>
@@ -57,7 +57,7 @@ python3 ../documentacion-hacking-etico/01-hacking-etico/preparar.py u4-e1
 cd ra1/u4-e1
 docker compose up -d
 docker compose logs -f suricata</code></pre></div>
-<p>La última orden va mostrando el registro de Suricata: pulsa <b>Ctrl+C</b> cuando veas <code>Engine started</code>. Las órdenes de los pasos 2 a 4 se lanzan desde <code>ra1/u4-e1</code>. El laboratorio es tuyo y está solo en tu equipo: es tu alcance.</p>
+<p>La última orden va mostrando el registro de Suricata: pulsa <b>Ctrl+C</b> cuando veas <code>Engine started</code>. Las órdenes de los pasos 2 a 4 se lanzan desde <code>ra1/u4-e1</code>. El laboratorio está solo en tu equipo, y ese es tu alcance.</p>
 <figure>
 <svg class="diagrama" viewBox="0 0 720 250" role="img" aria-label="El laboratorio: en la red 172.28.0.0/24 están tu puesto con nmap y curl y el servidor web en 172.28.0.20; Suricata comparte la conexión del servidor web, ve todo lo que le llega y escribe sus alertas en salidas/suricata/eve.json, que resumir_alertas.py resume en alertas.txt">
 <defs><marker id="lab-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="lab-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
@@ -78,7 +78,7 @@ docker compose logs -f suricata</code></pre></div>
 <figcaption>Suricata comparte la conexión de red del servidor web: ve exactamente lo que le llega.</figcaption>
 </figure>
 <div class="tabla"><table><thead><tr><th>Contenedor</th><th>Dirección</th><th>Qué es</th></tr></thead><tbody>
-<tr><td><code>web</code></td><td><code>172.28.0.20</code></td><td>El servidor web de la empresa, el que vigila Suricata.</td></tr>
+<tr><td><code>web</code></td><td><code>172.28.0.20</code></td><td>El servidor web del hospital, el que vigila Suricata.</td></tr>
 <tr><td><code>auditor</code></td><td>la que le toque</td><td>Tu puesto: nmap dentro de la misma red.</td></tr>
 <tr><td><code>curl</code></td><td>la que le toque</td><td>curl dentro de la misma red, para pedir páginas.</td></tr>
 </tbody></table></div>
@@ -103,7 +103,7 @@ Get-Content alertas.txt</code></pre></div>
 <div class="cmd"><pre><code>python3 resumir_alertas.py alertas.txt
 cat alertas.txt</code></pre></div>
 <p><code>resumir_alertas.py</code> resume las alertas de <code>salidas/suricata/eve.json</code>, y guarda el resumen en <code>alertas.txt</code>.</p>
-<p>Compáralo con lo que hiciste: la visita al directorio de copias, que expone copias de seguridad de la empresa, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
+<p>Compáralo con lo que hiciste: la visita al directorio de copias, que deja a la vista copias de seguridad del hospital, no tiene ninguna alerta que la nombre. Solo cuenta como una petición más hecha con curl, y con un navegador no habría dejado ni eso. Lee las reglas de <code>suricata/local.rules</code> para ver por qué.</p>
 <p>Cada regla tiene un <code>msg</code> (el mensaje de la alerta, que empieza por la fase) y un <code>sid</code>, el número que la identifica: no puede haber dos reglas con el mismo.</p>
 
 <h2 class="step"><span class="n">4</span>Escribe tu regla</h2>

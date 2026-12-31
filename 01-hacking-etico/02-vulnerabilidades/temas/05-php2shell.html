@@ -109,8 +109,8 @@ dl.glos dd{margin:0;min-width:0}
 
 <header>
   <div class="eyebrow">Ejemplo resuelto · RA1 · Vulnerabilidades y ataques</div>
-  <h1>PHP2Shell: cuando el fallo está en el lenguaje y no en tu web</h1>
-  <p class="lead">El 20 de octubre de 2026 PHP avisó de dos vulnerabilidades críticas en su núcleo. Este caso sirve para entender qué es un CVE, cómo se mide su gravedad y por qué algunos fallos ponen en riesgo a medio Internet a la vez.</p>
+  <h1>PHP2Shell: un fallo de PHP que afecta a webs bien programadas</h1>
+  <p class="lead">El 20 de octubre de 2026 PHP avisó de dos vulnerabilidades críticas en su núcleo. Este caso sirve para entender qué es un CVE, cómo se mide su gravedad y por qué algunos fallos afectan a muchísimas webs a la vez.</p>
   <div class="meta"><span><b>Nivel:</b> no hace falta saber programar en PHP</span></div>
   <div class="chips">
     <span class="chip crit">CVE-2026-109618</span>
@@ -128,8 +128,8 @@ dl.glos dd{margin:0;min-width:0}
     </ol>
   </div>
   <div class="aviso">
-    <div><b>Cómo se preparó esta página.</b> Se escribió el 21 de octubre de 2026, antes de que PHP publicara el parche, que había anunciado para las 14:00 UTC de ese día.</div>
-    <div>Algunos datos venían de investigadores externos y PHP aún no los había confirmado: se indican como tales. Distinguir lo confirmado de lo que no lo está es parte del ejercicio.</div>
+    <div><b>Cómo se preparó esta página.</b> Se escribió el 21 de octubre de 2026, unas horas antes de que saliera el parche, y se actualizó el 31 de diciembre con lo que publicaron después PHP, NVD y CISA.</div>
+    <div>Algunas cosas que se dijeron el primer día cambiaron luego. Cuando un dato no viene de PHP, la página dice quién lo cuenta.</div>
   </div>
 </header>
 
@@ -155,7 +155,7 @@ dl.glos dd{margin:0;min-width:0}
     <div class="concept">
       <span class="term">Parche</span><span class="full">Versión de seguridad (security release)</span>
       <p>La versión nueva del software que corrige el fallo. Hasta que se instala, el servidor sigue siendo vulnerable aunque el parche exista.</p>
-      <p class="ej">Publicar el parche no protege a nadie: hay que instalarlo.</p>
+      <p class="ej">Que haya parche no basta: tienes que instalarlo en tu servidor.</p>
     </div>
   </div>
 
@@ -169,7 +169,7 @@ dl.glos dd{margin:0;min-width:0}
       <div class="s-crit">Crítica<small>9,0 – 10</small></div>
     </div>
   </div>
-  <p class="small muted">En redes sociales circuló un 10,0, pero la nota oficial de php.net es 9,2. Comprueba siempre la fuente oficial.</p>
+  <p class="small muted">En redes sociales circuló un 10,0, pero la nota oficial de php.net es 9,2, en CVSS 4.0. En NVD verás también un 9,8 y un 8,1, porque allí se calcularon con CVSS 3.1. Por eso, junto a una nota se escribe siempre su versión.</p>
 </section>
 
 <section class="sec" aria-labelledby="como">
@@ -179,7 +179,7 @@ dl.glos dd{margin:0;min-width:0}
   <div class="analogy">
     <div class="eyebrow">Para entenderlo: la recepción de una oficina</div>
     <p>Imagina una oficina. Tú trabajas en tu despacho, que es tu aplicación web. Todo el correo pasa antes por recepción, que es PHP. La recepcionista <b>abre cada sobre y ordena su contenido</b> antes de dejártelo en la mesa.</p>
-    <p>Si alguien manda un sobre trampa que estalla al abrirlo, el daño ocurre en recepción. Da igual lo cuidadoso que seas tú: el sobre nunca llega a tu mesa. Eso es lo que, según los primeros análisis, pasa con PHP2Shell.</p>
+    <p>Si alguien manda un sobre trampa que estalla al abrirlo, el daño ocurre en recepción. Da igual lo cuidadoso que seas tú: el sobre nunca llega a tu mesa. Algo parecido pasa con PHP2Shell.</p>
   </div>
 
   <figure>
@@ -200,23 +200,24 @@ dl.glos dd{margin:0;min-width:0}
 <path class="linea-peligro" d="M150 192H186" marker-end="url(#php-fp)"/>
 <rect class="caja" x="188" y="152" width="150" height="80" rx="8"/><text class="tit" x="263" y="178" text-anchor="middle">Servidor web</text><text class="peq tenue" x="263" y="198" text-anchor="middle">nginx o Apache</text><text class="peq tenue" x="263" y="216" text-anchor="middle">entrega la petición</text>
 <path class="linea-peligro" d="M338 192H374" marker-end="url(#php-fp)"/>
-<rect class="caja-peligro" x="376" y="152" width="164" height="80" rx="8"/><text class="tit peligro" x="458" y="176" text-anchor="middle">Motor de PHP</text><text class="peq" x="458" y="194" text-anchor="middle">trocea el formulario</text><text class="mono" x="458" y="210" text-anchor="middle">$_POST · $_FILES</text><text class="peq peligro fuerte" x="458" y="226" text-anchor="middle">fallo probable</text>
+<rect class="caja-peligro" x="376" y="152" width="164" height="80" rx="8"/><text class="tit peligro" x="458" y="176" text-anchor="middle">Motor de PHP</text><text class="peq" x="458" y="194" text-anchor="middle">trocea el formulario</text><text class="mono" x="458" y="210" text-anchor="middle">$_POST · $_FILES</text><text class="peq peligro fuerte" x="458" y="226" text-anchor="middle">el fallo está aquí</text>
 <path class="linea discontinua" d="M540 192H568" marker-end="url(#php-f)"/>
 <rect class="caja discontinua" x="570" y="152" width="150" height="80" rx="8"/><text class="tit tenue" x="645" y="178" text-anchor="middle">Tu aplicación</text><text class="peq tenue" x="645" y="198" text-anchor="middle">WordPress, Laravel…</text><text class="peq tenue" x="645" y="216" text-anchor="middle">no llega a ejecutarse</text>
 <path class="linea-peligro" d="M458 232V270" marker-end="url(#php-fp)"/>
 <rect class="caja-peligro" x="290" y="272" width="336" height="44" rx="8"/><text class="tit peligro" x="458" y="299" text-anchor="middle">El servidor ejecuta el código del atacante</text>
 </svg>
-    <figcaption>Arriba, la analogía; abajo, el recorrido real. Que el fallo esté en el troceado del formulario lo afirmó la empresa Sansec; cuando se preparó la página, PHP aún no lo había confirmado.</figcaption>
+    <figcaption>Arriba, la analogía; abajo, el recorrido real. PHP confirmó este recorrido en servidores Apache con <code>mod_php</code>. Con PHP-FPM, la otra forma habitual de usar PHP, el fallo también existe, pero su aviso dice que no se ha demostrado un ataque completo por este camino.</figcaption>
   </figure>
 
   <h3>Paso a paso</h3>
   <ol class="steps">
     <li><div><b>El atacante envía una petición HTTP.</b><span class="muted small">Es un POST con formato <code>multipart/form-data</code>, el mismo que usa un formulario para subir una foto. Puede ir a cualquier fichero <code>.php</code>, aunque no tenga formulario.</span></div></li>
     <li><div><b>El servidor web la pasa a PHP sin mirarla.</b><span class="muted small">nginx o Apache solo deciden a quién entregarla. No revisan el contenido.</span></div></li>
-    <li class="bad"><div><b>PHP trocea el cuerpo antes de ejecutar tu script.</b><span class="muted small">Lo hace siempre, de forma automática, para rellenar <code>$_POST</code> y <code>$_FILES</code>. Un contenido preparado provoca el fallo en ese momento.</span></div></li>
+    <li class="bad"><div><b>PHP trocea el cuerpo antes de ejecutar tu script.</b><span class="muted small">Lo hace siempre, de forma automática, para rellenar <code>$_POST</code> y <code>$_FILES</code>. El contenido está preparado para que PHP se quede sin memoria justo en ese momento y deje datos a medio escribir.</span></div></li>
     <li class="bad"><div><b>El atacante toma el control del proceso.</b><span class="muted small">Ejecuta órdenes con el usuario del servidor web (<code>www-data</code> o similar).</span></div></li>
-    <li class="bad"><div><b>Tu código nunca se ejecuta.</b><span class="muted small">Ni validaciones, ni login, ni plugins de seguridad. Todo eso iba después.</span></div></li>
+    <li class="bad"><div><b>Tu código nunca se ejecuta.</b><span class="muted small">Tampoco el inicio de sesión ni los plugins de seguridad, porque todo eso va después.</span></div></li>
   </ol>
+  <p>Este es el camino del <code>CVE-2026-109618</code>. El <code>CVE-2026-109619</code> es parecido, pero necesita dos peticiones: la primera deja un dato antiguo en la memoria de PHP y la segunda hace que lo utilice.</p>
 </section>
 
 <section class="sec" aria-labelledby="peligro">
@@ -226,10 +227,10 @@ dl.glos dd{margin:0;min-width:0}
   <div class="qs">
     <details><summary><span class="q">P1</span><span>¿Hace falta estar en la red interna?</span></summary><div class="ans"><span class="verdict no">No</span><p>Se ataca desde Internet. Cualquier web PHP pública está al alcance. En CVSS esto es <i>Attack Vector: Network</i>, el peor valor.</p></div></details>
     <details><summary><span class="q">P2</span><span>¿Hace falta usuario y contraseña?</span></summary><div class="ans"><span class="verdict no">No</span><p>El fallo ocurre antes de cualquier login. Se llama <b>preautenticación</b> (antes de iniciar sesión). En CVSS, <i>Privileges Required: None</i>.</p></div></details>
-    <details><summary><span class="q">P3</span><span>¿La víctima tiene que hacer clic en algo?</span></summary><div class="ans"><span class="verdict no">No</span><p>No hay que engañar a nadie. Basta con enviar la petición. En CVSS, <i>User Interaction: None</i>.</p></div></details>
+    <details><summary><span class="q">P3</span><span>¿La víctima tiene que hacer clic en algo?</span></summary><div class="ans"><span class="verdict no">No</span><p>No hay que engañar a nadie: el atacante solo envía peticiones al servidor. En CVSS, <i>User Interaction: None</i>.</p></div></details>
     <details><summary><span class="q">P4</span><span>¿Qué consigue el atacante?</span></summary><div class="ans"><span class="verdict no">Todo</span><p>Ejecutar código en el servidor: leer, modificar o borrar datos y tumbar el servicio. El impacto en confidencialidad, integridad y disponibilidad es alto.</p></div></details>
     <details><summary><span class="q">P5</span><span>¿Cuántos sistemas hay expuestos?</span></summary><div class="ans"><span class="verdict no">Muchísimos</span><p>PHP mueve aproximadamente tres de cada cuatro webs cuyo lenguaje de servidor se conoce (W3Techs). Este dato no entra en la nota CVSS, pero sí en el riesgo real.</p></div></details>
-    <details><summary><span class="q">P6</span><span>Si casi todo es «lo peor», ¿por qué 9,2 y no 10?</span></summary><div class="ans"><p>Porque alguna de las métricas no está en su peor valor. Por ejemplo, puede que el ataque necesite alguna condición previa o que no afecte a otros sistemas además del vulnerable. Lo dice el <b>vector CVSS</b> oficial, la cadena que explica cada valor: búscalo en el aviso de PHP.</p></div></details>
+    <details><summary><span class="q">P6</span><span>Si casi todo es «lo peor», ¿por qué 9,2 y no 10?</span></summary><div class="ans"><p>Lo dice el <b>vector CVSS</b> oficial: <code>AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</code>. El ataque es complicado (<code>AC:H</code>), necesita que se cumplan ciertas condiciones en el servidor (<code>AT:P</code>) y no afecta directamente a otros sistemas (<code>SC</code>, <code>SI</code> y <code>SA</code> están en <code>N</code>).</p></div></details>
   </div>
 
   <h3>Qué propiedades de la seguridad rompe</h3>
@@ -266,12 +267,13 @@ dl.glos dd{margin:0;min-width:0}
 <circle class="caja-acento" cx="60" cy="80" r="9"/><text class="mono fuerte peq" x="60" y="44" text-anchor="middle">20 oct</text><text class="peq" x="60" y="124" text-anchor="middle">PHP avisa del</text><text class="peq" x="60" y="140" text-anchor="middle">parche próximo</text>
 <circle class="caja-peligro" cx="200" cy="80" r="9"/><text class="mono fuerte peq" x="200" y="44" text-anchor="middle">20 oct</text><text class="peq peligro" x="200" y="124" text-anchor="middle">Filtración y</text><text class="peq peligro" x="200" y="140" text-anchor="middle">exploit PHP2Shell</text>
 <circle class="caja-peligro" cx="350" cy="80" r="9"/><text class="mono fuerte peq" x="350" y="44" text-anchor="middle">21 oct · 07:43 UTC</text><text class="peq peligro" x="350" y="124" text-anchor="middle">Cloudflare ve los</text><text class="peq peligro" x="350" y="140" text-anchor="middle">primeros ataques</text>
-<circle class="caja-ok" cx="500" cy="80" r="9"/><text class="mono fuerte peq" x="500" y="44" text-anchor="middle">21 oct · 14:00 UTC</text><text class="peq bien" x="500" y="124" text-anchor="middle">Parche oficial</text><text class="peq bien" x="500" y="140" text-anchor="middle">(anunciado)</text>
+<circle class="caja-ok" cx="500" cy="80" r="9"/><text class="mono fuerte peq" x="500" y="44" text-anchor="middle">21 oct · 14:00 UTC</text><text class="peq bien" x="500" y="124" text-anchor="middle">Parche oficial</text><text class="peq bien" x="500" y="140" text-anchor="middle">de PHP</text>
 <circle class="caja discontinua" cx="650" cy="80" r="9"/><text class="mono fuerte peq tenue" x="650" y="44" text-anchor="middle">Después</text><text class="peq tenue" x="650" y="124" text-anchor="middle">Quien no actualiza</text><text class="peq tenue" x="650" y="140" text-anchor="middle">sigue expuesto</text>
 <text class="tit peligro" x="350" y="182" text-anchor="middle">Ventana de riesgo: se conoce el fallo y aún no hay parche</text>
 </svg>
     <figcaption>Al publicarse el parche el riesgo no termina: comparando la versión vieja y la nueva, cualquiera ve dónde estaba el fallo. Por eso suele haber más ataques justo después.</figcaption>
   </figure>
+  <p>El 26 de octubre CISA añadió los dos fallos a KEV, su lista de fallos usados en ataques reales. El ataque masivo que se temía el primer día parece ahora menos probable: según Sansec, hay que conocer bien el servidor que se ataca, y los exploits públicos no funcionan contra un PHP recién instalado. Aun así, hay que actualizar.</p>
   <div class="tabla">
     <table>
       <thead><tr><th>Término</th><th>Qué significa</th><th>En este caso</th></tr></thead>
@@ -287,19 +289,19 @@ dl.glos dd{margin:0;min-width:0}
 <section class="sec" aria-labelledby="afecta">
   <div class="eyebrow">Alcance</div>
   <h2 id="afecta">¿A quién afecta?</h2>
-  <p>A cualquier servidor que ejecute una versión vulnerable de PHP y acepte peticiones desde Internet, sin importar qué aplicación tenga encima. Según el exploit filtrado, desde PHP 5.4 en adelante. PHP solo publica parches para las ramas que aún mantiene:</p>
+  <p>A cualquier servidor que ejecute una versión vulnerable de PHP y acepte peticiones desde Internet, sin importar qué aplicación tenga encima. Según Sansec, el fallo está en todas las versiones desde la 5.4. PHP solo publica versiones corregidas de las ramas que mantiene. Así estaban en octubre de 2026:</p>
   <div class="tabla">
     <table>
-      <thead><tr><th>Versión de PHP</th><th>Soporte</th><th>¿Recibe parche?</th></tr></thead>
+      <thead><tr><th>Versión de PHP</th><th>Soporte</th><th>Versión corregida</th></tr></thead>
       <tbody>
-        <tr><td class="v">8.5 · 8.4</td><td>Activo</td><td><span class="chip ok">Sí</span></td></tr>
-        <tr><td class="v">8.3 · 8.2</td><td>Solo correcciones de seguridad</td><td><span class="chip ok">Sí</span></td></tr>
+        <tr><td class="v">8.5 · 8.4</td><td>Activo</td><td><span class="chip ok">8.5.12 · 8.4.27</span></td></tr>
+        <tr><td class="v">8.3 · 8.2</td><td>Solo correcciones de seguridad. El de la 8.2 termina el 31 dic 2026</td><td><span class="chip ok">8.3.36 · 8.2.35</span></td></tr>
         <tr><td class="v">8.1</td><td>Sin soporte desde el 31 dic 2025</td><td><span class="chip crit">No</span></td></tr>
         <tr><td class="v">7.x y 5.x</td><td>Sin soporte desde hace años</td><td><span class="chip crit">No</span></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="small muted">Usar una versión sin soporte no es solo «tener software viejo». Significa que, cuando aparece un fallo como este, no hay arreglo oficial.</p>
+  <p class="small muted">Si usas una versión sin soporte, cuando aparece un fallo como este no sale una versión nueva que lo corrija. Esta vez era tan grave que PHP publicó el cambio en el código para la 7.4, la 8.0 y la 8.1, pero cada uno tenía que compilarlo. Algunas distribuciones de Linux también dieron paquetes corregidos.</p>
 </section>
 
 <section class="sec" aria-labelledby="defensa">
@@ -308,9 +310,9 @@ dl.glos dd{margin:0;min-width:0}
   <p>Piensa la respuesta antes de desplegar. Fíjate en la diferencia entre <b>corregir</b> el fallo y <b>reducir el riesgo</b> mientras llega la corrección.</p>
   <div class="qs">
     <details class="medida"><summary><span class="q">M1</span><span>Actualizar PHP a la versión corregida y reiniciar php-fpm o Apache.</span></summary><div class="ans"><span class="verdict si">Sí, corrige</span><p>Es la única solución real. Ojo con el reinicio: hasta entonces el proceso viejo sigue en memoria.</p></div></details>
-    <details class="medida"><summary><span class="q">M2</span><span>Bloquear en nginx las peticiones <code>multipart/form-data</code>.</span></summary><div class="ans"><span class="verdict parcial">Reduce el riesgo</span><p>Si el vector es multipart, la petición no llega a PHP. A cambio, deja de funcionar la subida de ficheros. Es temporal.</p><div class="cmd"><pre><code>if ($http_content_type ~* "multipart/form-data") { return 403; }</code></pre></div></div></details>
+    <details class="medida"><summary><span class="q">M2</span><span>Bloquear en nginx las peticiones <code>multipart/form-data</code>.</span></summary><div class="ans"><span class="verdict parcial">Reduce el riesgo</span><p>Los ataques conocidos usan multipart, así que la petición no llega a PHP. A cambio, deja de funcionar la subida de ficheros. Es temporal.</p><div class="cmd"><pre><code>if ($http_content_type ~* "multipart/form-data") { return 403; }</code></pre></div></div></details>
     <details class="medida"><summary><span class="q">M3</span><span>Poner un WAF (Cloudflare u otro) delante de la web.</span></summary><div class="ans"><span class="verdict parcial">Reduce el riesgo</span><p>Filtra muchos ataques, pero si el atacante conoce la IP real del servidor y le llega directamente, se salta el WAF. Hay que cerrar el servidor para que solo acepte tráfico del WAF.</p></div></details>
-    <details class="medida"><summary><span class="q">M4</span><span>Desactivar <code>session.upload_progress</code> y activar <code>session.use_strict_mode</code>.</span></summary><div class="ans"><span class="verdict parcial">Reduce el riesgo</span><p>Lo recomendaron los investigadores como medida adicional, sin garantía de que baste.</p></div></details>
+    <details class="medida"><summary><span class="q">M4</span><span>Desactivar <code>session.upload_progress</code> en la configuración de PHP.</span></summary><div class="ans"><span class="verdict parcial">Reduce el riesgo</span><p>Lo recomienda PHP para el <code>CVE-2026-109619</code> si no puedes actualizar todavía. Cierra una de las formas de atacar, pero no todas, y no sirve para el otro fallo.</p></div></details>
     <details class="medida"><summary><span class="q">M5</span><span>Activar el modo mantenimiento de WordPress.</span></summary><div class="ans"><span class="verdict no">No protege</span><p>El modo mantenimiento es código de WordPress, y PHP ya ha procesado la petición antes de llegar a él: el sobre estalla en recepción.</p></div></details>
     <details class="medida"><summary><span class="q">M6</span><span>Instalar un plugin de seguridad en la aplicación.</span></summary><div class="ans"><span class="verdict no">No protege</span><p>Mismo motivo: se ejecuta después del fallo.</p></div></details>
   </div>
@@ -343,7 +345,7 @@ dl.glos dd{margin:0;min-width:0}
       <div>Defensa</div><div class="blank">Lo que lo corrige, separado de lo que solo reduce el riesgo</div>
       <div>Fuentes</div><div class="blank">Enlaces y fecha de consulta</div>
     </div>
-    <p class="small muted">Busca en php.net el anuncio del parche y completa con él los datos que aún no estaban confirmados cuando se preparó esta página.</p>
+    <p class="small muted">Empieza por el aviso del 21 de octubre en php.net y compara lo que dice PHP con lo que cuentan los investigadores.</p>
   </div>
 </section>
 
@@ -351,7 +353,7 @@ dl.glos dd{margin:0;min-width:0}
   <div class="eyebrow">Comprobación</div>
   <h2 id="comprueba">¿Lo has entendido?</h2>
   <div class="qs">
-    <details><summary><span class="q">1</span><span>Una empresa tiene su web en Laravel, sin fallos conocidos y con todas las dependencias actualizadas, pero usa PHP 8.1. ¿Está a salvo?</span></summary><div class="ans"><p>No. El fallo está en PHP, no en Laravel. Y la 8.1 no recibirá parche: tiene que migrar a una versión con soporte o aplicar un parche de su distribución.</p></div></details>
+    <details><summary><span class="q">1</span><span>Una empresa tiene su web en Laravel, sin fallos conocidos y con todas las dependencias actualizadas, pero usa PHP 8.1. ¿Está a salvo?</span></summary><div class="ans"><p>No. El fallo está en PHP, no en Laravel. Y de la 8.1 no hay versión nueva: tiene que pasar a una versión con soporte o instalar el paquete corregido de su distribución de Linux.</p></div></details>
     <details><summary><span class="q">2</span><span>¿Por qué un fallo de preautenticación es más grave que uno que exige iniciar sesión?</span></summary><div class="ans"><p>Porque cualquiera en Internet puede explotarlo. Si exige iniciar sesión, el atacante necesita antes unas credenciales, que es una barrera más.</p></div></details>
     <details><summary><span class="q">3</span><span>El parche ya ha salido. ¿Por qué se esperan más ataques justo ahora y no menos?</span></summary><div class="ans"><p>Porque al comparar la versión vieja con la nueva se ve dónde estaba el fallo, y muchos servidores tardan días o semanas en actualizar. Es la fase de explotación de n-days.</p></div></details>
     <details><summary><span class="q">4</span><span>Has actualizado PHP. ¿Ya has terminado?</span></summary><div class="ans"><p>No necesariamente. Si el servidor estuvo expuesto durante la ventana de riesgo, pudo quedar una webshell. Hay que revisar registros y buscar ficheros nuevos y, si hay indicios, cambiar credenciales.</p></div></details>
@@ -377,16 +379,16 @@ dl.glos dd{margin:0;min-width:0}
   <h2 id="fuentes">Fuentes</h2>
   <div class="group">Oficiales</div>
   <div class="links">
-    <a class="link" href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener"><b>Noticias de php.net 2026</b><small>Aviso del 20 de octubre y anuncio del parche</small></a>
+    <a class="link" href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener"><b>Noticias de php.net 2026</b><small>Avisos del 20 y del 21 de octubre, con las medidas temporales</small></a>
     <a class="link" href="https://www.php.net/ChangeLog-8.php" target="_blank" rel="noopener"><b>ChangeLog de PHP 8</b><small>Qué corrige cada versión</small></a>
     <a class="link" href="https://www.php.net/supported-versions.php" target="_blank" rel="noopener"><b>Versiones con soporte</b><small>Qué ramas reciben parches</small></a>
     <a class="link" href="https://github.com/php/php-src/security/advisories" target="_blank" rel="noopener"><b>Avisos de seguridad de php-src</b><small>Detalle técnico en GitHub</small></a>
-    <a class="link" href="https://nvd.nist.gov/vuln/detail/CVE-2026-109618" target="_blank" rel="noopener"><b>NVD · CVE-2026-109618</b><small>Puede tardar en aparecer</small></a>
-    <a class="link" href="https://nvd.nist.gov/vuln/detail/CVE-2026-109619" target="_blank" rel="noopener"><b>NVD · CVE-2026-109619</b><small>Puede tardar en aparecer</small></a>
+    <a class="link" href="https://nvd.nist.gov/vuln/detail/CVE-2026-109618" target="_blank" rel="noopener"><b>NVD · CVE-2026-109618</b><small>Descripción, notas y versiones afectadas</small></a>
+    <a class="link" href="https://nvd.nist.gov/vuln/detail/CVE-2026-109619" target="_blank" rel="noopener"><b>NVD · CVE-2026-109619</b><small>Descripción, notas y versiones afectadas</small></a>
     <a class="link" href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener"><b>Especificación CVSS 4.0</b><small>FIRST, cómo se calcula la nota</small></a>
     <a class="link" href="https://www.incibe.es/incibe-cert/alerta-temprana/avisos" target="_blank" rel="noopener"><b>INCIBE-CERT · Avisos</b><small>Alertas de seguridad en español</small></a>
   </div>
-  <div class="group">Investigadores (sin confirmar por PHP)</div>
+  <div class="group">Investigadores</div>
   <div class="links">
     <a class="link" href="https://sansec.io/research/php2shell" target="_blank" rel="noopener"><b>Sansec</b><small>Vector multipart y mitigaciones</small></a>
     <a class="link" href="https://watchtowr.com/intelligence/php-cve-2026-109618-faq/" target="_blank" rel="noopener"><b>watchTowr · FAQ</b><small>Confirmación y estado de la explotación</small></a>

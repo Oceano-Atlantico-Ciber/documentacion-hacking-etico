@@ -19,7 +19,7 @@
 <section class="seccion" id="ids">
 <h2>Cómo decide un IDS que algo es un ataque</h2>
 <p class="video" data-video="ra1-6" hidden></p>
-<p>Un IDS como Suricata recibe una copia de todo lo que pasa por la red y la compara con una lista de <b>reglas</b>. No hace falta instalar nada en los equipos que vigila, así que sirve también para los que no se pueden tocar. Solo mira y avisa, como una cámara en la entrada.</p>
+<p>Un IDS como Suricata recibe una copia de todo lo que pasa por la red y la compara con una lista de <b>reglas</b>. No hace falta instalar nada en los equipos que vigila, así que sirve también para los que no se pueden tocar. Avisa, pero no bloquea nada.</p>
 <p>Esta regla avisa cuando alguien pide la carpeta <code>.git</code> de una web, que a veces se publica por error y permite recuperar todo el código:</p>
 <div class="cmd"><pre><code>alert http any any -&gt; any any (msg:"ENUMERACION carpeta .git"; http.uri; content:"/.git/"; startswith; sid:1000200; rev:1;)</code></pre></div>
 <div class="tabla"><table><thead><tr><th>Trozo</th><th>Qué dice</th></tr></thead><tbody>
@@ -39,12 +39,12 @@
 <tr><td>Escribir <code>UNION SELECT</code> en el buscador</td><td><b>Sí</b></td><td>Hay una regla que busca esas palabras. Avisa del intento, aunque no haya conseguido nada.</td></tr>
 <tr><td>Pedir <code>/.git/config</code> por HTTPS</td><td><b>No</b></td><td>La regla existe, pero el contenido pasa cifrado y no lo puede leer. El registro del propio servidor web sí lo guarda.</td></tr>
 </tbody></table></div>
-<p>Una alerta sin ataque es un <b>falso positivo</b>, y un ataque sin alerta, un <b>falso negativo</b>. Si bajas el límite de los veinte puertos, se escapan menos escaneos, pero empiezan a saltar visitas normales, y nadie hace caso a una alarma que suena todo el día. Cuando escribas una regla, prueba siempre las dos cosas: que salta con lo que buscas y que se calla con lo demás.</p>
+<p>Una alerta sin ataque es un <b>falso positivo</b>, y un ataque sin alerta, un <b>falso negativo</b>. Si bajas el límite de los veinte puertos, se escapan menos escaneos, pero empiezan a saltar visitas normales, y al final la gente deja de mirar las alertas porque casi siempre son falsas. Cuando escribas una regla, prueba siempre las dos cosas: que salta con lo que buscas y que se calla con lo demás.</p>
 </section>
 
 <section class="seccion" id="siem">
 <h2>Qué añade un SIEM</h2>
-<p>El IDS ve la red, el servidor guarda sus registros y el EDR vigila cada equipo. El SIEM guarda una copia de todo eso en otro sitio y busca <b>relaciones</b>. Un ejemplo de regla: «avisa si una misma dirección falla diez inicios de sesión y después acierta uno». Ninguno de esos once sucesos llama la atención por separado, y juntos cuentan un ataque. Es lo que programas en el <a href="../../03-ataques/ejercicios/e1.html">E1</a>.</p>
+<p>El IDS ve la red, el servidor guarda sus registros y el EDR vigila cada equipo. El SIEM guarda una copia de todo eso en otro sitio y busca <b>relaciones</b>. Un ejemplo de regla: «avisa si una misma dirección falla diez inicios de sesión y después acierta uno». Una contraseña mal escrita no llama la atención, pero diez seguidas y un acierto, sí. Tu detector del <a href="../../03-ataques/ejercicios/e1.html">E1 de Ataques</a> hace algo parecido.</p>
 </section>
 
 <section class="seccion check">

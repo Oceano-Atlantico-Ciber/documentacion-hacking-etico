@@ -12,7 +12,7 @@
 <header>
 <p class="eyebrow">RA1 · Ataques 3 de 3 · Criterio a</p>
 <h1>ClearNet, Deep Web y Dark Web</h1>
-<p class="lead">La web que encuentra un buscador es una parte pequeña de lo que hay. Las tres capas se confunden a menudo, y no son lo mismo: la mayor parte de lo que no aparece en un buscador es simplemente privado, no oscuro.</p>
+<p class="lead">Un buscador solo encuentra una parte pequeña de lo que hay en Internet. Casi todo lo demás es privado, como tu correo o tu banco, y no tiene nada que ver con la Dark Web. Aquí ves en qué se diferencian las tres capas y cómo funciona Tor.</p>
 </header>
 
 <section class="seccion">
@@ -31,7 +31,7 @@
 <text class="peq" x="360" y="256" text-anchor="middle">solo con Tor, I2P, ZeroNet, Freenet…</text>
 <text class="mono peq" x="0" y="52">ClearNet</text><text class="mono peq" x="0" y="140">Deep Web</text><text class="mono peq" x="0" y="242">Dark Web</text>
 </svg>
-<figcaption>La imagen del iceberg: lo que se ve desde fuera es una parte pequeña. Bajo el agua casi todo es privado, no oscuro.</figcaption>
+<figcaption>El iceberg es una forma de imaginarlo. La punta es lo que encuentra un buscador, y casi todo lo que hay bajo el agua son páginas privadas normales y corrientes.</figcaption>
 </figure>
 <dl class="ficha">
 <dt>ClearNet</dt><dd>La web superficial: lo que indexan los buscadores y cualquiera puede abrir con un navegador normal: periódicos, tiendas, esta documentación.</dd>
@@ -44,10 +44,11 @@
 <section class="seccion">
 <h2>Cuatro darknets</h2>
 <p class="video" data-video="ra1-4" hidden></p>
+<p>Un <b>nodo</b> es cada ordenador que forma parte de la red. En estas redes, los ordenadores de los propios usuarios o de voluntarios hacen el trabajo:</p>
 <div class="tabla"><table><thead><tr><th>Red</th><th>Cómo funciona</th><th>Cómo se accede</th><th>Direcciones</th></tr></thead><tbody>
 <tr><td><b>Tor</b></td><td><b>Enrutamiento cebolla</b>: el tráfico va cifrado en capas por tres nodos voluntarios; cada nodo solo conoce el anterior y el siguiente.</td><td>Tor Browser.</td><td>Servicios ocultos acabados en <code>.onion</code>. Tor también sirve para navegar por la ClearNet de forma anónima.</td></tr>
-<tr><td><b>I2P</b></td><td><b>Garlic routing</b>, parecido al de Tor: agrupa varios mensajes en un mismo paquete cifrado y usa túneles distintos para ida y vuelta. Pensada para servicios dentro de la propia red.</td><td>Un router I2P (el oficial en Java o i2pd).</td><td>Sitios acabados en <code>.i2p</code>.</td></tr>
-<tr><td><b>ZeroNet</b></td><td>Webs repartidas <b>P2P con BitTorrent</b>: cada visitante guarda una copia y la sirve a otros. Firmadas con claves como las de Bitcoin. No esconde tu dirección IP si no lo usas junto con Tor. El proyecto original no se mantiene desde 2022.</td><td>El cliente de ZeroNet.</td><td>Una dirección Bitcoin o un nombre <code>.bit</code>.</td></tr>
+<tr><td><b>I2P</b></td><td><b>Garlic routing</b>, parecido al de Tor: junta varios mensajes en un mismo paquete cifrado, y la respuesta vuelve por un camino distinto. Está pensada para páginas que solo existen dentro de la propia red.</td><td>Un router I2P (el oficial en Java o i2pd).</td><td>Sitios acabados en <code>.i2p</code>.</td></tr>
+<tr><td><b>ZeroNet</b></td><td>Webs repartidas <b>P2P con BitTorrent</b>: cada visitante guarda una copia y se la pasa a otros. Cada web va firmada con una clave, así que solo su autor puede cambiarla. No esconde tu dirección IP si no lo usas junto con Tor. El proyecto original no se mantiene desde 2022.</td><td>El cliente de ZeroNet.</td><td>Una dirección Bitcoin o un nombre <code>.bit</code>.</td></tr>
 <tr><td><b>Freenet</b></td><td>Un <b>almacén distribuido</b>: los ficheros se trocean, se cifran y se reparten entre los nodos. Desde 2023 la red clásica se llama <b>Hyphanet</b>.</td><td>Un nodo de Hyphanet.</td><td>Claves como <code>USK@</code>, <code>SSK@</code> o <code>CHK@</code>.</td></tr>
 </tbody></table></div>
 <p>P2P (de igual a igual) quiere decir que no hay un servidor central: los equipos de los usuarios se pasan los datos entre ellos.</p>
@@ -75,7 +76,7 @@
 <li>Los grupos de ransomware publican ahí los datos de las víctimas que no pagan.</li>
 <li>El tráfico Tor de un equipo de la empresa que no debería usarlo es una alerta que un IDS puede dar.</li>
 </ul>
-<p class="note">En el curso esto se explica, no se visita. Usar Tor es legal; lo que se compra, se descarga o se hace dentro sigue sometido a la ley, y en muchas páginas de la Dark Web hay contenido delictivo y malware.</p>
+<p class="note">En el curso solo estudiamos cómo funciona: no vamos a entrar. Usar Tor es legal; lo que se compra, se descarga o se hace dentro tiene que cumplir la ley como en cualquier otro sitio, y en muchas páginas de la Dark Web hay contenido delictivo y malware.</p>
 </section>
 
 <section class="seccion check">

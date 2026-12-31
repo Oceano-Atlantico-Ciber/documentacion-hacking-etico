@@ -12,7 +12,7 @@
 <header>
 <p class="eyebrow">RA1 · Ética 4 de 4 · Criterio c</p>
 <h1>Autorización y alcance</h1>
-<p class="lead">Lo que convierte un ataque en una auditoría es un papel firmado. Ese papel dice quién autoriza, qué se puede tocar, cómo, cuándo y qué pasa si algo se tuerce. Todo lo que no está escrito, no está permitido.</p>
+<p class="lead">Antes de hacer una sola prueba necesitas una autorización firmada. Tiene que decir quién te autoriza, qué puedes probar, cómo, cuándo y a quién llamas si algo falla. Si algo no aparece en ella, no lo pruebes.</p>
 <div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
 </header>
 
@@ -21,7 +21,7 @@
 <p class="video" data-video="ra1-1" hidden></p>
 <dl class="ficha">
 <dt>Contrato</dt><dd>El acuerdo comercial: qué se hace, cuánto cuesta, confidencialidad y responsabilidad si algo falla. Incluye el tratamiento de datos personales.</dd>
-<dt>Carta de autorización</dt><dd>Una página firmada por alguien con poder para autorizar (gerencia o dirección, no el técnico de turno) que dice que el auditor puede probar esos sistemas en esas fechas. Se lleva encima: es lo que se enseña si alguien pregunta. Tienes un ejemplo <a href="#carta">más abajo</a>.</dd>
+<dt>Carta de autorización</dt><dd>Una página firmada por alguien con poder para autorizar (gerencia o dirección, no un técnico) que dice que el auditor puede probar esos sistemas en esas fechas. Se lleva encima: es lo que se enseña si alguien pregunta. Tienes un ejemplo <a href="#carta">más abajo</a>.</dd>
 <dt>Alcance</dt><dd>La lista exacta de lo que entra y lo que no: direcciones IP, dominios, aplicaciones, oficinas.</dd>
 <dt>Reglas del encargo</dt><dd>Cómo se puede probar: técnicas permitidas y prohibidas, horario, qué hacer con lo que se encuentre. En inglés, <i>rules of engagement</i>.</dd>
 </dl>
@@ -67,7 +67,7 @@
 
 <section class="seccion" id="redes">
 <h2>Cómo se escribe una red entera</h2>
-<p>Una dirección IP son cuatro números. Para no escribir una a una todas las de una oficina se usa la notación <b>CIDR</b>: una dirección, una barra y cuántos bits no cambian. Cada número de la dirección ocupa 8 bits, así que un <code>/24</code> deja fijos los tres primeros.</p>
+<p>Una dirección IP son cuatro números. Para no escribir una a una todas las de una oficina se usa la notación <b>CIDR</b>: una dirección, una barra y cuántos bits no cambian (un <b>bit</b> es un cero o un uno). Cada número de la dirección ocupa 8 bits. En un <code>/24</code> no cambian los 24 primeros, que son los tres primeros números, y el último puede ir de 0 a 255.</p>
 <div class="tabla"><table><thead><tr><th>Se escribe</th><th>Qué abarca</th><th>Direcciones</th></tr></thead><tbody>
 <tr><td><code>192.168.10.0/24</code></td><td>De <code>192.168.10.0</code> a <code>192.168.10.255</code></td><td>256</td></tr>
 <tr><td><code>192.168.10.0/25</code></td><td>De <code>192.168.10.0</code> a <code>192.168.10.127</code>, la primera mitad</td><td>128</td></tr>
@@ -85,11 +85,11 @@ print(ipaddress.ip_address("192.168.10.200") in red)    # False</code></pre></di
 
 <section class="seccion" id="decidir">
 <h2>¿Puedo hacer esta prueba?</h2>
-<p>Un alcance bien escrito no deja dudas: con las mismas preguntas, dos personas llegan a la misma respuesta. Estas son para el alcance del diagrama, con la red <code>192.168.10.0/24</code>, el aparato de radiografías y la centralita fuera, y las noches del 1 al 12 de febrero de 22:00 a 06:00:</p>
+<p>Si el alcance está bien escrito, dos personas distintas responden lo mismo a esta pregunta. Practica con el alcance del diagrama, con la red <code>192.168.10.0/24</code>, el aparato de radiografías y la centralita fuera, y las noches del 1 al 12 de febrero de 22:00 a 06:00:</p>
 <div class="tabla"><table><thead><tr><th>Qué quieres probar</th><th>¿Puedes?</th><th>Por qué</th></tr></thead><tbody>
 <tr><td>El correo, <code>192.168.10.11</code>, el 3 a las 23:00</td><td><b>Sí</b></td><td>Está permitido, no está excluido y es una noche del encargo.</td></tr>
 <tr><td>El aparato de radiografías, <code>192.168.10.200</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es de la red, pero está en la lista de lo que no se toca. Lo excluido gana siempre.</td></tr>
-<tr><td>Un equipo en <code>192.168.11.5</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es otra red. Que la hayas encontrado durante la prueba no la mete en el alcance.</td></tr>
+<tr><td>Un equipo en <code>192.168.11.5</code>, el 3 a las 23:00</td><td><b>No</b></td><td>Es otra red. Aunque lo hayas encontrado durante la prueba, no está en el alcance.</td></tr>
 <tr><td>La web, <code>192.168.10.10</code>, el 3 a las 12:00</td><td><b>No</b></td><td>A esa hora están trabajando.</td></tr>
 <tr><td>La web, el 13 a las 03:00</td><td><b>Sí</b></td><td>Es el final de la noche del 12, que es la última.</td></tr>
 <tr><td>La web, el 1 a las 03:00</td><td><b>No</b></td><td>Es el final de la noche del 31 de enero, y el encargo empieza la noche del 1.</td></tr>
@@ -119,8 +119,8 @@ Firma y fecha</code></pre>
 <p>El cliente solo puede autorizar lo que es suyo. Si su web está en un alojamiento web (hosting) contratado a otra empresa, su correo en Microsoft 365 o sus servidores en AWS, una parte es del proveedor:</p>
 <ul>
 <li>Los grandes proveedores de nube publican qué se puede probar sin pedirles permiso. Por ejemplo, la <a href="https://aws.amazon.com/security/penetration-testing/">política de pruebas de AWS</a> permite probar tus propias instancias, pero prohíbe la denegación de servicio sin su aprobación.</li>
-<li>Una empresa de alojamiento pequeña o un proveedor de servicios gestionados tiene que dar su permiso por escrito.</li>
-<li>Lo que comparte infraestructura con otros clientes (un servidor de correo, una red compartida) suele quedar fuera.</li>
+<li>Si es una empresa de alojamiento pequeña, o una que lleva la informática del cliente, tiene que dar su permiso por escrito.</li>
+<li>Lo que el cliente comparte con otras empresas, como un servidor de correo, suele quedar fuera.</li>
 </ul>
 </section>
 
@@ -130,12 +130,12 @@ Firma y fecha</code></pre>
 </section>
 
 <section class="seccion">
-<h2>Si algo se tuerce durante la prueba</h2>
+<h2>Si algo sale mal durante la prueba</h2>
 <ol>
 <li>Para en cuanto notes que un equipo no responde o que has tocado algo que no debías.</li>
 <li>Llama al contacto de emergencia. No esperes a la mañana ni intentes arreglarlo por tu cuenta.</li>
 <li>Apunta qué estabas haciendo, contra qué dirección y a qué hora.</li>
-<li>No borres nada: tus propios registros demuestran qué has hecho y qué no.</li>
+<li>No borres nada. Tus registros sirven para demostrar qué has hecho y qué no.</li>
 </ol>
 <p>Haz lo mismo si descubres que alguien ya había entrado antes que tú. Deja de probar, avisa y conserva lo que has visto.</p>
 </section>

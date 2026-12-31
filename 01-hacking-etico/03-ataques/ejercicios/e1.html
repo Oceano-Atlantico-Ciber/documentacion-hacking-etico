@@ -98,7 +98,7 @@ grep -E ',&lt;ip&gt;,|,(4720|7045|1102),' registro.csv</code></pre></div>
 <tr><td><code>fecha_borrado_registro</code></td><td>Fecha y hora del <code>1102</code>.</td></tr>
 <tr><td><code>pasos</code></td><td>Lo que hizo, en orden: el primer puerto que escaneó, su primer intento de entrar, la cuenta que creó, el servicio que instaló y el borrado. Cada paso lleva su fase, como en Ataques 1, su técnica de <a href="https://attack.mitre.org/">ATT&amp;CK</a> y la fecha y la hora en las que empezó.</td></tr>
 </tbody></table></div>
-<p>Si el atacante no consigue entrar, los campos de lo que no hizo son <code>null</code> y solo hay dos pasos. Si no hay ataque, todo es <code>null</code>, los intentos son <code>0</code> y <code>pasos</code> es una lista vacía. </p>
+<p>Si el atacante no consigue entrar, los campos de lo que no hizo son <code>null</code> y solo hay dos pasos. Si no hay ataque, todo es <code>null</code>, los intentos son <code>0</code> y <code>pasos</code> es una lista vacía.</p>
 <p>En <a href="../temas/01-fases-de-un-ataque.html#attack">Ataques 1</a> tienes cómo se busca una técnica. Vale la general, como <code>T1234</code>, o la subtécnica, como <code>T1234.001</code>. Si pones la subtécnica, tiene que ser la de ese ataque: la <a href="../temas/02-tipos-de-ataques.html#contrasenas">fuerza bruta y el password spraying</a> no tienen la misma. El servicio se puede clasificar por el programa que instala o por cómo se queda en el equipo, y las dos formas valen.</p>
 <p>El corrector marca fallo si:</p>
 <ul class="falla">

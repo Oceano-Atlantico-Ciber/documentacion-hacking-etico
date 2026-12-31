@@ -12,13 +12,13 @@
 <header>
 <p class="eyebrow">RA1 · Vulnerabilidades 4 de 4 · Criterio h</p>
 <h1>Documentar una vulnerabilidad</h1>
-<p class="lead">Un fallo que no se documenta bien no se corrige. Todos los fallos del curso, los del juego del primer día y los de productos reales, se describen con la misma ficha.</p>
+<p class="lead">Cuando encuentras un fallo, otra persona tiene que poder entenderlo, comprobarlo y corregirlo solo con lo que has escrito. Aquí ves qué datos hacen falta y cómo contarlo.</p>
 <div class="meta"><span>Ejemplo resuelto: <a href="05-php2shell.html">PHP2Shell</a></span><span>Ejercicio: <a href="../ejercicios/e2.html">E2</a></span></div>
 </header>
 
 <section class="seccion">
 <h2>Las cuatro preguntas</h2>
-<p>Antes de la ficha, cualquier hallazgo responde a cuatro preguntas. Con el juego de la presentación:</p>
+<p>Un <b>hallazgo</b> es un fallo que has encontrado y comprobado. Antes de rellenar la ficha, contesta a estas cuatro preguntas. Con el juego de la presentación:</p>
 <div class="tabla"><table><thead><tr><th>Pregunta</th><th>Ejemplo con Hackea el ranking</th></tr></thead><tbody>
 <tr><td>¿Dónde está?</td><td>En la ruta de la API que recibe la puntuación.</td></tr>
 <tr><td>¿Cuál es el fallo?</td><td>El servidor se fía de un dato que decide el cliente.</td></tr>
@@ -51,7 +51,7 @@
 <tr><td><b>Resultado</b></td><td>«Da un error raro».</td><td>Responde <code>200</code> con el nombre y la dirección de otra persona. Se ve el daño.</td></tr>
 <tr><td><b>Arreglo</b></td><td>«Mejorar la seguridad».</td><td>«Comprobar que el pedido es del cliente que lo pide y responder <code>404</code> si no lo es».</td></tr>
 </tbody></table></div>
-<p>Un error <code>500</code> es una pista, no una prueba: dice que algo va mal, pero no que alguien pueda aprovecharlo. Sigue hasta que la respuesta enseñe el daño, y para ahí. Con un solo pedido ajeno está demostrado; no hace falta descargarlos todos.</p>
+<p>Un error <code>500</code> solo dice que algo ha fallado en el servidor. Todavía no demuestra que alguien pueda aprovecharlo. Sigue probando hasta que se vea el daño en la respuesta, y para ahí. Con un solo pedido ajeno está demostrado; no hace falta descargarlos todos.</p>
 <p>Después de corregirlo, inicia sesión otra vez y repite la misma petición. Con un token antiguo puedes recibir un <code>401</code> y creer que el fallo está cerrado cuando solo ha caducado tu sesión. Si ya no funciona, prueba una variante, porque a veces el arreglo solo tapa el caso que habías escrito. Y comprueba que lo que hacía un cliente normal sigue funcionando.</p>
 </section>
 
