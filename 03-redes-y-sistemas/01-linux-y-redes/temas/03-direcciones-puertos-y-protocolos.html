@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux 3 · Direcciones, puertos y protocolos · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">01 · Linux y redes</a></nav>
+<header>
+<p class="eyebrow">RA3 · Linux 3 de 3</p>
+<h1>Direcciones, puertos y protocolos</h1>
+<p class="lead">Para hablar con un servidor hacen falta dos datos: su dirección y el puerto del servicio. Aquí aprendes a verlos desde dentro y a distinguir qué está abierto a la red y qué no.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="direccion">
+<h2>La dirección IP</h2>
+<p>Una <b>dirección IP</b> identifica a un equipo dentro de una red. Son cuatro números del 0 al 255, como <code>10.20.30.40</code>. Para ver las de tu equipo:</p>
+<div class="cmd"><pre><code>ip -4 address</code></pre></div>
+<p>Salen dos <b>interfaces</b>, que son las conexiones de red del equipo:</p>
+<div class="tabla"><table><thead><tr><th>Interfaz</th><th>Dirección</th><th>Qué es</th></tr></thead><tbody>
+<tr><td><code>lo</code></td><td><code>127.0.0.1</code></td><td>El propio equipo hablando consigo mismo. También se llama <code>localhost</code>. Nadie llega a ella desde fuera.</td></tr>
+<tr><td><code>eth0</code>, a veces con algo detrás, como <code>eth0@if12</code></td><td><code>172.17.0.2/16</code>, por ejemplo</td><td>La conexión con la red. Es la dirección que usan los demás.</td></tr>
+</tbody></table></div>
+<p>Lo que va detrás de la barra dice qué parte de la dirección es de la red. Con <code>/24</code>, los tres primeros números: <code>10.20.30.40/24</code> y <code>10.20.30.99/24</code> están en la misma red y se hablan directamente. Con <code>/16</code>, los dos primeros.</p>
+</section>
+
+<section class="seccion" id="puertos">
+<h2>Puertos y protocolos</h2>
+<p>En un mismo equipo puede haber varios servicios. El <b>puerto</b>, un número del 1 al 65535, dice con cuál quieres hablar:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 200" role="img" aria-label="Tu equipo se conecta a la dirección 10.20.30.40. Por el puerto 22 llega al acceso remoto, por el 443 a la web y por el 5432 a la base de datos">
+<defs><marker id="pu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="pua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja-acento" x="0" y="68" width="170" height="60" rx="8"/><text class="tit" x="85" y="104" text-anchor="middle">Tu equipo</text>
+<rect class="caja" x="360" y="4" width="360" height="192" rx="10"/><text class="tit mono" x="540" y="30" text-anchor="middle">10.20.30.40</text>
+<path class="linea-acento" d="M172 88L376 64" marker-end="url(#pua)"/><path class="linea-acento" d="M172 98L376 112" marker-end="url(#pua)"/><path class="linea-acento" d="M172 108L376 160" marker-end="url(#pua)"/>
+<rect class="caja" x="380" y="44" width="320" height="40" rx="8"/><text class="tit mono" x="400" y="69">22</text><text x="470" y="69">acceso remoto (SSH)</text>
+<rect class="caja" x="380" y="92" width="320" height="40" rx="8"/><text class="tit mono" x="400" y="117">443</text><text x="470" y="117">web (HTTPS)</text>
+<rect class="caja" x="380" y="140" width="320" height="40" rx="8"/><text class="tit mono" x="400" y="165">5432</text><text x="470" y="165">base de datos</text>
+</svg>
+<figcaption>La dirección lleva al equipo; el puerto, al servicio.</figcaption>
+</figure>
+<p>Un <b>protocolo</b> es el acuerdo sobre cómo se habla. Se apoyan unos en otros. Al abrir una web:</p>
+<div class="flow"><span><b>DNS</b><br>¿qué dirección tiene ese nombre?</span><i>→</i><span><b>TCP</b><br>abre una conexión con el puerto 443</span><i>→</i><span><b>HTTPS</b><br>pide la página, cifrada</span></div>
+<p>Hay dos formas de mandar datos a un puerto:</p>
+<ul>
+<li><b>TCP</b> abre antes una conexión y comprueba que todo llega. Lo usan la web, el correo y el acceso remoto.</li>
+<li><b>UDP</b> manda los datos sin comprobarlo. Es más rápido. Lo usan, por ejemplo, las videollamadas y casi siempre el DNS.</li>
+</ul>
+</section>
+
+<section class="seccion" id="ss">
+<h2>Qué puertos están abiertos</h2>
+<p>Un puerto está <b>abierto</b> cuando hay un servicio esperando en él. <code>ss</code> los enseña: <code>-t</code> es «TCP», <code>-l</code>, «los que esperan» y <code>-n</code>, «con números».</p>
+<div class="cmd"><pre><code>ss -tln</code></pre></div>
+<p>En tu contenedor de práctica no sale ninguno, solo la cabecera. En un servidor sale algo así:</p>
+<div class="cmd"><pre><code>State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      128          0.0.0.0:443       0.0.0.0:*
+LISTEN 0      128        127.0.0.1:5432      0.0.0.0:*</code></pre></div>
+<p>Mira la columna <b>Local Address:Port</b>. Lo que hay delante del puerto dice desde dónde se puede usar:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 214" role="img" aria-label="Desde otro equipo de la red se llega al puerto 443, que escucha en 0.0.0.0, pero no al 5432, que escucha en 127.0.0.1. Al 5432 solo llega la web, que está en el mismo servidor">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="aba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="80" width="170" height="60" rx="8"/><text class="tit" x="85" y="106" text-anchor="middle">Otro equipo</text><text class="peq" x="85" y="126" text-anchor="middle">de la red</text>
+<rect class="caja" x="350" y="4" width="370" height="206" rx="10"/><text class="tit" x="535" y="28" text-anchor="middle">Servidor</text>
+<rect class="caja-ok" x="370" y="42" width="330" height="58" rx="8"/><text class="tit mono" x="535" y="66" text-anchor="middle">0.0.0.0:443</text><text class="peq" x="535" y="87" text-anchor="middle">la web: abierta a la red</text>
+<rect class="caja-peligro" x="370" y="138" width="330" height="58" rx="8"/><text class="tit mono" x="535" y="162" text-anchor="middle">127.0.0.1:5432</text><text class="peq" x="535" y="183" text-anchor="middle">la base de datos: solo el propio servidor</text>
+<path class="linea-acento" d="M172 98L366 72" marker-end="url(#aba)"/><path class="linea-peligro discontinua" d="M172 122L340 160"/><text class="peligro tit" x="254" y="172" text-anchor="middle">no llega</text>
+<path class="linea" d="M535 102V136" marker-end="url(#ab)"/>
+</svg>
+<figcaption>La web usa la base de datos, pero nadie de fuera puede llegar a ella.</figcaption>
+</figure>
+<div class="tabla"><table><thead><tr><th>Empieza por</th><th>Quién puede usarlo</th></tr></thead><tbody>
+<tr><td><code>0.0.0.0</code></td><td>Cualquiera que llegue al servidor por la red.</td></tr>
+<tr><td><code>127.</code></td><td>Solo el propio servidor. Dentro de Docker verás a menudo un <code>127.0.0.11</code>, que es el DNS de Docker.</td></tr>
+<tr><td>Una dirección del servidor, como <code>10.20.30.40</code></td><td>Quien llegue por esa dirección. También está abierto a la red. En la práctica no sale ninguno así.</td></tr>
+</tbody></table></div>
+<p class="note">Cuidado al filtrar con <code>grep</code>: la última columna pone <code>0.0.0.0:*</code> en <b>todas</b> estas líneas, y un puerto también puede contener <code>127</code>. Quédate primero con la columna que te interesa, como verás ahora, y filtra después.</p>
+<p>Es la misma idea que viste en <a href="../../../00-fundamentos/02-docker/temas/03-datos-y-redes.html">Docker 3</a> al publicar un puerto: una base de datos no tiene que estar abierta a toda la red.</p>
+</section>
+
+<section class="seccion" id="awk">
+<h2>Quedarte con una columna</h2>
+<p><code>cut</code> va bien cuando los campos están separados por un solo signo. Cuando hay varios espacios, como en <code>ss</code> o <code>ps</code>, es más cómodo <code>awk</code>. <code>$4</code> es la cuarta columna:</p>
+<div class="cmd"><pre><code>ip -4 -o address show eth0 | awk '{print $4}'</code></pre></div>
+<p><code>-o</code> pone cada dirección en una sola línea. Sale <code>172.17.0.2/16</code>. Para quitar lo que va detrás de la barra, añade otro paso:</p>
+<div class="cmd"><pre><code>ip -4 -o address show eth0 | awk '{print $4}' | cut -d/ -f1</code></pre></div>
+<div class="flow"><span><code>ip</code><br>la línea de eth0</span><i>→</i><span><code>awk</code><br>172.17.0.2/16</span><i>→</i><span><code>cut</code><br>172.17.0.2</span></div>
+<p>El orden importa. Si primero te quedas con la columna, lo que venga detrás, también <code>grep</code>, solo ve esa columna.</p>
+<p>Cuando una orden larga no dé lo que esperas, quita pasos desde el final y mira qué sale en cada uno.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes ver la dirección IP de un equipo y qué es <code>127.0.0.1</code>.</li>
+<li>Sabes qué diferencia hay entre un puerto en <code>0.0.0.0</code> y otro en <code>127.0.0.1</code>.</li>
+<li>Sabes sacar una columna de la salida de una orden.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Linux y redes"><a href="02-usuarios-procesos-y-servicios.html">← Linux 2 · Usuarios, procesos y servicios</a><a href="../ejercicios/e1.html">E1 · Revisar un servidor Linux →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

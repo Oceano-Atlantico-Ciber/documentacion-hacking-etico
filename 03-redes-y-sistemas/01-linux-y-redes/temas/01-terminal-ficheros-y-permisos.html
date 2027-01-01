@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux 1 · Terminal, ficheros y permisos · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">01 · Linux y redes</a></nav>
+<header>
+<p class="eyebrow">RA3 · Linux 1 de 3</p>
+<h1>Terminal, ficheros y permisos</h1>
+<p class="lead">Casi todos los servidores que vas a auditar usan Linux y se manejan escribiendo órdenes. Aquí aprendes a moverte por uno, a saber quién puede tocar cada fichero y a buscar los que están demasiado abiertos.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="practicar">
+<h2>Abre un Linux para practicar</h2>
+<p>No hace falta instalar Linux: basta un contenedor. Con Docker Desktop en marcha, abre uno y prueba en él las órdenes de estos tres temas:</p>
+<div class="cmd"><pre><code>docker run -it --name linux debian:13-slim bash</code></pre></div>
+<p>Lo que escribas a partir de ahora lo ejecuta ese Linux. Instala dos paquetes que usarás en los temas siguientes:</p>
+<div class="cmd"><pre><code>apt-get update
+apt-get install -y iproute2 procps</code></pre></div>
+<p>Sal con <code>exit</code>. Para volver, <code>docker start -ai linux</code>. Cuando ya no lo quieras, <code>docker rm linux</code>.</p>
+</section>
+
+<section class="seccion" id="carpetas">
+<h2>Dónde está cada cosa</h2>
+<p>En Linux no hay <code>C:</code> ni <code>D:</code>. Todo cuelga de una sola carpeta, <code>/</code>, que se llama raíz:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="De la raíz cuelgan etc, con la configuración; home, con las carpetas de los usuarios; opt, con programas añadidos; srv, con los datos que ofrece el servidor; y var, con registros y datos que cambian">
+<rect class="caja-acento" x="310" y="6" width="100" height="44" rx="8"/><text class="tit mono" x="360" y="34" text-anchor="middle">/</text>
+<path class="linea" d="M360 50V76M68 100V76H652V100M214 76V100M360 76V100M506 76V100"/>
+<rect class="caja" x="0" y="100" width="136" height="80" rx="8"/><text class="tit mono" x="68" y="130" text-anchor="middle">/etc</text><text class="peq" x="68" y="156" text-anchor="middle">configuración</text>
+<rect class="caja" x="146" y="100" width="136" height="80" rx="8"/><text class="tit mono" x="214" y="130" text-anchor="middle">/home</text><text class="peq" x="214" y="156" text-anchor="middle">cada usuario</text>
+<rect class="caja" x="292" y="100" width="136" height="80" rx="8"/><text class="tit mono" x="360" y="130" text-anchor="middle">/opt</text><text class="peq" x="360" y="156" text-anchor="middle">programas añadidos</text>
+<rect class="caja" x="438" y="100" width="136" height="80" rx="8"/><text class="tit mono" x="506" y="130" text-anchor="middle">/srv</text><text class="peq" x="506" y="156" text-anchor="middle">datos del servidor</text>
+<rect class="caja" x="584" y="100" width="136" height="80" rx="8"/><text class="tit mono" x="652" y="130" text-anchor="middle">/var</text><text class="peq" x="652" y="156" text-anchor="middle">registros</text>
+</svg>
+<figcaption>Hay más, pero en una auditoría se empieza por estas.</figcaption>
+</figure>
+<div class="tabla"><table><thead><tr><th>Orden</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Dice en qué carpeta estás.</td></tr>
+<tr><td><code>cd /etc</code></td><td>Te lleva a esa carpeta. <code>cd ..</code> sube a la de arriba.</td></tr>
+<tr><td><code>ls -l /srv</code></td><td>Enseña lo que hay dentro, con sus permisos.</td></tr>
+<tr><td><code>cat /etc/hostname</code></td><td>Enseña el contenido de un fichero.</td></tr>
+<tr><td><code>mkdir -p /srv/turnos</code></td><td>Crea una carpeta.</td></tr>
+<tr><td><code>man ls</code> o <code>ls --help</code></td><td>Explica una orden. En un contenedor suele funcionar solo <code>--help</code>.</td></tr>
+</tbody></table></div>
+<p class="note">Linux distingue mayúsculas de minúsculas: <code>Informe.txt</code> e <code>informe.txt</code> son dos ficheros distintos.</p>
+</section>
+
+<section class="seccion" id="permisos">
+<h2>Quién puede hacer qué con un fichero</h2>
+<p>Crea un fichero y mira sus permisos:</p>
+<div class="cmd"><pre><code>mkdir -p /srv/turnos
+echo prueba &gt; /srv/turnos/enero.csv
+ls -l /srv/turnos</code></pre></div>
+<div class="cmd"><pre><code>total 4
+-rw-r--r-- 1 root root 7 Jan  1 10:00 enero.csv</code></pre></div>
+<p>La primera línea es lo que ocupa todo. En la del fichero, los diez primeros signos dicen qué es y quién puede usarlo:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 168" role="img" aria-label="El primer signo dice si es un fichero o una carpeta. Los tres siguientes son los permisos del dueño, los tres siguientes los del grupo y los tres últimos los del resto de usuarios">
+<rect class="caja" x="0" y="10" width="120" height="58" rx="8"/><text class="tit mono" x="60" y="46" text-anchor="middle">-</text>
+<rect class="caja-acento" x="130" y="10" width="190" height="58" rx="8"/><text class="tit mono" x="225" y="46" text-anchor="middle">rw-</text>
+<rect class="caja-acento" x="330" y="10" width="190" height="58" rx="8"/><text class="tit mono" x="425" y="46" text-anchor="middle">r--</text>
+<rect class="caja-peligro" x="530" y="10" width="190" height="58" rx="8"/><text class="tit mono" x="625" y="46" text-anchor="middle">r--</text>
+<text class="tit" x="60" y="96" text-anchor="middle">Qué es</text><text class="peq" x="60" y="118" text-anchor="middle">- fichero</text><text class="peq" x="60" y="138" text-anchor="middle">d carpeta</text>
+<text class="tit" x="225" y="96" text-anchor="middle">Dueño</text><text class="peq" x="225" y="118" text-anchor="middle">letra u</text>
+<text class="tit" x="425" y="96" text-anchor="middle">Grupo</text><text class="peq" x="425" y="118" text-anchor="middle">letra g</text>
+<text class="tit" x="625" y="96" text-anchor="middle">Los demás</text><text class="peq" x="625" y="118" text-anchor="middle">letra o</text>
+</svg>
+<figcaption>El último grupo es el que más importa en una auditoría: se aplica a cualquier usuario del servidor.</figcaption>
+</figure>
+<div class="tabla"><table><thead><tr><th>Letra</th><th>En un fichero</th><th>En una carpeta</th></tr></thead><tbody>
+<tr><td><code>r</code></td><td>Leerlo</td><td>Ver qué hay dentro</td></tr>
+<tr><td><code>w</code></td><td>Cambiarlo</td><td>Crear y borrar ficheros dentro</td></tr>
+<tr><td><code>x</code></td><td>Ejecutarlo como programa</td><td>Entrar en ella</td></tr>
+<tr><td><code>-</code></td><td>No tiene ese permiso</td><td>No tiene ese permiso</td></tr>
+</tbody></table></div>
+<p>Si el primer signo es una <code>l</code>, es un <b>enlace</b>: un acceso directo a otro fichero. Siempre sale con todos los permisos, pero los que cuentan son los del fichero al que lleva.</p>
+<p><code>chmod</code> cambia los permisos. Di a quién, <code>+</code> o <code>-</code>, y qué:</p>
+<div class="cmd"><pre><code>chmod o+w /srv/turnos/enero.csv
+ls -l /srv/turnos</code></pre></div>
+<p>Ahora sale <code>-rw-r--rw-</code>: cualquier usuario puede cambiar los turnos. Con <code>chmod o-w</code> lo dejas como estaba.</p>
+<p>También verás los permisos escritos con tres números, uno por grupo. Cada número es una suma: <code>r</code> vale 4, <code>w</code> vale 2 y <code>x</code> vale 1. Así, <code>644</code> es <code>rw-r--r--</code> y <code>777</code> lo permite todo a todos.</p>
+</section>
+
+<section class="seccion" id="buscar">
+<h2>Buscar ficheros por sus permisos</h2>
+<p>Mirar carpeta por carpeta no es viable. <code>find</code> recorre todo lo que cuelga de una o varias carpetas y enseña lo que cumple las condiciones:</p>
+<div class="cmd"><pre><code>find /etc /home -type f -perm -u=x</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Parte</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td><code>/etc /home</code></td><td>Dónde buscar. Puedes poner todas las carpetas que quieras.</td></tr>
+<tr><td><code>-type f</code></td><td>Solo ficheros, sin carpetas ni enlaces. Con <code>-type d</code>, solo carpetas.</td></tr>
+<tr><td><code>-perm -u=x</code></td><td>Los que el dueño (<code>u</code>) puede ejecutar (<code>x</code>), tengan los demás permisos que tengan. Cambia las letras para buscar otra cosa, pero deja el guion y el <code>=</code>: sin ellos no sale lo mismo.</td></tr>
+</tbody></table></div>
+<p>Un fichero que puede cambiar cualquiera es un fallo habitual. Si es un guion que ejecuta el administrador, quien lo cambie consigue que el administrador ejecute lo que él quiera.</p>
+</section>
+
+<section class="seccion" id="unir">
+<h2>Unir órdenes</h2>
+<p>La barra <code>|</code> pasa lo que escribe una orden a la siguiente. Con <code>grep</code> te quedas solo con las líneas que te interesan:</p>
+<div class="cmd"><pre><code>ls -l /etc | grep conf</code></pre></div>
+<div class="flow"><span><code>ls -l /etc</code><br>todas las líneas</span><i>→</i><span><code>grep conf</code><br>las que contienen «conf»</span></div>
+<div class="tabla"><table><thead><tr><th>Orden</th><th>Con qué líneas se queda</th></tr></thead><tbody>
+<tr><td><code>grep conf</code></td><td>Las que contienen <code>conf</code> en cualquier sitio.</td></tr>
+<tr><td><code>grep 'conf$'</code></td><td>Las que <b>terminan</b> en <code>conf</code>. El <code>$</code> significa «final de la línea».</td></tr>
+<tr><td><code>grep '^conf'</code></td><td>Las que <b>empiezan</b> por <code>conf</code>. El <code>^</code> significa «principio de la línea».</td></tr>
+<tr><td><code>grep -v conf</code></td><td>Las que <b>no</b> contienen <code>conf</code>.</td></tr>
+</tbody></table></div>
+<p>Esta es la forma de trabajar en Linux: órdenes pequeñas, unidas para sacar justo el dato que buscas.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes leer <code>-rw-r--rw-</code> y decir qué puede hacer cualquier usuario con ese fichero.</li>
+<li>Sabes buscar ficheros por sus permisos sin que salgan carpetas.</li>
+<li>Sabes quedarte con las líneas que contienen una palabra, que terminan en ella o que no la tienen.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Linux y redes"><a href="../index.html">← 01 · Linux y redes</a><a href="02-usuarios-procesos-y-servicios.html">Linux 2 · Usuarios, procesos y servicios →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux 2 · Usuarios, procesos y servicios · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">01 · Linux y redes</a></nav>
+<header>
+<p class="eyebrow">RA3 · Linux 2 de 3</p>
+<h1>Usuarios, procesos y servicios</h1>
+<p class="lead">En un servidor no solo entran personas: cada programa usa también su propia cuenta. Aquí aprendes a distinguir quién puede entrar de verdad y qué se está ejecutando.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="usuarios">
+<h2>Usuarios y administrador</h2>
+<p>Todo lo que ocurre en Linux lo hace un usuario, y sus permisos deciden hasta dónde llega:</p>
+<div class="tabla"><table><thead><tr><th>Cuenta</th><th>Para qué es</th></tr></thead><tbody>
+<tr><td><b>root</b></td><td>El administrador. Puede hacer cualquier cosa, también saltarse los permisos de los ficheros.</td></tr>
+<tr><td><b>De una persona</b></td><td>Para entrar y trabajar. Cada persona debe tener la suya.</td></tr>
+<tr><td><b>De un servicio</b></td><td>La usa un programa, por ejemplo la web. Nadie entra con ella.</td></tr>
+</tbody></table></div>
+<p>Mira quién eres:</p>
+<div class="cmd"><pre><code>id</code></pre></div>
+<p>En tu contenedor de práctica eres <code>root</code>. En un servidor de verdad se entra con una cuenta normal, y quien tiene permiso pone <code>sudo</code> delante de una orden para ejecutarla como administrador.</p>
+</section>
+
+<section class="seccion" id="passwd">
+<h2>La lista de cuentas</h2>
+<p>Las cuentas están en <code>/etc/passwd</code>, una por línea. Cualquier usuario puede leerlo. Crea una cuenta y busca su línea:</p>
+<div class="cmd"><pre><code>useradd -m -s /bin/bash laura
+grep laura /etc/passwd</code></pre></div>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 150" role="img" aria-label="Una línea de /etc/passwd tiene siete campos separados por dos puntos. El primero es el nombre de la cuenta y el séptimo, el programa que se abre al entrar">
+<rect class="caja-acento" x="0" y="10" width="120" height="50" rx="8"/><text class="tit mono" x="60" y="41" text-anchor="middle">laura</text>
+<rect class="caja" x="130" y="10" width="50" height="50" rx="8"/><text class="mono" x="155" y="41" text-anchor="middle">x</text>
+<rect class="caja" x="190" y="10" width="70" height="50" rx="8"/><text class="mono" x="225" y="41" text-anchor="middle">1000</text>
+<rect class="caja" x="270" y="10" width="70" height="50" rx="8"/><text class="mono" x="305" y="41" text-anchor="middle">1000</text>
+<rect class="caja" x="350" y="10" width="70" height="50" rx="8"/>
+<rect class="caja" x="430" y="10" width="140" height="50" rx="8"/><text class="mono" x="500" y="41" text-anchor="middle">/home/laura</text>
+<rect class="caja-acento" x="580" y="10" width="140" height="50" rx="8"/><text class="tit mono" x="650" y="41" text-anchor="middle">/bin/bash</text>
+<text class="tit" x="60" y="86" text-anchor="middle">1</text><text class="peq" x="60" y="108" text-anchor="middle">nombre</text>
+<text class="tit" x="155" y="86" text-anchor="middle">2</text>
+<text class="tit" x="225" y="86" text-anchor="middle">3</text><text class="peq" x="225" y="108" text-anchor="middle">número</text>
+<text class="tit" x="305" y="86" text-anchor="middle">4</text><text class="peq" x="305" y="108" text-anchor="middle">grupo</text>
+<text class="tit" x="385" y="86" text-anchor="middle">5</text><text class="peq" x="385" y="108" text-anchor="middle">descripción</text>
+<text class="tit" x="500" y="86" text-anchor="middle">6</text><text class="peq" x="500" y="108" text-anchor="middle">su carpeta</text>
+<text class="tit" x="650" y="86" text-anchor="middle">7</text><text class="peq" x="650" y="108" text-anchor="middle">qué se abre</text><text class="peq" x="650" y="126" text-anchor="middle">al entrar</text>
+</svg>
+<figcaption>Siete campos separados por dos puntos. La contraseña no está aquí, sino en otro fichero que solo lee root.</figcaption>
+</figure>
+<p>El último campo decide si la cuenta puede abrir una terminal:</p>
+<div class="tabla"><table><thead><tr><th>Programa</th><th>¿Puede abrir una terminal?</th></tr></thead><tbody>
+<tr><td><code>/bin/bash</code>, <code>/bin/sh</code></td><td>Sí. Son <b>shells</b>, los programas que leen y ejecutan tus órdenes. Hay varias, y sus nombres terminan en <code>sh</code>.</td></tr>
+<tr><td><code>/usr/sbin/nologin</code>, <code>/bin/false</code></td><td>No. La cuenta existe, pero se cierra nada más entrar. Es lo normal en las cuentas de servicios y en las de quien ya no trabaja allí.</td></tr>
+<tr><td><code>/bin/sync</code></td><td>No. Solo ejecuta ese programa y termina.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="cut">
+<h2>Quedarte con un campo</h2>
+<p><code>cut</code> parte cada línea y se queda con un trozo. Con <code>-d</code> dices qué signo separa los campos y con <code>-f</code>, cuál quieres. Por ejemplo, las cuentas que <b>no</b> pueden entrar:</p>
+<div class="cmd"><pre><code>grep 'nologin$' /etc/passwd | cut -d: -f1</code></pre></div>
+<div class="flow"><span><code>grep 'nologin$'</code><br>líneas que terminan en nologin</span><i>→</i><span><code>cut -d: -f1</code><br>solo el primer campo</span></div>
+<p>El <code>$</code> importa. Sin él también saldría una cuenta con esa palabra en la descripción, aunque su último campo fuera otro.</p>
+</section>
+
+<section class="seccion" id="procesos">
+<h2>Qué se está ejecutando</h2>
+<p>Un <b>proceso</b> es un programa en marcha. Para verlos todos:</p>
+<div class="cmd"><pre><code>ps aux</code></pre></div>
+<div class="cmd"><pre><code>USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0   4332  3796 pts/0    Ss   10:00   0:00 bash
+root          42  0.0  0.0   6396  3900 pts/0    R+   10:05   0:00 ps aux</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Columna</th><th>Qué dice</th></tr></thead><tbody>
+<tr><td><code>USER</code></td><td>Con qué cuenta se ejecuta, es decir, qué permisos tiene.</td></tr>
+<tr><td><code>PID</code></td><td>Su número. Con <code>kill 42</code> se para el proceso 42.</td></tr>
+<tr><td><code>COMMAND</code></td><td>La orden que lo puso en marcha.</td></tr>
+</tbody></table></div>
+<p>En un contenedor salen muy pocos. En un servidor normal hay decenas.</p>
+</section>
+
+<section class="seccion" id="servicios">
+<h2>Servicios</h2>
+<p>Un <b>servicio</b> es un proceso que está siempre en marcha, esperando a que alguien le pida algo: una web, una base de datos, el acceso remoto. En un servidor normal se manejan con <code>systemctl</code>:</p>
+<div class="cmd"><pre><code>systemctl status ssh
+sudo systemctl stop ssh</code></pre></div>
+<p>La primera dice si está en marcha; la segunda lo para. En tu contenedor <b>no funcionan</b>, porque un contenedor suele llevar un solo servicio y lo maneja Docker.</p>
+<p>Al revisar un servicio, hazte dos preguntas:</p>
+<ul>
+<li><b>¿Hace falta?</b> Un servicio que nadie usa es una entrada más que proteger.</li>
+<li><b>¿Con qué cuenta se ejecuta?</b> Si alguien consigue entrar por él, tendrá los permisos de esa cuenta. Por eso una web no se ejecuta como <code>root</code>.</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes mirar una línea de <code>/etc/passwd</code> y decir si esa cuenta puede abrir una terminal.</li>
+<li>Sabes sacar un solo campo de cada línea.</li>
+<li>Sabes por qué importa con qué cuenta se ejecuta un servicio.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Linux y redes"><a href="01-terminal-ficheros-y-permisos.html">← Linux 1 · Terminal, ficheros y permisos</a><a href="03-direcciones-puertos-y-protocolos.html">Linux 3 · Direcciones, puertos y protocolos →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

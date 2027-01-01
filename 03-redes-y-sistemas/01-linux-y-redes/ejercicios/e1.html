@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Revisar un servidor Linux · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">01 · Linux y redes</a></nav>
+
+<h1>E1 · Revisar un servidor Linux</h1>
+<p class="lead">El Hospital Valdesol tiene muchos servidores y quiere saber cómo están. Escribe un guion que saque de cualquiera de ellos su dirección, los puertos abiertos, los usuarios que pueden entrar y los ficheros que puede cambiar cualquiera.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-terminal-ficheros-y-permisos.html">Linux 1</a>, <a href="../temas/02-usuarios-procesos-y-servicios.html">Linux 2</a> y <a href="../temas/03-direcciones-puertos-y-protocolos.html">Linux 3</a></dd>
+<dt>Aprendes</dt><dd>A sacar de un servidor Linux los datos que pide una auditoría y a automatizarlo con un guion.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u1-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u1-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u1-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>revisar_servidor.sh</code></td><td>El guion de la plantilla, con los apartados 2, 3 y 4 completados (paso 3).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+<p>Lo que se corrige es lo que <b>escribe</b> tu guion: un dato por línea, con su palabra delante. En otro servidor saldría algo así:</p>
+<div class="cmd"><pre><code>direccion_ip 10.20.30.40
+puerto_en_red 22
+puerto_en_red 443
+usuario_con_terminal root
+usuario_con_terminal laura
+fichero_modificable /srv/turnos/enero.csv</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u1-e1
+cd ra3/u1-e1
+docker compose up -d
+docker compose logs servidor</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u1-e1
+cd ra3/u1-e1
+docker compose up -d
+docker compose logs servidor</code></pre></div>
+<p>La última orden tiene que enseñar <code>Servidor en marcha.</code> Si no sale nada, espera unos segundos y repítela. Las órdenes de los pasos 2 y 3 se lanzan desde <code>ra3/u1-e1</code>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 176" role="img" aria-label="En tu equipo hay un contenedor, el servidor del hospital, en una red interna sin salida a Internet. Entras en él con la cuenta auditor y comparte contigo la carpeta ra3/u1-e1">
+<defs><marker id="sv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="sva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="52" width="200" height="72" rx="8"/><text class="tit" x="100" y="82" text-anchor="middle">Tu carpeta</text><text class="mono" x="100" y="106" text-anchor="middle">ra3/u1-e1</text>
+<rect class="caja discontinua" x="320" y="4" width="400" height="168" rx="10"/><text class="peq" x="520" y="26" text-anchor="middle">red interna, sin salida a Internet</text>
+<rect class="caja-acento" x="340" y="44" width="360" height="100" rx="8"/><text class="tit" x="520" y="74" text-anchor="middle">Servidor del hospital</text><text class="peq" x="520" y="98" text-anchor="middle">cuentas, puertos y ficheros propios de cada alumno</text><text class="mono" x="520" y="124" text-anchor="middle">/practica es tu carpeta</text>
+<path class="linea-acento" d="M202 88H336" marker-end="url(#sva)"/><text class="tit mono" x="260" y="76" text-anchor="middle">auditor</text>
+</svg>
+<figcaption>Lo que guardes en tu carpeta aparece al momento dentro del servidor, en <code>/practica</code>.</figcaption>
+</figure>
+<p>Abre <code>LEEME.md</code>: ahí pone qué puedes hacer en el servidor y qué quiere saber el hospital.</p>
+<h2 class="step"><span class="n">2</span>Entra y mira a mano</h2>
+<p>Antes de escribir el guion, busca cada dato tú. Entra en el servidor con la cuenta <code>auditor</code>:</p>
+<div class="cmd"><pre><code>docker compose exec -u auditor servidor bash</code></pre></div>
+<p>Responde a las cuatro preguntas de <code>LEEME.md</code> con las órdenes de los temas:</p>
+<div class="tabla"><table><thead><tr><th>Qué buscas</th><th>Dónde está explicado</th></tr></thead><tbody>
+<tr><td>La dirección IP</td><td><a href="../temas/03-direcciones-puertos-y-protocolos.html#awk">Linux 3, quedarte con una columna</a></td></tr>
+<tr><td>Los puertos abiertos a la red</td><td><a href="../temas/03-direcciones-puertos-y-protocolos.html#ss">Linux 3, qué puertos están abiertos</a></td></tr>
+<tr><td>Los usuarios que pueden abrir una terminal</td><td><a href="../temas/02-usuarios-procesos-y-servicios.html#passwd">Linux 2, la lista de cuentas</a></td></tr>
+<tr><td>Los ficheros que puede cambiar cualquiera</td><td><a href="../temas/01-terminal-ficheros-y-permisos.html#buscar">Linux 1, buscar ficheros por sus permisos</a></td></tr>
+</tbody></table></div>
+<p>Apunta lo que encuentres: te servirá para saber si tu guion acierta. Para salir, escribe <code>exit</code>.</p>
+<h2 class="step"><span class="n">3</span>Completa el guion</h2>
+<p>Abre <code>revisar_servidor.sh</code> con tu editor. El primer apartado ya está hecho:</p>
+<div class="cmd"><pre><code>ip -4 -o address show eth0 | awk '{print $4}' | cut -d/ -f1 | sed 's/^/direccion_ip /'</code></pre></div>
+<p>Solo la última parte es nueva. <code>sed 's/^/direccion_ip /'</code> pone <code>direccion_ip</code> y un espacio al principio de cada línea que recibe.</p>
+<p>Escribe debajo de cada comentario la orden que saca los otros tres datos. Cada una tiene que dejar <b>solo</b> el dato, uno por línea, y terminar con su propio <code>sed</code>:</p>
+<div class="tabla"><table><thead><tr><th>Palabra</th><th>Qué va detrás</th><th>Qué no cuenta</th></tr></thead><tbody>
+<tr><td><code>puerto_en_red</code></td><td>El número de cada puerto TCP que se puede usar desde la red.</td><td>Los que solo atienden al propio servidor.</td></tr>
+<tr><td><code>usuario_con_terminal</code></td><td>El nombre de cada cuenta que puede abrir una terminal. También <code>root</code> y <code>auditor</code>.</td><td>Las cuentas que se cierran al entrar.</td></tr>
+<tr><td><code>fichero_modificable</code></td><td>La ruta completa de cada fichero de <code>/etc</code>, <code>/opt</code> y <code>/srv</code> que puede cambiar cualquier usuario.</td><td>Las carpetas, y los ficheros que solo cambian su dueño o su grupo.</td></tr>
+</tbody></table></div>
+<p>No escribas tus respuestas en el guion: tiene que encontrarlas, porque se va a usar en otros servidores. Guárdalo y pruébalo desde fuera del servidor:</p>
+<div class="cmd"><pre><code>docker compose exec -u auditor servidor bash revisar_servidor.sh</code></pre></div>
+<p>Compara lo que sale con lo que apuntaste. Si un apartado no da lo que esperas, entra en el servidor y prueba esa orden por partes.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td>No sale nada de un apartado</td><td>Quita los pasos desde el final, uno a uno, hasta que veas dónde se pierden los datos.</td></tr>
+<tr><td>Sale una palabra rara, como <code>Local</code></td><td>Es la cabecera de la tabla. Quédate solo con las líneas que tienen el dato.</td></tr>
+<tr><td>Salen puertos de más o falta alguno</td><td>Mira si tu <code>grep</code> está buscando en toda la línea en vez de solo en la dirección.</td></tr>
+<tr><td>Sale <code>command not found</code></td><td>Hay una orden mal escrita o falta un espacio.</td></tr>
+<tr><td>El error lleva <code>\r</code></td><td>Tu editor ha guardado el fichero en formato de Windows. En VS Code, pulsa <b>CRLF</b> abajo a la derecha, elige <b>LF</b> y guarda.</td></tr>
+</tbody></table></div>
+<p>El corrector ejecuta tu guion en tu servidor y en otros con otras cuentas, puertos y ficheros. Marca fallo si:</p>
+<ul class="falla">
+<li>El guion tarda más de 20 segundos.</li>
+<li>Una línea no empieza por una de las cuatro palabras.</li>
+<li>Falta algún dato o sobra alguno. El orden da igual.</li>
+</ul>
+<h2 class="step"><span class="n">4</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u1-e1
+git commit -m "feat(ra3-u1-e1): guion para revisar un servidor"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u1-e1</code></pre></div>
+<p>Tardan menos de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas y, además, prueba tu guion en otros servidores. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u1-e1/docker-compose.yml down</code></pre></div>
+<h2 class="step"><span class="n">5</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+<h2 class="step"><span class="n">6</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u1-e1 -m "RA3 u1-e1 resuelto"
+git push origin entrega-ra3-u1-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u1-e1 -m "RA3 u1-e1 resuelto"
+git push --force origin entrega-ra3-u1-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Linux y redes"><a href="../temas/03-direcciones-puertos-y-protocolos.html">← Linux 3 · Direcciones, puertos y protocolos</a><a href="../index.html">01 · Linux y redes →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

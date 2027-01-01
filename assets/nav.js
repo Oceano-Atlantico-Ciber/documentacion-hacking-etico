@@ -178,7 +178,19 @@
       ]],
       ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
     ]],
-    ["RA3 · Redes y sistemas", "03-redes-y-sistemas/index.html"],
+    ["RA3 · Redes y sistemas", "03-redes-y-sistemas/index.html", [
+      ["01 · Linux y redes", "03-redes-y-sistemas/01-linux-y-redes/index.html", [
+        ["Temas", "03-redes-y-sistemas/01-linux-y-redes/index.html#temas", [
+          ["Linux 1 · Terminal, ficheros y permisos", "03-redes-y-sistemas/01-linux-y-redes/temas/01-terminal-ficheros-y-permisos.html"],
+          ["Linux 2 · Usuarios, procesos y servicios", "03-redes-y-sistemas/01-linux-y-redes/temas/02-usuarios-procesos-y-servicios.html"],
+          ["Linux 3 · Direcciones, puertos y protocolos", "03-redes-y-sistemas/01-linux-y-redes/temas/03-direcciones-puertos-y-protocolos.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/01-linux-y-redes/index.html#ejercicios", [
+          ["E1 · Revisar un servidor Linux", "03-redes-y-sistemas/01-linux-y-redes/ejercicios/e1.html"],
+        ]],
+      ]],
+      ["Entrega del RA3", "03-redes-y-sistemas/index.html#entrega"],
+    ]],
     ["RA4 · Sistemas comprometidos", "04-sistemas-comprometidos/index.html"],
     ["RA5 · Aplicaciones web", "05-aplicaciones-web/index.html"],
     ["Estado de las entregas", "entregas/index.html"],

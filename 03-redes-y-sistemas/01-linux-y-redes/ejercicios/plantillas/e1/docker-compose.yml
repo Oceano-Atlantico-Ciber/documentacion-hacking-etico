@@ -1,0 +1,17 @@
+name: ra3-u1-e1
+
+services:
+  # El servidor del hospital que vas a revisar. Entras con la cuenta auditor y tu carpeta está en /practica.
+  servidor:
+    build: laboratorio
+    hostname: {nombre}
+    init: true
+    networks: [hospital]
+    volumes:
+      - .:/practica
+      - ./laboratorio/servidor.dat:/laboratorio/servidor.dat:ro
+
+networks:
+  # Una red interna: no sale a Internet ni llega a la red de tu casa o de clase.
+  hospital:
+    internal: true
