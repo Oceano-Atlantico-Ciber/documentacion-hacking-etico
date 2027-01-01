@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2026-12-31T15:03+00:00",
+ "actualizado": "2027-01-01T15:36+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1787,6 +1787,60 @@ window.ENTREGAS = {
      "u3-e1": "sin",
      "u4-e1": "sin",
      "u4-e2": "sin"
+    }
+   },
+   "detalle": {}
+  },
+  {
+   "nombre": "RA2 · Redes inalámbricas",
+   "ejercicios": [
+    "u1-e1"
+   ],
+   "alumnos": {
+    "adrian47gg": {
+     "u1-e1": "sin"
+    },
+    "agracia90": {
+     "u1-e1": "sin"
+    },
+    "alfaro-cmd": {
+     "u1-e1": "sin"
+    },
+    "dayx33": {
+     "u1-e1": "sin"
+    },
+    "hugocampos646": {
+     "u1-e1": "sin"
+    },
+    "igormillan": {
+     "u1-e1": "sin"
+    },
+    "jancand": {
+     "u1-e1": "sin"
+    },
+    "juanadiego": {
+     "u1-e1": "sin"
+    },
+    "lord999w": {
+     "u1-e1": "sin"
+    },
+    "manuelciordiamartinez-glitch": {
+     "u1-e1": "sin"
+    },
+    "pabloba1710": {
+     "u1-e1": "sin"
+    },
+    "robertoespiago-jpg": {
+     "u1-e1": "sin"
+    },
+    "rubenalondiaz2-hash": {
+     "u1-e1": "sin"
+    },
+    "umbreon0197": {
+     "u1-e1": "sin"
+    },
+    "vladukrisp-ctrl": {
+     "u1-e1": "sin"
     }
    },
    "detalle": {}
