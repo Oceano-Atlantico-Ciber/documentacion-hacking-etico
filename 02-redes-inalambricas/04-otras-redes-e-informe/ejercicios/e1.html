@@ -78,21 +78,25 @@ cd ra2/u4-e1</code></pre></div>
 <p>En <code>informe.json</code> hay una ficha vacía dentro de <code>hallazgos</code>. Haz una por cada sistema con fallo; para añadir otra, copia la ficha entera, de <code>{</code> a <code>}</code>, y sepáralas con una coma. Rellena los siete campos:</p>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Qué pones</th></tr></thead><tbody>
 <tr><td><code>sistema</code></td><td>Su nombre.</td></tr>
-<tr><td><code>vulnerabilidad</code></td><td>El nombre del fallo en <code>catalogo.json</code>, por ejemplo <code>clave_de_fabrica</code>.</td></tr>
-<tr><td><code>evidencia</code></td><td>La línea de la nota que demuestra el fallo, copiada <b>entera</b>.</td></tr>
+<tr><td><code>vulnerabilidad</code></td><td>El nombre del fallo en <code>catalogo.json</code>, por ejemplo <code>clave_de_fabrica</code>. Si te valen dos, el más concreto.</td></tr>
+<tr><td><code>evidencia</code></td><td>La línea de la nota que demuestra el fallo, copiada <b>entera</b>, con lo que va antes de los dos puntos.</td></tr>
 <tr><td><code>probabilidad</code></td><td><code>alta</code>, <code>media</code> o <code>baja</code>, según desde dónde se recibe la señal.</td></tr>
 <tr><td><code>impacto</code></td><td><code>alto</code>, <code>medio</code> o <code>bajo</code>, según lo que pasaría.</td></tr>
 <tr><td><code>riesgo</code></td><td><code>alto</code>, <code>medio</code> o <code>bajo</code>: el que sale al cruzar los dos anteriores en la tabla.</td></tr>
 <tr><td><code>medida</code></td><td>El nombre, en <code>catalogo.json</code>, de la medida que <b>quita la causa</b>. Hay algunas que no arreglan nada.</td></tr>
 </tbody></table></div>
-<p>Los valores de la probabilidad y del impacto están explicados en <code>LEEME.md</code>. Si se cumplen dos a la vez, elige el más alto.</p>
+<p>Los valores de la probabilidad y del impacto están explicados en <code>LEEME.md</code>. Escríbelos en minúsculas.</p>
+<ul>
+<li>Para la probabilidad, usa el sitio que dice la nota, sin suponer una antena mejor.</li>
+<li>Para el impacto, usa solo lo que dice la última línea, sin imaginar otros daños. Si se cumplen dos valores a la vez, elige el más alto.</li>
+</ul>
 
 <h2 class="step"><span class="n">4</span>Ordénalos por riesgo</h2>
 <p>Pon primero los hallazgos de riesgo <code>alto</code>, después los de <code>medio</code> y al final los de <code>bajo</code>. Entre dos con el mismo riesgo, el orden da igual.</p>
 
 <h2 class="step"><span class="n">5</span>Escribe el resumen</h2>
 <p>En <code>resumen</code>, cuenta a la dirección del hospital lo que has encontrado. Tiene que tener <b>entre 40 y 120 palabras</b>, en una sola línea y sin comillas dobles dentro.</p>
-<p>No uses siglas ni palabras técnicas, como <code>WPA3</code>, <code>RFID</code>, «cifrado» o «emparejamiento»: di qué puede pasar y qué hay que hacer. Repasa después <a href="../temas/03-el-informe-de-auditoria.html#resumen">lo que tiene que decir un buen resumen</a>.</p>
+<p>No uses siglas ni palabras técnicas, como <code>WPA3</code>, <code>RFID</code>, «cifrado» o «emparejamiento»: di qué puede pasar y qué hay que hacer. «Wi-Fi» y «contraseña» sí valen, porque las entiende todo el mundo. Repasa después <a href="../temas/03-el-informe-de-auditoria.html#resumen">lo que tiene que decir un buen resumen</a>.</p>
 
 <h2 class="step"><span class="n">6</span>Mira cómo queda</h2>
 <p>Convierte tu informe en una página:</p>
@@ -103,21 +107,29 @@ cd ra2/u4-e1</code></pre></div>
 <p>Abre <code>informe.html</code> con tu navegador y léelo como si fueras del hospital. ¿Sabrías qué arreglar mañana? Si algo no se entiende, cámbialo en <code>informe.json</code> y repite la orden.</p>
 <p>Si en lugar de crearlo sale un error que termina en <code>JSONDecodeError</code>, mira la línea que indica: suele faltar una coma o sobrar la última.</p>
 
-<h2 class="step"><span class="n">7</span>Prueba y entrega</h2>
-<p>Vuelve a la raíz de tu repositorio y pasa las pruebas públicas:</p>
+<h2 class="step"><span class="n">7</span>Guarda y prueba</h2>
+<p>Vuelve a la raíz de tu repositorio y guarda tu trabajo en un commit, porque las pruebas solo ven lo que está en commits:</p>
+<div class="cmd"><pre><code>cd ../..
+git add ra2/u4-e1
+git commit -m "feat(ra2-u4-e1): informe de la auditoría inalámbrica"</code></pre></div>
+<p>Después pasa las pruebas públicas:</p>
 <p class="so">Windows · PowerShell</p>
-<div class="cmd"><pre><code>cd ../..
-py ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
 <p class="so">macOS / Linux · Terminal</p>
-<div class="cmd"><pre><code>cd ../..
-python3 ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
-<p>Cuando no salga ninguna ✗, entrega:</p>
-<div class="cmd"><pre><code>git add ra2/u4-e1
-git commit -m "feat(ra2): informe de la auditoría inalámbrica"
-git push
-git tag -a entrega-ra2-u4-e1 -m "Entrega RA2 U4-E1"
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
+<p>Tiene que salir <b>✓ pasa las pruebas públicas</b>. Cada ✗ dice qué falla: corrige, haz otro commit y repite. Las pruebas no saben si tu resumen convence: eso lo compruebas tú al leerlo.</p>
+
+<h2 class="step"><span class="n">8</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra2</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">9</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra2-u4-e1 -m "RA2 u4-e1 resuelto"
 git push origin entrega-ra2-u4-e1</code></pre></div>
-<p>Mira el resultado en GitHub, en la comprobación <b>Corrector ra2</b> de tu último commit de <code>main</code>. El corrector no puede saber si tu resumen convence: eso lo compruebas tú al leerlo.</p>
+<p class="note">Si corriges algo después de etiquetar, súbelo y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra2-u4-e1 -m "RA2 u4-e1 resuelto"
+git push --force origin entrega-ra2-u4-e1</code></pre></div>
 
 <nav class="ejercicios" aria-label="Páginas de Otras redes inalámbricas e informe"><a href="../temas/03-el-informe-de-auditoria.html">← Auditoría inalámbrica 3 · El informe de auditoría</a><a href="../index.html">04 · Otras redes inalámbricas e informe →</a></nav>
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>

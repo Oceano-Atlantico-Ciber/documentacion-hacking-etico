@@ -34,7 +34,7 @@
 <p><b>BLE</b> (<i>Bluetooth Low Energy</i>) es la variante de bajo consumo, la que usan casi todos los sensores y pulseras. Antes de compartir datos con cifrado, dos aparatos se <b>emparejan</b>: acuerdan una clave. La forma de hacerlo decide si es seguro:</p>
 <div class="tabla"><table><thead><tr><th>Forma de emparejar</th><th>Qué hace la persona</th><th>Qué protege</th></tr></thead><tbody>
 <tr><td><b>Sin comprobación</b> (<i>Just Works</i>)</td><td>Nada, o solo pulsa «Aceptar».</td><td>Cifra, pero no sabes con quién. Otro aparato puede hacerse pasar por el tuyo.</td></tr>
-<tr><td><b>Con un código</b> (<i>Passkey Entry</i>)</td><td>Escribe en un aparato el código de seis cifras que enseña el otro.</td><td>Un desconocido que no ve la pantalla no puede emparejarse.</td></tr>
+<tr><td><b>Con un código</b> (<i>Passkey Entry</i>)</td><td>Escribe en un aparato el código de seis cifras que enseña el otro.</td><td>Un desconocido que no ve la pantalla no puede emparejarse, siempre que el código cambie cada vez.</td></tr>
 <tr><td><b>Comparando números</b> (<i>Numeric Comparison</i>)</td><td>Comprueba que los dos aparatos enseñan el mismo número.</td><td>Se nota si hay alguien en medio.</td></tr>
 </tbody></table></div>
 <p>Muchos aparatos sin pantalla ni teclado solo admiten la primera. En una auditoría se comprueba si un móvil desconocido puede emparejarse y qué puede leer o cambiar después.</p>
@@ -58,14 +58,14 @@
 </svg>
 <figcaption>El momento delicado es cuando se une un aparato nuevo.</figcaption>
 </figure>
-<p>La <b>clave de fábrica</b> es la misma para todas las marcas y es pública. Si se usa para proteger ese envío, quien escuche en ese momento obtiene la clave de red. Con ella puede leer los mensajes y mandar los suyos.</p>
+<p>La <b>clave de fábrica</b> es la misma en casi todas las marcas y es pública. Si se usa para proteger ese envío, quien escuche en ese momento obtiene la clave de red. Con ella puede leer los mensajes y mandar los suyos.</p>
 <p>La solución es el <b>código de instalación</b>: cada aparato trae el suyo, escrito en una etiqueta, y quien lo instala lo apunta en el coordinador. Así cada envío va protegido con una clave distinta.</p>
 </section>
 
 <section class="seccion" id="matter">
 <h2>Thread y Matter</h2>
 <p><b>Thread</b> es otra red en malla de bajo consumo. <b>Matter</b> no es una radio: es un idioma común para que aparatos de marcas distintas se entiendan, y funciona sobre Thread, Wi-Fi o cable.</p>
-<p>Matter corrige los fallos anteriores. Cada aparato trae su propio código, normalmente un QR, y un <b>certificado</b> que demuestra quién lo fabricó. Después, los mensajes entre aparatos van cifrados.</p>
+<p>Matter está pensado para evitar los fallos anteriores. Cada aparato trae su propio código, normalmente un QR, y un <b>certificado</b> que demuestra quién lo fabricó. Después, los mensajes entre aparatos van cifrados.</p>
 <p>Aun así, hay que mirar tres cosas: que nadie pueda leer el código en la etiqueta, que el aparato reciba actualizaciones y que se borre antes de tirarlo.</p>
 </section>
 

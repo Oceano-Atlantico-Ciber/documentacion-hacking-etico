@@ -6,7 +6,7 @@
     "orden_repetible": "El mando manda siempre la misma orden, que se puede grabar y repetir.",
     "clave_de_fabrica": "La red de sensores usa una clave conocida, la que trae de fábrica.",
     "pulsaciones_sin_cifrar": "El teclado manda las teclas sin cifrar.",
-    "mensajes_sin_cifrar": "Los mensajes viajan sin cifrar y cualquiera puede leerlos."
+    "mensajes_sin_cifrar": "Los avisos viajan sin cifrar y cualquiera puede leerlos."
   },
   "medidas": {
     "contrasena_larga_y_wpa3": "Poner una contraseña larga y al azar, y pasar la red a WPA3.",
@@ -18,6 +18,6 @@
     "clave_propia_por_aparato": "Dar a cada sensor su propia clave al instalarlo.",
     "cambiar_de_canal": "Mover el sistema a otro canal de radio.",
     "teclados_cifrados": "Cambiar a teclados con cable o con cifrado.",
-    "avisos_sin_datos_o_cifrados": "Cifrar los mensajes o quitar de ellos los datos de pacientes."
+    "avisos_sin_datos_o_cifrados": "Cifrar los avisos, o no mandar en ellos datos delicados."
   }
 }

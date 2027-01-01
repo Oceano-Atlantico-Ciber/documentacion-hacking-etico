@@ -24,7 +24,7 @@ En `evidencias/` hay notas de un sistema que no es del hospital. No lo incluyas 
 |---|---|
 | `alto` | Afecta a la salud de los pacientes o a sus datos |
 | `medio` | Permite entrar en zonas cerradas o para un servicio |
-| `bajo` | Solo causa molestias |
+| `bajo` | Solo causa molestias, o no revela nada delicado |
 
 ## Riesgo
 

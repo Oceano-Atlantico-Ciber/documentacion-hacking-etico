@@ -44,7 +44,7 @@
 </svg>
 <figcaption>Un código que solo vale una vez deja sin valor lo que se haya grabado.</figcaption>
 </figure>
-<p>Se arregla con un <b>código variable</b> (<i>rolling code</i>): el mando y el receptor calculan un código nuevo en cada pulsación, y el receptor rechaza los ya usados.</p>
+<p>Se arregla con un <b>código variable</b> (<i>rolling code</i>): el mando y el receptor calculan un código nuevo en cada pulsación, y el receptor rechaza los ya usados. No es perfecto: si el atacante graba una pulsación que no llegó al receptor, ese código todavía vale.</p>
 </section>
 
 <section class="seccion" id="escuchar">
@@ -61,7 +61,7 @@
 <p>Una medida sirve si <b>quita la causa</b> del fallo:</p>
 <div class="tabla"><table><thead><tr><th>Fallo</th><th>Medida que quita la causa</th><th>Medida que no lo arregla</th></tr></thead><tbody>
 <tr><td>Contraseña de Wi-Fi en un diccionario</td><td>Contraseña larga y al azar, y WPA3</td><td>Ocultar el nombre de la red: se ve en cuanto alguien se conecta</td></tr>
-<tr><td>Emparejamiento sin comprobación</td><td>Pedir un código al emparejar</td><td>Aceptar solo ciertas direcciones: se pueden copiar</td></tr>
+<tr><td>Emparejamiento sin comprobación</td><td>Pedir un código al emparejar</td><td>Aceptar solo una lista de direcciones MAC, las que identifican a cada aparato: se pueden copiar</td></tr>
 <tr><td>Tarjeta con un número fijo</td><td>Tarjetas que responden con una clave</td><td>Cambiar el número: el nuevo se copia igual</td></tr>
 <tr><td>Mando con una orden fija</td><td>Mando con código variable</td><td>Cambiar de canal: se graba en el canal nuevo</td></tr>
 <tr><td>Clave de fábrica</td><td>Una clave propia para cada aparato</td><td>Cambiar de canal: la clave sigue siendo pública</td></tr>

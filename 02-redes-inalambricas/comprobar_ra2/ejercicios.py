@@ -24,7 +24,7 @@ def _json(c: Caso, nombre: str) -> dict:
     try:
         datos = json.loads(c.leer(nombre))
     except json.JSONDecodeError as e:
-        raise Fallo(f"{nombre} no es JSON válido (línea {e.lineno}): {e.msg}")
+        raise Fallo(f"{nombre} no es JSON válido (línea {e.lineno}): {e.msg}. Revisa las comas y las comillas, y que cada texto vaya en una sola línea")
     if not isinstance(datos, dict):
         raise Fallo(f"{nombre} tiene que ser un objeto JSON, como la plantilla")
     return datos
@@ -182,8 +182,16 @@ def u3_e1(c: Caso) -> Iterator[str]:
 # --- U4 · Otras redes e informe -------------------------------------------------------------------
 
 PALABRAS_RESUMEN = (40, 120)
-TECNICAS = ("wpa", "wpa2", "wpa3", "psk", "pmf", "bssid", "ssid", "mac", "zigbee", "rfid", "nfc", "ble", "handshake", "hash", "trama",
+TECNICAS = ("aes", "wpa", "wpa2", "wpa3", "psk", "pmf", "bssid", "ssid", "mac", "zigbee", "rfid", "nfc", "ble", "handshake", "hash", "trama",
             "tramas", "diccionario", "emparejamiento", "emparejar", "cifrado", "cifrada", "cifrados", "cifradas", "cifrar")
+
+
+PISTAS = {
+    "vulnerabilidad": "Copia de catalogo.json el nombre del fallo más concreto",
+    "probabilidad": "Mira la tabla de LEEME.md y escríbelo en minúsculas",
+    "impacto": "Mira la tabla de LEEME.md, usa solo la última línea de la nota y escríbelo en minúsculas",
+    "medida": "Busca en catalogo.json la que quita la causa del fallo",
+}
 
 
 def _palabras(texto: str) -> list[str]:
@@ -205,7 +213,7 @@ def u4_e1(c: Caso) -> Iterator[str]:
     dichos = [str(h.get("sistema")) for h in hallazgos] + [str(s) for s in bien]
     for nombre in sorted(set(dichos)):
         if nombre not in sistemas:
-            yield f"«{nombre}» no es ninguno de los sistemas de LEEME.md"
+            yield f"«{nombre}» no es ninguno de los sistemas de LEEME.md" if nombre else "hallazgos: hay una ficha sin rellenar"
         elif not sistemas[nombre]["en_alcance"]:
             yield f"{nombre}: no es del hospital, así que no puede salir en el informe"
         elif dichos.count(nombre) > 1:
@@ -223,7 +231,7 @@ def u4_e1(c: Caso) -> Iterator[str]:
             yield f"{s['sistema']}: «evidencia» no es la línea que demuestra el fallo, copiada entera"
         for campo in ("vulnerabilidad", "probabilidad", "impacto", "medida"):
             if h.get(campo) != s[campo]:
-                yield f"{s['sistema']}: «{campo}» no es el que toca"
+                yield f"{s['sistema']}: «{campo}» no es lo que toca. {PISTAS[campo]}"
         if h.get("riesgo") != p.RIESGO.get((str(h.get("probabilidad")), str(h.get("impacto")))):
             yield f"{s['sistema']}: «riesgo» no es el que sale en la tabla con esa probabilidad y ese impacto"
     for nombre in bien:
