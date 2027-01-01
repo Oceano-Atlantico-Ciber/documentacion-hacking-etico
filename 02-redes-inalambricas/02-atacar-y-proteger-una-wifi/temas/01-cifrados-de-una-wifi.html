@@ -19,12 +19,12 @@
 <section class="seccion" id="tipos">
 <h2>Los cinco tipos de protección</h2>
 <p>En airodump-ng, la protección de cada red sale en las columnas <code>ENC</code> y <code>AUTH</code>. Estos son los tipos que te vas a encontrar:</p>
-<div class="tabla"><table><thead><tr><th>Tipo</th><th>Cómo protege</th><th>Por dónde falla</th></tr></thead><tbody>
-<tr><td><b>Abierta</b></td><td>No cifra nada.</td><td>Cualquiera que escuche lee lo que no vaya cifrado por otro lado, como con HTTPS.</td></tr>
-<tr><td><b>WEP</b></td><td>Cifra, pero con un método roto desde 2001.</td><td>La clave se saca en minutos, sea cual sea. No se debe usar.</td></tr>
-<tr><td><b>WPA2-Personal</b></td><td>Cifra bien. Todos comparten una contraseña.</td><td>Si la contraseña es débil, se puede adivinar sin estar conectado.</td></tr>
-<tr><td><b>WPA3-Personal</b></td><td>Cifra bien y comprueba la contraseña de otra forma, llamada <b>SAE</b>.</td><td>Lo que capturas no sirve para probar contraseñas después.</td></tr>
-<tr><td><b>WPA2 o WPA3-Enterprise</b></td><td>Cada persona entra con su propia cuenta, que comprueba un servidor.</td><td>Un equipo mal configurado puede entregar su cuenta a un punto de acceso falso.</td></tr>
+<div class="tabla"><table><thead><tr><th>Tipo</th><th>En airodump-ng</th><th>Cómo protege</th><th>Por dónde falla</th></tr></thead><tbody>
+<tr><td><b>Abierta</b></td><td><code>OPN</code></td><td>No cifra nada.</td><td>Cualquiera que escuche lee lo que no vaya cifrado por otro lado, como con HTTPS.</td></tr>
+<tr><td><b>WEP</b></td><td><code>WEP</code></td><td>Cifra, pero con un método roto desde 2001.</td><td>La clave se saca en minutos, sea cual sea. No se debe usar.</td></tr>
+<tr><td><b>WPA2-Personal</b></td><td><code>WPA2</code>, <code>PSK</code></td><td>Cifra bien. Todos comparten una contraseña.</td><td>Si la contraseña es débil, se puede adivinar sin estar conectado.</td></tr>
+<tr><td><b>WPA3-Personal</b></td><td><code>WPA3</code>, <code>SAE</code></td><td>Cifra bien y comprueba la contraseña de otra forma, llamada <b>SAE</b>.</td><td>Lo que capturas no sirve para probar contraseñas después.</td></tr>
+<tr><td><b>WPA2 o WPA3-Enterprise</b></td><td><code>MGT</code></td><td>Cada persona entra con su propia cuenta, que comprueba un servidor.</td><td>Un equipo mal configurado puede entregar su cuenta a un punto de acceso falso.</td></tr>
 </tbody></table></div>
 <p>El primer WPA, de 2003, fue un arreglo provisional para los equipos que solo tenían WEP. Trátalo como WEP: si aparece en una auditoría, hay que quitarlo.</p>
 </section>
@@ -64,7 +64,7 @@
 <tr><td>Si alguien descubre la contraseña más tarde</td><td>Puede descifrar lo que grabó, si tiene el saludo</td><td>No puede descifrar lo que grabó</td></tr>
 <tr><td>Protección contra desconexiones (PMF)</td><td>Opcional</td><td>Obligatoria</td></tr>
 </tbody></table></div>
-<p>Muchos puntos de acceso ofrecen un <b>modo mixto</b>, WPA2 y WPA3 a la vez, para los equipos antiguos. Mientras acepte WPA2, el ataque anterior sigue siendo posible contra quien se conecte así.</p>
+<p>Muchos puntos de acceso ofrecen un <b>modo mixto</b>, WPA2 y WPA3 a la vez, para los equipos antiguos. Mientras acepte WPA2, el ataque anterior sigue siendo posible. Además, un atacante puede montar un punto de acceso falso que solo ofrezca WPA2, para que lo usen también los equipos modernos.</p>
 </section>
 
 <section class="seccion check">

@@ -48,7 +48,7 @@ def servir_intranet(tarjeta: str, prefijo: str, codigo: str) -> None:
 
     class Intranet(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            pagina = f"Intranet del Hospital Valdesol\nCodigo de la intranet: {codigo}\n".encode()
+            pagina = f"Intranet del Hospital Valdesol\nCódigo de la intranet: {codigo}\n".encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(pagina)))

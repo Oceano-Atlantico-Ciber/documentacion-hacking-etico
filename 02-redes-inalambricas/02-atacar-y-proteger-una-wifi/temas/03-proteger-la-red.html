@@ -47,13 +47,14 @@ wpa_passphrase=${CLAVE_WIFI}</code></pre></div><div class="tabla"><table><thead>
 <tr><td><code>ieee80211w</code></td><td>PMF: <code>0</code> apagado, <code>1</code> para quien pueda y <code>2</code> obligatorio. Si no está, es <code>0</code>.</td></tr>
 <tr><td><code>wpa_passphrase</code></td><td>La contraseña, de 8 a 63 caracteres.</td></tr>
 </tbody></table></div>
-<p>WPA3 exige PMF: con <code>SAE</code> y sin <code>ieee80211w</code>, los equipos no consiguen entrar.</p>
+<p>WPA3 exige PMF: si pones <code>SAE</code> y te olvidas de <code>ieee80211w</code>, los equipos que cumplen la norma no consiguen entrar. Otros sí entran, pero sin protección contra la desconexión.</p>
 </section>
 
 <section class="seccion" id="contrasena">
 <h2>La contraseña, fuera del fichero</h2>
-<p>La configuración se guarda en Git y la ve más gente. La contraseña, no. Como viste en Docker, se pone en un fichero <code>.env</code> que Git ignora, y en la configuración se deja solo el nombre de la variable:</p>
+<p>La configuración se guarda en Git y la ve más gente. La contraseña, no. Se pone en un fichero <code>.env</code> que Git ignora, y en la configuración se deja solo el nombre de la variable:</p>
 <div class="cmd"><pre><code>CLAVE_WIFI=aqui-va-la-contraseña</code></pre></div>
+<p>hostapd no sabe leer variables: en el laboratorio, otro programa pone la contraseña en su sitio antes de arrancarlo.</p>
 <p>Usa <b>20 caracteres o más</b>, elegidos al azar por un gestor de contraseñas. También valen cinco o seis palabras elegidas al azar, no una frase conocida.</p>
 </section>
 

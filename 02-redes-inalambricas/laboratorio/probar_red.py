@@ -91,14 +91,13 @@ def main(argv: list[str]) -> int:
     if not r["arranca"]:
         print("La red no arranca con tu hostapd.conf. Esto es lo que dice hostapd:", *r["error"], sep="\n  ")
         return 1
-    si = lambda x: "sí" if x else "no"  # noqa: E731
     print(f"Red «{r['nombre']}» en el canal {r['canal']}\n")
-    for que, obtenido, buscado in (
-            ("Entra un equipo con WPA3 y la contraseña", r["wpa3"], True),
-            ("Entra un equipo con WPA3, pero sin PMF", r["wpa3_sin_pmf"], False),
-            ("Entra un equipo con WPA2 y la contraseña", r["wpa2"], False),
-            ("El ataque de desconexión echa a un equipo", r.get("desconecta", False), False)):
-        print(f"  {'✓' if obtenido == buscado else '✗'} {que + ':':<45}{si(obtenido):<4}{'' if obtenido == buscado else f'(tendría que ser {si(buscado)})'}")
+    for bien, si_bien, si_mal in (
+            (r["wpa3"], "Un equipo con WPA3 puede entrar.", "Un equipo con WPA3 no puede entrar."),
+            (not r["wpa3_sin_pmf"], "Un equipo sin PMF no puede entrar.", "Un equipo sin PMF puede entrar."),
+            (not r["wpa2"], "Un equipo con WPA2 no puede entrar.", "Un equipo con WPA2 puede entrar."),
+            (not r.get("desconecta"), "El ataque de desconexión no echa a nadie.", "El ataque de desconexión echa a los equipos.")):
+        print(f"  ✓ {si_bien}" if bien else f"  ✗ {si_mal}")
     return 0
 
 

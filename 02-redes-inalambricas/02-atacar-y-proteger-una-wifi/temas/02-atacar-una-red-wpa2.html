@@ -49,7 +49,7 @@
 <p>Los avisos de desconexión se llaman tramas de <b>desautenticación</b> (<i>deauth</i>). En WPA2 normalmente no van firmados, así que cualquiera puede mandar uno haciéndose pasar por el punto de acceso. Los clientes se desconectan y, a los pocos segundos, vuelven solos:</p>
 <div class="cmd"><pre><code>aireplay-ng --deauth 5 -a 02:5E:10:AA:31:07 wlan0</code></pre></div>
 <p><code>--deauth 5</code> manda cinco tandas de avisos y <code>-a</code> dice a qué punto de acceso suplantas.</p>
-<p class="note">Deja sin Wi-Fi a personas que están trabajando, aunque sea un momento. En un hospital eso puede afectar a equipos médicos. Solo se hace si el alcance lo autoriza, con pocas tandas y a la hora acordada.</p>
+<p class="note">Este ataque deja sin Wi-Fi a personas que están trabajando, aunque sea un momento. En un hospital eso puede afectar a equipos médicos. Solo se hace si el alcance lo autoriza, con pocas tandas y a la hora acordada.</p>
 </section>
 
 <section class="seccion" id="capturar">
