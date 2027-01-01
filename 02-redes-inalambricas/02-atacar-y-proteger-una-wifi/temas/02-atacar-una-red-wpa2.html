@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad Wi-Fi 2 · Atacar una red WPA2 con una contraseña débil · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">02 · Atacar y proteger una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Seguridad Wi-Fi 2 de 3 · Criterios b, d</p>
+<h1>Atacar una red WPA2 con una contraseña débil</h1>
+<p class="lead">Con permiso del dueño, un auditor comprueba si la contraseña de una red aguanta. Aquí ves los cuatro pasos del ataque y qué hace cada herramienta.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="pasos">
+<h2>Los cuatro pasos</h2>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 120" role="img" aria-label="Escuchar el canal de la red, desconectar un momento a los clientes, capturar el saludo cuando vuelven y probar contraseñas sin conexión"><defs><marker id="pa-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="pa-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="pa-fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="20" width="150" height="74" rx="8"/><text class="tit" x="75" y="50" text-anchor="middle">1 · Escuchar</text><text class="peq" x="75" y="73" text-anchor="middle">airodump-ng</text>
+<path class="linea" d="M152 57H188" marker-end="url(#pa-f)"/>
+<rect class="caja-peligro" x="190" y="20" width="150" height="74" rx="8"/><text class="tit" x="265" y="50" text-anchor="middle">2 · Desconectar</text><text class="peq" x="265" y="73" text-anchor="middle">aireplay-ng</text>
+<path class="linea" d="M342 57H378" marker-end="url(#pa-f)"/>
+<rect class="caja" x="380" y="20" width="150" height="74" rx="8"/><text class="tit" x="455" y="50" text-anchor="middle">3 · Capturar</text><text class="peq" x="455" y="73" text-anchor="middle">airodump-ng</text>
+<path class="linea" d="M532 57H568" marker-end="url(#pa-f)"/>
+<rect class="caja-acento" x="570" y="20" width="150" height="74" rx="8"/><text class="tit" x="645" y="50" text-anchor="middle">4 · Probar claves</text><text class="peq" x="645" y="73" text-anchor="middle">aircrack-ng</text>
+</svg>
+<figcaption>Solo el paso 2 manda algo por el aire. El 4 ni siquiera necesita estar cerca de la red.</figcaption>
+</figure>
+<p>En los ejemplos, la red es <code>CLINICA-SOL</code>, su punto de acceso es <code>02:5E:10:AA:31:07</code> y emite en el canal 6.</p>
+</section>
+
+<section class="seccion" id="escuchar">
+<h2>1. Escuchar solo esa red</h2>
+<p>En <a href="../../01-como-funciona-una-wifi/temas/03-leer-una-captura.html">Wi-Fi 3</a> recorrías todos los canales. Ahora te quedas quieto en uno, filtras por el punto de acceso y guardas lo que oyes:</p>
+<div class="cmd"><pre><code>airodump-ng --channel 6 --bssid 02:5E:10:AA:31:07 --write captura wlan0</code></pre></div><div class="tabla"><table><thead><tr><th>Opción</th><th>Para qué sirve</th></tr></thead><tbody>
+<tr><td><code>--channel 6</code></td><td>No saltar de canal. Si saltas, te pierdes mensajes del saludo.</td></tr>
+<tr><td><code>--bssid …</code></td><td>Guardar solo lo de ese punto de acceso. Así respetas el alcance.</td></tr>
+<tr><td><code>--write captura</code></td><td>Guardar el tráfico en <code>captura-01.cap</code>. Si lo repites, crea <code>captura-02.cap</code>, y así sucesivamente.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="desconectar">
+<h2>2. Desconectar un momento a los clientes</h2>
+<p>El saludo solo ocurre cuando alguien se conecta. Puedes esperar a que llegue un equipo nuevo o hacer que los conectados vuelvan a entrar.</p>
+<p>Los avisos de desconexión se llaman tramas de <b>desautenticación</b> (<i>deauth</i>). En WPA2 normalmente no van firmados, así que cualquiera puede mandar uno haciéndose pasar por el punto de acceso. Los clientes se desconectan y, a los pocos segundos, vuelven solos:</p>
+<div class="cmd"><pre><code>aireplay-ng --deauth 5 -a 02:5E:10:AA:31:07 wlan0</code></pre></div>
+<p><code>--deauth 5</code> manda cinco tandas de avisos y <code>-a</code> dice a qué punto de acceso suplantas.</p>
+<p class="note">Deja sin Wi-Fi a personas que están trabajando, aunque sea un momento. En un hospital eso puede afectar a equipos médicos. Solo se hace si el alcance lo autoriza, con pocas tandas y a la hora acordada.</p>
+</section>
+
+<section class="seccion" id="capturar">
+<h2>3. Comprobar que tienes el saludo</h2>
+<p>Cuando un cliente vuelve a entrar, airodump-ng lo avisa arriba a la derecha:</p>
+<div class="cmd"><pre><code>CH  6 ][ Elapsed: 24 s ][ 2027-01-20 10:15 ][ WPA handshake: 02:5E:10:AA:31:07</code></pre></div>
+<p>Ya puedes dejar de escuchar.</p>
+</section>
+
+<section class="seccion" id="probar">
+<h2>4. Probar contraseñas</h2>
+<p>aircrack-ng coge cada contraseña de un <b>diccionario</b>, calcula la firma y la compara con la capturada, como viste en <a href="01-cifrados-de-una-wifi.html#debil">Seguridad Wi-Fi 1</a>:</p>
+<div class="cmd"><pre><code>aircrack-ng -w diccionario.txt -b 02:5E:10:AA:31:07 captura-01.cap</code></pre></div>
+<p>Si la encuentra, escribe <code>KEY FOUND!</code> y la contraseña entre corchetes. Si no, termina con <code>KEY NOT FOUND</code>: solo significa que no estaba en ese diccionario.</p>
+<p>Los diccionarios salen de contraseñas filtradas y de palabras relacionadas con la víctima: el nombre de la empresa, la ciudad, el año. Por eso <code>Sevilla2026!</code> es mala contraseña aunque tenga mayúscula, números y un símbolo.</p>
+</section>
+
+<section class="seccion" id="entrar">
+<h2>Entrar en la red</h2>
+<p>Para demostrar el fallo, el auditor se conecta con la contraseña encontrada. Primero devuelve la tarjeta al modo infraestructura y después usa estos tres programas:</p>
+<div class="tabla"><table><thead><tr><th>Programa</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>wpa_passphrase</code></td><td>Escribe un fichero de configuración con el nombre y la contraseña de la red.</td></tr>
+<tr><td><code>wpa_supplicant</code></td><td>Hace el saludo y conecta la tarjeta.</td></tr>
+<tr><td><code>udhcpc</code></td><td>Pide una dirección IP. Muchos routers usan la primera de la red, acabada en <code>.1</code>.</td></tr>
+</tbody></table></div><div class="cmd"><pre><code>wpa_passphrase 'CLINICA-SOL' 'la-contraseña' &gt; /tmp/wifi.conf
+wpa_supplicant -B -i wlan0 -c /tmp/wifi.conf
+udhcpc -i wlan0 -n -q</code></pre></div>
+<p>Dentro, haz lo mínimo para probar que has entrado y lo que diga el alcance. Nada más.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes para qué sirve cada uno de los cuatro pasos y cuál se nota.</li>
+<li>Sabes por qué hay que fijar el canal para capturar el saludo.</li>
+<li>Sabes qué significa que aircrack-ng no encuentre la contraseña.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Atacar y proteger una Wi-Fi"><a href="01-cifrados-de-una-wifi.html">← Seguridad Wi-Fi 1 · Cifrados: de la red abierta a WPA3</a><a href="03-proteger-la-red.html">Seguridad Wi-Fi 3 · Proteger la red: WPA3, PMF y contraseñas →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

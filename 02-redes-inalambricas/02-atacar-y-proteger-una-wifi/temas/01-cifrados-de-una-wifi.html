@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad Wi-Fi 1 · Cifrados: de la red abierta a WPA3 · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">02 · Atacar y proteger una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Seguridad Wi-Fi 1 de 3 · Criterio b</p>
+<h1>Cifrados: de la red abierta a WPA3</h1>
+<p class="lead">Lo que se manda por radio lo oye cualquiera que esté cerca. Aquí aprendes cómo lo protege cada tipo de red Wi-Fi y por dónde falla cada uno.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="tipos">
+<h2>Los cinco tipos de protección</h2>
+<p>En airodump-ng, la protección de cada red sale en las columnas <code>ENC</code> y <code>AUTH</code>. Estos son los tipos que te vas a encontrar:</p>
+<div class="tabla"><table><thead><tr><th>Tipo</th><th>Cómo protege</th><th>Por dónde falla</th></tr></thead><tbody>
+<tr><td><b>Abierta</b></td><td>No cifra nada.</td><td>Cualquiera que escuche lee lo que no vaya cifrado por otro lado, como con HTTPS.</td></tr>
+<tr><td><b>WEP</b></td><td>Cifra, pero con un método roto desde 2001.</td><td>La clave se saca en minutos, sea cual sea. No se debe usar.</td></tr>
+<tr><td><b>WPA2-Personal</b></td><td>Cifra bien. Todos comparten una contraseña.</td><td>Si la contraseña es débil, se puede adivinar sin estar conectado.</td></tr>
+<tr><td><b>WPA3-Personal</b></td><td>Cifra bien y comprueba la contraseña de otra forma, llamada <b>SAE</b>.</td><td>Lo que capturas no sirve para probar contraseñas después.</td></tr>
+<tr><td><b>WPA2 o WPA3-Enterprise</b></td><td>Cada persona entra con su propia cuenta, que comprueba un servidor.</td><td>Un equipo mal configurado puede entregar su cuenta a un punto de acceso falso.</td></tr>
+</tbody></table></div>
+<p>El primer WPA, de 2003, fue un arreglo provisional para los equipos que solo tenían WEP. Trátalo como WEP: si aparece en una auditoría, hay que quitarlo.</p>
+</section>
+
+<section class="seccion" id="saludo">
+<h2>Cómo se entra en una red WPA2</h2>
+<p>El punto de acceso y el cliente ya conocen la contraseña. Cuando el cliente se conecta, cada uno tiene que demostrar al otro que la sabe, <b>sin mandarla por el aire</b>. Lo hacen con cuatro mensajes, el <b>saludo de cuatro pasos</b> (en inglés, <i>4-way handshake</i>):</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 250" role="img" aria-label="El punto de acceso manda un número al azar; el cliente contesta con otro número y una firma hecha con la contraseña; el punto de acceso contesta con su firma; el cliente confirma"><defs><marker id="sa-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="sa-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="sa-fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="0" width="170" height="44" rx="8"/><text class="tit" x="85" y="27" text-anchor="middle">Punto de acceso</text>
+<rect class="caja" x="550" y="0" width="170" height="44" rx="8"/><text class="tit" x="635" y="27" text-anchor="middle">Cliente</text>
+<path class="linea discontinua" d="M85 46V246"/><path class="linea discontinua" d="M635 46V246"/>
+<text class="peq" x="360" y="74" text-anchor="middle">1 · Un número al azar</text><path class="linea" d="M87 84H633" marker-end="url(#sa-f)"/>
+<text class="peq acento" x="360" y="120" text-anchor="middle">2 · Otro número al azar y una firma hecha con la contraseña</text><path class="linea-acento" d="M633 130H87" marker-end="url(#sa-fa)"/>
+<text class="peq" x="360" y="166" text-anchor="middle">3 · La firma del punto de acceso</text><path class="linea" d="M87 176H633" marker-end="url(#sa-f)"/>
+<text class="peq" x="360" y="212" text-anchor="middle">4 · Recibido</text><path class="linea" d="M633 222H87" marker-end="url(#sa-f)"/>
+</svg>
+<figcaption>La contraseña no viaja, pero la firma del mensaje 2 depende de ella.</figcaption>
+</figure>
+<p>Los números al azar cambian en cada conexión. Por eso cada cliente cifra con una clave distinta, aunque todos usen la misma contraseña.</p>
+</section>
+
+<section class="seccion" id="debil">
+<h2>El punto débil de WPA2</h2>
+<p>Quien esté escuchando tiene los dos números y la firma. Con eso puede hacer esta prueba en su propio equipo, tantas veces como quiera:</p>
+<div class="flow"><span>Elegir una contraseña</span><i>→</i><span>Calcular la firma</span><i>→</i><span>Compararla con la capturada</span></div>
+<p>Si coinciden, esa es la contraseña. Se llama <b>ataque sin conexión</b> (<i>offline</i>): la red no se entera, no hay un límite de intentos y solo importa lo rápido que sea el equipo del atacante.</p>
+<p>El cifrado de WPA2 no está roto. Lo que cae es la <b>contraseña fácil de adivinar</b>. Una larga y al azar no aparece en ningún diccionario, y probar todas las posibles es inviable.</p>
+</section>
+
+<section class="seccion" id="sae">
+<h2>Qué cambia con WPA3</h2>
+<p>WPA3-Personal hace un intercambio previo, <b>SAE</b>, antes de ese saludo. La clave que sale de él es distinta cada vez y no se puede calcular con lo que se oye. Para probar una contraseña hay que hablar con el punto de acceso, una vez por cada intento:</p>
+<div class="tabla"><table><thead><tr><th></th><th>WPA2-Personal</th><th>WPA3-Personal</th></tr></thead><tbody>
+<tr><td>Probar contraseñas con una captura</td><td>Sí, sin límite</td><td>No</td></tr>
+<tr><td>Probar contraseñas contra la red</td><td>Sí, despacio</td><td>Sí, despacio, y el punto de acceso lo ve</td></tr>
+<tr><td>Si alguien descubre la contraseña más tarde</td><td>Puede descifrar lo que grabó, si tiene el saludo</td><td>No puede descifrar lo que grabó</td></tr>
+<tr><td>Protección contra desconexiones (PMF)</td><td>Opcional</td><td>Obligatoria</td></tr>
+</tbody></table></div>
+<p>Muchos puntos de acceso ofrecen un <b>modo mixto</b>, WPA2 y WPA3 a la vez, para los equipos antiguos. Mientras acepte WPA2, el ataque anterior sigue siendo posible contra quien se conecte así.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué falla en cada tipo de protección.</li>
+<li>Sabes explicar por qué con WPA2 se pueden probar contraseñas sin estar conectado.</li>
+<li>Sabes qué impide ese ataque en WPA3 y por qué el modo mixto no basta.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Atacar y proteger una Wi-Fi"><a href="../index.html">← 02 · Atacar y proteger una Wi-Fi</a><a href="02-atacar-una-red-wpa2.html">Seguridad Wi-Fi 2 · Atacar una red WPA2 con una contraseña débil →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
