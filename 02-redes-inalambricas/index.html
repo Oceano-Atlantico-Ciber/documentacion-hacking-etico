@@ -14,34 +14,20 @@
 <p class="lead"><b>RA2</b> · Ataca y defiende comunicaciones inalámbricas en entornos de prueba, accediendo a redes para demostrar sus vulnerabilidades.</p>
 
 <h2>Cómo trabajamos este bloque</h2>
-<p>Todo el bloque se hace sobre un <b>laboratorio Wi-Fi sin hardware</b>: una máquina virtual Ubuntu Server (en Hyper-V si usas Windows, en UTM si usas Mac) y, dentro de ella, el laboratorio <b>WiFiChallengeLab-docker</b>, que simula por software las radios Wi-Fi con <code>mac80211_hwsim</code>. No necesitas ningún adaptador físico.</p>
-<p>Desde esa VM verás redes abiertas, WPA2, WPA3 y Enterprise, capturarás tráfico, intentarás acceder a la red vulnerable y lo vigilarás todo con un detector de intrusiones. El enfoque es de <b>equipo rojo y equipo azul</b>: se ataca para entender la debilidad y poder defenderla, siempre dentro de tu propio laboratorio y nunca contra redes de terceros.</p>
-<div class="flow"><span>P1 · Reconocer</span><i>→</i><span>P2 · Acceder</span><i>→</i><span>P3 · Detectar</span><i>→</i><span>P4 · Informar</span></div>
+<p>El Hospital Valdesol, que ya conoces del RA1, te encarga ahora revisar sus redes Wi-Fi. Primero averiguas qué se oye, después compruebas si se puede entrar y, al final, propones cómo protegerlo.</p>
+<p>No necesitas comprar nada: las redes y tu tarjeta Wi-Fi son simuladas y funcionan dentro de Docker. Trabajas siempre con ellas y <b>nunca contra una Wi-Fi real</b>.</p>
 
-<h2>Empieza por la guía</h2>
-<div class="cards"><a class="card" href="temas/guia-laboratorio.html"><b>Guía del laboratorio</b><span>Crear la VM Ubuntu Server 24.04 (Hyper-V en Windows, UTM en Mac), instalar Docker y levantar el laboratorio Wi-Fi. Requisitos y acceso a nzyme.</span></a></div>
-
-<h2 id="temas">Temas</h2>
+<h2 id="unidades">Unidades</h2>
 <div class="cards">
-<a class="card" href="temas/01-wifi-funciona-y-se-protege.html"><b>Tema 1 · Cómo funciona y cómo se protege una Wi-Fi</b> · criterios a, b<span>Bandas y canales, modos de la tarjeta, cifrados (abierta/OWE, WPA2-PSK, WPA3-SAE, Enterprise), PMF y dónde falla cada uno.</span></a>
-<a class="card" href="temas/02-atacante-y-deteccion.html"><b>Tema 2 · Qué ve y hace un atacante, y cómo se detecta</b> · criterios c, d, f<span>Reconocimiento pasivo, captura del handshake, por qué cae una clave débil y resiste SAE, AP falso (evil twin) y deauth, y la detección con un WIDS.</span></a>
-<a class="card" href="temas/03-otros-inalambricos-e-informe.html"><b>Tema 3 · Otros inalámbricos e informe</b> · criterios e, g<span>Bluetooth/BLE, Zigbee/Thread/Matter y RFID/NFC a nivel conceptual, y cómo se redacta un informe de auditoría.</span></a>
+<a class="card" href="01-como-funciona-una-wifi/index.html"><b>01 · Cómo funciona una Wi-Fi</b> · criterios a, c<span>Puntos de acceso, canales y clientes, modos de la tarjeta y lectura de una captura. Práctica: inventariar las redes de un hospital.</span></a>
 </div>
-
-<h2>Prácticas</h2>
-<div class="cards">
-<a class="card" href="ejercicios/p1.html"><b>P1 · Modos de la tarjeta y reconocimiento</b> · criterios a, b, c<span>Modo monitor, escaneo del aire e identificación del cifrado de cada red del laboratorio.</span></a>
-<a class="card" href="ejercicios/p2.html"><b>P2 · Acceso a red vulnerable</b> · criterios b, c, d<span>Capturar el handshake y romper la clave de la WPA2 débil; comprobar que WPA3 resiste.</span></a>
-<a class="card" href="ejercicios/p3.html"><b>P3 · Equipo azul con nzyme</b> · criterio f<span>Revisar en el WIDS qué se detectó de P1 y P2 y proponer contramedidas.</span></a>
-<a class="card" href="ejercicios/p4.html"><b>P4 · Informe de auditoría</b> · criterios e, g<span>Hallazgos, riesgo y recomendaciones, más un apartado sobre otros inalámbricos.</span></a>
-</div>
-<p>Índice y qué entregar: <a href="ejercicios/index.html">Prácticas de redes inalámbricas</a>.</p>
+<p>Las demás unidades se publican aquí cuando estén listas: atacar y proteger una Wi-Fi, detectar ataques, y otras redes inalámbricas e informe.</p>
 
 <h2>Criterios de evaluación</h2>
 <ol type="a">
-<li>Configurar los distintos modos de funcionamiento de las tarjetas de red inalámbricas. <i>(Tema 1, P1)</i></li>
+<li>Configurar los distintos modos de funcionamiento de las tarjetas de red inalámbricas. <i>(unidad 01)</i></li>
 <li>Describir las técnicas de encriptación de las redes inalámbricas y sus puntos vulnerables. <i>(Tema 1, P1, P2)</i></li>
-<li>Detectar redes inalámbricas y capturar tráfico de red como paso previo a su ataque. <i>(Tema 2, P1, P2)</i></li>
+<li>Detectar redes inalámbricas y capturar tráfico de red como paso previo a su ataque. <i>(unidad 01)</i></li>
 <li>Acceder a redes inalámbricas vulnerables. <i>(Tema 2, P2)</i></li>
 <li>Caracterizar otros sistemas de comunicación inalámbricos y sus vulnerabilidades. <i>(Tema 3, P4)</i></li>
 <li>Utilizar técnicas de «equipo rojo y equipo azul». <i>(Tema 2, P3)</i></li>
@@ -53,10 +39,45 @@
 <ul><li>Comunicación inalámbrica.</li><li>Modo infraestructura, ad-hoc y monitor.</li><li>Análisis y recolección de datos en redes inalámbricas.</li><li>Técnicas de ataques y exploración de redes inalámbricas.</li><li>Ataques a otros sistemas inalámbricos.</li><li>Realización de informes de auditoría y presentación de resultados.</li></ul>
 
 <h2 id="entrega">Entrega</h2>
-<p>Una sola entrega para todo el bloque: la etiqueta <code>entrega-redes-inalambricas</code> con todas sus prácticas, en la carpeta <code>redes-inalambricas/</code> de tu repositorio, sobre el último commit de <code>main</code>. Qué debe haber en cada carpeta está en la <a href="ejercicios/index.html#entrega">tabla de entrega</a>. El informe de la <a href="ejercicios/p4.html">P4</a> es el producto principal; lo corrige el docente (este bloque no tiene corrector automático).</p>
+<p>Las prácticas van en la carpeta <code>ra2/</code> de tu repositorio de entregas, en <code>main</code>. Cada una empieza con <code>preparar.py</code>, que deja su plantilla en <code>ra2/&lt;ejercicio&gt;/</code>. Lánzalo desde tu repositorio:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u1-e1</code></pre></div>
+<p>Cada alumno tiene sus propias redes, que salen de su usuario de GitHub. Antes de etiquetar, <code>pruebas.py</code> pasa las mismas comprobaciones públicas que el corrector:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u1-e1</code></pre></div>
+<p>El corrector hace esas mismas pruebas y añade otras que no ves. El resultado sale en GitHub, en la comprobación <b>Corrector ra2</b> de tu último commit de <code>main</code>.</p>
+<p>Cada ejercicio se entrega con su etiqueta anotada sobre <code>main</code>. Si corriges algo después, <a href="../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>. No hay fecha límite.</p>
+<div class="tabla"><table><thead><tr><th>Unidad</th><th>Ejercicio</th><th>Carpeta</th><th>Etiqueta</th><th>Necesita</th></tr></thead><tbody>
+<tr><td>01</td><td><a href="01-como-funciona-una-wifi/ejercicios/e1.html">E1 · Inventariar las redes de un hospital</a></td><td><code>ra2/u1-e1/</code></td><td><code>entrega-ra2-u1-e1</code></td><td>Docker Desktop</td></tr>
+</tbody></table></div>
+<p>Ficheros: <a href="preparar.py"><code>preparar.py</code></a> y <a href="pruebas.py"><code>pruebas.py</code></a>. No subas al repositorio contraseñas, claves ni ficheros <code>.env</code>.</p>
+
+<h2 id="material">Material de consulta</h2>
+<p>Estos temas y prácticas son de la versión anterior del bloque, que usa una máquina virtual. Las unidades nuevas los van sustituyendo.</p>
+<div class="cards"><a class="card" href="temas/guia-laboratorio.html"><b>Guía del laboratorio anterior</b><span>La máquina virtual con Ubuntu Server y el laboratorio Wi-Fi que usan las prácticas P1 a P4.</span></a></div>
+<div class="cards" id="temas">
+<a class="card" href="temas/01-wifi-funciona-y-se-protege.html"><b>Tema 1 · Cómo funciona y cómo se protege una Wi-Fi</b> · criterios a, b<span>Bandas y canales, modos de la tarjeta, cifrados (abierta/OWE, WPA2-PSK, WPA3-SAE, Enterprise), PMF y dónde falla cada uno.</span></a>
+<a class="card" href="temas/02-atacante-y-deteccion.html"><b>Tema 2 · Qué ve y hace un atacante, y cómo se detecta</b> · criterios c, d, f<span>Reconocimiento pasivo, captura del handshake, por qué cae una clave débil y resiste SAE, AP falso (evil twin) y deauth, y la detección con un WIDS.</span></a>
+<a class="card" href="temas/03-otros-inalambricos-e-informe.html"><b>Tema 3 · Otros inalámbricos e informe</b> · criterios e, g<span>Bluetooth/BLE, Zigbee/Thread/Matter y RFID/NFC a nivel conceptual, y cómo se redacta un informe de auditoría.</span></a>
+</div>
+
+<div class="cards">
+<a class="card" href="ejercicios/p1.html"><b>P1 · Modos de la tarjeta y reconocimiento</b> · criterios a, b, c<span>Modo monitor, escaneo del aire e identificación del cifrado de cada red del laboratorio.</span></a>
+<a class="card" href="ejercicios/p2.html"><b>P2 · Acceso a red vulnerable</b> · criterios b, c, d<span>Capturar el handshake y romper la clave de la WPA2 débil; comprobar que WPA3 resiste.</span></a>
+<a class="card" href="ejercicios/p3.html"><b>P3 · Equipo azul con nzyme</b> · criterio f<span>Revisar en el WIDS qué se detectó de P1 y P2 y proponer contramedidas.</span></a>
+<a class="card" href="ejercicios/p4.html"><b>P4 · Informe de auditoría</b> · criterios e, g<span>Hallazgos, riesgo y recomendaciones, más un apartado sobre otros inalámbricos.</span></a>
+</div>
+<p>Índice: <a href="ejercicios/index.html">prácticas de la versión anterior</a>.</p>
 
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>
 </main>
 <script src="../assets/nav.js" defer></script>
+<script src="../assets/copiar.js" defer></script>
 </body>
 </html>

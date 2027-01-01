@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi 2 · Modos de la tarjeta: infraestructura, ad-hoc y monitor · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">01 · Cómo funciona una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Wi-Fi 2 de 3 · Criterio a</p>
+<h1>Modos de la tarjeta: infraestructura, ad-hoc y monitor</h1>
+<p class="lead">La misma tarjeta Wi-Fi sirve para conectarse a una red, para hablar directamente con otro equipo o solo para escuchar. Aquí aprendes qué hace en cada modo y cómo se cambia en Linux.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="modos">
+<h2>Los tres modos</h2>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 220" role="img" aria-label="En modo infraestructura tu equipo habla con un punto de acceso; en modo ad-hoc habla directamente con otro equipo; en modo monitor no habla con nadie y oye lo que se mandan los demás">
+<defs><marker id="md-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="md-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="tit" x="110" y="16" text-anchor="middle">Infraestructura</text><text class="tit" x="360" y="16" text-anchor="middle">Ad-hoc</text><text class="tit" x="610" y="16" text-anchor="middle">Monitor</text>
+<rect class="caja" x="30" y="34" width="160" height="46" rx="8"/><text x="110" y="62" text-anchor="middle">Punto de acceso</text>
+<path class="linea" d="M110 82V138" marker-start="url(#md-f)" marker-end="url(#md-f)"/>
+<rect class="caja-acento" x="30" y="140" width="160" height="46" rx="8"/><text class="tit" x="110" y="168" text-anchor="middle">Tu tarjeta</text>
+<rect class="caja" x="280" y="34" width="160" height="46" rx="8"/><text x="360" y="62" text-anchor="middle">Otro equipo</text>
+<path class="linea" d="M360 82V138" marker-start="url(#md-f)" marker-end="url(#md-f)"/>
+<rect class="caja-acento" x="280" y="140" width="160" height="46" rx="8"/><text class="tit" x="360" y="168" text-anchor="middle">Tu tarjeta</text>
+<rect class="caja" x="500" y="34" width="90" height="46" rx="8"/><text x="545" y="62" text-anchor="middle">AP</text><rect class="caja" x="630" y="34" width="90" height="46" rx="8"/><text x="675" y="62" text-anchor="middle">Cliente</text>
+<path class="linea" d="M592 57H628" marker-start="url(#md-f)" marker-end="url(#md-f)"/>
+<path class="linea-acento discontinua" d="M610 64V138" marker-end="url(#md-fa)"/>
+<rect class="caja-acento" x="530" y="140" width="160" height="46" rx="8"/><text class="tit" x="610" y="168" text-anchor="middle">Tu tarjeta</text>
+<text class="tenue peq" x="110" y="208" text-anchor="middle">habla con el AP</text><text class="tenue peq" x="360" y="208" text-anchor="middle">habla sin AP</text><text class="tenue peq" x="610" y="208" text-anchor="middle">solo escucha</text>
+</svg>
+<figcaption>Solo en modo monitor la tarjeta oye lo que no va dirigido a ella.</figcaption>
+</figure>
+<div class="tabla"><table><thead><tr><th>Modo</th><th>Cómo lo llama Linux</th><th>Para qué se usa</th></tr></thead><tbody>
+<tr><td><b>Infraestructura</b></td><td><code>managed</code></td><td>El de todos los días: conectarse a un punto de acceso.</td></tr>
+<tr><td><b>Ad-hoc</b></td><td><code>ibss</code></td><td>Unir dos o más equipos sin punto de acceso. Hoy se ve poco, sobre todo en aparatos antiguos o industriales.</td></tr>
+<tr><td><b>Monitor</b></td><td><code>monitor</code></td><td>Auditar: recibe todas las tramas de un canal, sean de quien sean, sin conectarse a ninguna red.</td></tr>
+</tbody></table></div>
+<p class="note">No todas las tarjetas reales admiten el modo monitor. En el curso no necesitas comprar ninguna: la práctica usa una tarjeta simulada que admite los tres.</p>
+</section>
+
+<section class="seccion" id="iw">
+<h2>Cómo se cambia en Linux</h2>
+<p>Se usan dos programas: <code>ip</code> enciende y apaga la tarjeta, e <code>iw</code> la configura. Para verla:</p>
+<div class="cmd"><pre><code>iw dev wlan0 info</code></pre></div>
+<p>La línea <code>type</code> dice en qué modo está:</p>
+<div class="cmd"><pre><code>Interface wlan0
+	addr 02:00:00:00:0a:00
+	type managed</code></pre></div>
+<p>El modo solo se puede cambiar con la tarjeta <b>apagada</b>. Siempre son tres pasos:</p>
+<div class="flow"><span>Apagar</span><i>→</i><span>Cambiar el modo</span><i>→</i><span>Encender</span></div>
+<p>Por ejemplo, para volver al modo infraestructura:</p>
+<div class="cmd"><pre><code>ip link set wlan0 down
+iw dev wlan0 set type managed
+ip link set wlan0 up</code></pre></div>
+<p>Si te saltas el primer paso, lo normal es que Linux conteste <code>Resource busy</code> y deje la tarjeta como estaba.</p>
+</section>
+
+<section class="seccion" id="canal">
+<h2>Elegir el canal en modo monitor</h2>
+<p>En modo infraestructura, el canal lo marca el punto de acceso. En modo monitor lo eliges tú, con la tarjeta ya encendida:</p>
+<div class="cmd"><pre><code>iw dev wlan0 set channel 11</code></pre></div>
+<p>Así la tarjeta se queda quieta en ese canal. Sirve para seguir de cerca una red que ya has encontrado. Para descubrir las que hay, en cambio, conviene saltar de uno a otro, como verás en <a href="03-leer-una-captura.html">Wi-Fi 3</a>.</p>
+</section>
+
+<section class="seccion" id="permiso">
+<h2>Escuchar también necesita permiso</h2>
+<p>En modo monitor no mandas nada, así que nadie se entera de que estás escuchando. Eso no lo hace legal: interceptar las comunicaciones de otros sin permiso puede ser delito, como viste en <a href="../../../01-hacking-etico/01-etica-y-alcance/temas/02-ley-y-etica-profesional.html">Ética 2</a>. En este bloque trabajas solo con redes simuladas dentro de tu equipo, <b>nunca contra una Wi-Fi real</b>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué oye la tarjeta en cada uno de los tres modos.</li>
+<li>Sabes los tres pasos para cambiar de modo y qué pasa si no apagas antes la tarjeta.</li>
+<li>Sabes cuándo conviene fijar un canal y cuándo no.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Cómo funciona una Wi-Fi"><a href="01-puntos-de-acceso-canales-y-clientes.html">← Wi-Fi 1 · Puntos de acceso, canales y clientes</a><a href="03-leer-una-captura.html">Wi-Fi 3 · Leer una captura de tráfico →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

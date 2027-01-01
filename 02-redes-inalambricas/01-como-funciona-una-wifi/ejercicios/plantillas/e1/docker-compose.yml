@@ -1,0 +1,31 @@
+name: ra2-u1-e1
+
+services:
+  # Carga el simulador de Wi-Fi en el Linux de Docker y termina. Es lo único que necesita permisos especiales.
+  simulador:
+    build: laboratorio
+    privileged: true
+    command: python3 /laboratorio/radio.py
+    volumes:
+      - /lib/modules:/lib/modules:ro
+
+  # Tu puesto: una tarjeta Wi-Fi, wlan0, y las herramientas. Alrededor están las redes del laboratorio.
+  auditor:
+    build: laboratorio
+    init: true
+    command: python3 /laboratorio/hospital.py
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    volumes:
+      - .:/practica
+      - ./laboratorio/redes.dat:/laboratorio/redes.dat:ro
+    depends_on:
+      simulador:
+        condition: service_completed_successfully
+
+  # Para los equipos que no pueden simular la Wi-Fi: abre una captura ya hecha de las mismas redes.
+  sin-radio:
+    build: laboratorio
+    profiles: [sin-radio]
+    command: bash -c "python3 /laboratorio/captura.py /tmp/captura.cap && airodump-ng -r /tmp/captura.cap"
+    volumes:
+      - ./laboratorio/redes.dat:/laboratorio/redes.dat:ro

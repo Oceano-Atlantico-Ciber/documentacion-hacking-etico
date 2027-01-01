@@ -137,17 +137,30 @@
       ["Entrega del RA1", "01-hacking-etico/index.html#entrega"],
     ]],
     ["RA2 · Redes inalámbricas", "02-redes-inalambricas/index.html", [
-      ["Guía del laboratorio", "02-redes-inalambricas/temas/guia-laboratorio.html"],
-      ["Temas", "02-redes-inalambricas/index.html#temas", [
-        ["Tema 1 · Cómo funciona y cómo se protege una Wi-Fi", "02-redes-inalambricas/temas/01-wifi-funciona-y-se-protege.html"],
-        ["Tema 2 · Qué ve y hace un atacante", "02-redes-inalambricas/temas/02-atacante-y-deteccion.html"],
-        ["Tema 3 · Otros inalámbricos e informe", "02-redes-inalambricas/temas/03-otros-inalambricos-e-informe.html"],
+      ["01 · Cómo funciona una Wi-Fi", "02-redes-inalambricas/01-como-funciona-una-wifi/index.html", [
+        ["Temas", "02-redes-inalambricas/01-como-funciona-una-wifi/index.html#temas", [
+          ["Wi-Fi 1 · Puntos de acceso, canales y clientes", "02-redes-inalambricas/01-como-funciona-una-wifi/temas/01-puntos-de-acceso-canales-y-clientes.html"],
+          ["Wi-Fi 2 · Modos de la tarjeta: infraestructura, ad-hoc y monitor", "02-redes-inalambricas/01-como-funciona-una-wifi/temas/02-modos-de-la-tarjeta.html"],
+          ["Wi-Fi 3 · Leer una captura de tráfico", "02-redes-inalambricas/01-como-funciona-una-wifi/temas/03-leer-una-captura.html"],
+        ]],
+        ["Ejercicios", "02-redes-inalambricas/01-como-funciona-una-wifi/index.html#ejercicios", [
+          ["E1 · Inventariar las redes de un hospital", "02-redes-inalambricas/01-como-funciona-una-wifi/ejercicios/e1.html"],
+        ]],
       ]],
-      ["Prácticas", "02-redes-inalambricas/ejercicios/index.html", [
-        ["P1 · Modos de la tarjeta y reconocimiento", "02-redes-inalambricas/ejercicios/p1.html"],
-        ["P2 · Acceso a red vulnerable", "02-redes-inalambricas/ejercicios/p2.html"],
-        ["P3 · Equipo azul con nzyme", "02-redes-inalambricas/ejercicios/p3.html"],
-        ["P4 · Informe de auditoría", "02-redes-inalambricas/ejercicios/p4.html"],
+      ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
+      ["Material de consulta", "02-redes-inalambricas/index.html#material", [
+        ["Guía del laboratorio", "02-redes-inalambricas/temas/guia-laboratorio.html"],
+        ["Temas", "02-redes-inalambricas/index.html#temas", [
+          ["Tema 1 · Cómo funciona y cómo se protege una Wi-Fi", "02-redes-inalambricas/temas/01-wifi-funciona-y-se-protege.html"],
+          ["Tema 2 · Qué ve y hace un atacante", "02-redes-inalambricas/temas/02-atacante-y-deteccion.html"],
+          ["Tema 3 · Otros inalámbricos e informe", "02-redes-inalambricas/temas/03-otros-inalambricos-e-informe.html"],
+        ]],
+        ["Prácticas", "02-redes-inalambricas/ejercicios/index.html", [
+          ["P1 · Modos de la tarjeta y reconocimiento", "02-redes-inalambricas/ejercicios/p1.html"],
+          ["P2 · Acceso a red vulnerable", "02-redes-inalambricas/ejercicios/p2.html"],
+          ["P3 · Equipo azul con nzyme", "02-redes-inalambricas/ejercicios/p3.html"],
+          ["P4 · Informe de auditoría", "02-redes-inalambricas/ejercicios/p4.html"],
+        ]],
       ]],
     ]],
     ["RA3 · Redes y sistemas", "03-redes-y-sistemas/index.html"],

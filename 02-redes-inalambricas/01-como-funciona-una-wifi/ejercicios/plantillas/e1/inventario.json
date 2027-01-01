@@ -1,0 +1,11 @@
+{
+  "redes": [
+    {
+      "nombre": "",
+      "bssid": "",
+      "canal": 0,
+      "en_alcance": false,
+      "macs_clientes": []
+    }
+  ]
+}
