@@ -34,9 +34,9 @@ class Salida:
         return lineas[-1][-300:] if lineas else f"código {self.codigo}"
 
 
-def docker(*args: str, cwd: Path | None = None, espera: int = 300) -> Salida:
+def docker(*args: str, cwd: Path | None = None, espera: int = 300, entrada: str | None = None) -> Salida:
     try:
-        r = subprocess.run(["docker", *args], cwd=cwd, env=ENTORNO, capture_output=True, text=True, timeout=espera,
+        r = subprocess.run(["docker", *args], cwd=cwd, env=ENTORNO, input=entrada, capture_output=True, text=True, timeout=espera,
                            encoding="utf-8", errors="replace")
     except subprocess.TimeoutExpired:
         return Salida(124, "", f"más de {espera} s sin terminar")

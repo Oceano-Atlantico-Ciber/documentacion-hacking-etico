@@ -1,0 +1,23 @@
+name: ra2-u3-e1
+
+services:
+  # Carga el simulador de Wi-Fi en el Linux de Docker y termina. Es lo único que necesita permisos especiales.
+  simulador:
+    build: laboratorio
+    privileged: true
+    command: python3 /laboratorio/radio.py
+    volumes:
+      - /lib/modules:/lib/modules:ro
+
+  # Tu puesto, con dos tarjetas: wlan0, para atacar, y sensor0, la del sensor que vigila.
+  auditor:
+    build: laboratorio
+    init: true
+    command: python3 /laboratorio/hospital.py --sensor
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    volumes:
+      - .:/practica
+      - ./laboratorio/redes.dat:/laboratorio/redes.dat:ro
+    depends_on:
+      simulador:
+        condition: service_completed_successfully

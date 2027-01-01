@@ -13,7 +13,8 @@ from typing import Callable, Iterator
 import preparar as p
 
 from .base import Caso, Fallo
-from .wifi import probar_modos, probar_red
+from .contenedores import LIMITES, docker
+from .wifi import imagen_laboratorio, probar_modos, probar_red
 
 Comprobacion = Callable[[Caso], Iterator[str]]
 
@@ -126,4 +127,55 @@ def u2_e1(c: Caso) -> Iterator[str]:
     yield from u2_e1_hostapd(c)
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1}
+# --- U3 · Detectar ataques ------------------------------------------------------------------------
+
+ALERTAS = {"desconexion_masiva": ("bssid", "segundo"), "punto_acceso_falso": ("nombre", "bssid", "canal")}
+
+
+def alertas_mal(obtenido: object, tramas: list[dict], autorizados: list[dict], donde: str) -> Iterator[str]:
+    """Compara unas alertas con las que tienen que salir de esas tramas, sin mirar el orden."""
+    lista = obtenido.get("alertas") if isinstance(obtenido, dict) else None
+    if not isinstance(lista, list) or any(not isinstance(a, dict) or a.get("tipo") not in ALERTAS for a in lista):
+        yield f"{donde}: tiene que ser {{\"alertas\": [...]}}, y cada alerta, de uno de los dos tipos de la plantilla"
+        return
+    clave = lambda a: tuple(str(a.get(k)).lower() for k in ("bssid", "canal"))  # noqa: E731
+    for tipo, campos in ALERTAS.items():
+        buenas = {clave(a): a for a in p.u3_e1_alertas(tramas, autorizados) if a["tipo"] == tipo}
+        dadas = [a for a in lista if a["tipo"] == tipo]
+        claves = [clave(a) for a in dadas]
+        if faltan := len(buenas.keys() - set(claves)):
+            yield f"{donde}: no avisa de {faltan} ataque(s) de tipo {tipo}"
+        if sobran := len(set(claves) - buenas.keys()):
+            yield f"{donde}: {sobran} alerta(s) de tipo {tipo} no corresponden a un ataque"
+        if len(set(claves)) < len(claves):
+            yield f"{donde}: hay más de una alerta de tipo {tipo} para el mismo punto de acceso"
+        for campo in campos:
+            if any(k in buenas and a.get(campo) != buenas[k][campo] for k, a in zip(claves, dadas) if campo != "bssid"):
+                yield f"{donde}: en {tipo}, «{campo}» no es el que toca"
+
+
+def ejecutar_detector(detector: str, casos: list[tuple[list[dict], list[dict]]]) -> Iterator[object]:
+    """Lo que escribe el detector con cada caso, en un contenedor sin red ni permisos."""
+    imagen = imagen_laboratorio()
+    for tramas, autorizados in casos:
+        texto = json.dumps([detector, "".join(json.dumps(t) + "\n" for t in tramas), json.dumps({"puntos_acceso": autorizados})])
+        r = docker("run", "--rm", "-i", "--init", *LIMITES, "--network", "none", "--user", "65534", "-w", "/tmp", imagen, "timeout", "20", "python3", "-c",
+                   "import json, os, sys\nfor n, t in zip(('detector.py', 'tramas.jsonl', 'autorizados.json'), json.load(sys.stdin)):\n"
+                   "    open(n, 'w', encoding='utf-8').write(t)\n"
+                   "os.execvp('python3', ['python3', 'detector.py', 'tramas.jsonl', 'autorizados.json'])", espera=40, entrada=texto)
+        if r.codigo:
+            raise Fallo(f"detector.py termina con error: {r.motivo}")
+        try:
+            yield json.loads(r.salida)
+        except ValueError:
+            raise Fallo("detector.py tiene que escribir solo el JSON de las alertas")
+
+
+def u3_e1(c: Caso) -> Iterator[str]:
+    tramas, autorizados = p.u3_e1_noche(p._azar(c.usuario, "u3-e1"))
+    yield from alertas_mal(_json(c, "alertas.json"), tramas, autorizados, "alertas.json")
+    for obtenido in ejecutar_detector(c.leer("detector.py"), [(tramas, autorizados)]):
+        yield from alertas_mal(obtenido, tramas, autorizados, "detector.py, con noche.jsonl")
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1}

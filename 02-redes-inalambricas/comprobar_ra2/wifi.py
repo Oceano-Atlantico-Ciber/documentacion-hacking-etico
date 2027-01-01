@@ -45,13 +45,17 @@ class Tarjeta:
         return tipo, canal, "UP" in enlace.partition("<")[2].partition(">")[0].split(",")
 
 
-def laboratorio() -> str:
-    """La imagen del laboratorio, con el simulador ya cargado."""
+def imagen_laboratorio() -> str:
     exigir_docker()
     r = docker("build", "-q", "--label", MARCA, str(p.LABORATORIO), espera=600)
     if r.codigo:
         raise Fallo(f"no se puede construir el laboratorio de comprobación ({r.motivo}); avisa al docente")
-    imagen = r.salida.strip().splitlines()[-1]
+    return r.salida.strip().splitlines()[-1]
+
+
+def laboratorio() -> str:
+    """La imagen del laboratorio, con el simulador ya cargado."""
+    imagen = imagen_laboratorio()
     r = docker("run", "--rm", "--label", MARCA, "--privileged", "--network", "none", "-v", "/lib/modules:/lib/modules:ro",
                imagen, "python3", "/laboratorio/radio.py")
     if r.codigo:
