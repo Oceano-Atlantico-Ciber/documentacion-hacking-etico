@@ -157,6 +157,15 @@
           ["E1 · Entrar en una red del hospital y protegerla", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/ejercicios/e1.html"],
         ]],
       ]],
+      ["03 · Detectar ataques", "02-redes-inalambricas/03-detectar-ataques/index.html", [
+        ["Temas", "02-redes-inalambricas/03-detectar-ataques/index.html#temas", [
+          ["Detección Wi-Fi 1 · Señales de un ataque en el aire", "02-redes-inalambricas/03-detectar-ataques/temas/01-senales-de-un-ataque.html"],
+          ["Detección Wi-Fi 2 · Escribir reglas de detección", "02-redes-inalambricas/03-detectar-ataques/temas/02-reglas-de-deteccion.html"],
+        ]],
+        ["Ejercicios", "02-redes-inalambricas/03-detectar-ataques/index.html#ejercicios", [
+          ["E1 · Programar un detector de ataques Wi-Fi", "02-redes-inalambricas/03-detectar-ataques/ejercicios/e1.html"],
+        ]],
+      ]],
       ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
       ["Material de consulta", "02-redes-inalambricas/index.html#material", [
         ["Guía del laboratorio", "02-redes-inalambricas/temas/guia-laboratorio.html"],

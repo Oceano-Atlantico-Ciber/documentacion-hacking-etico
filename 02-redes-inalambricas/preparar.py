@@ -23,8 +23,8 @@ from typing import Callable, Mapping
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra2"
-UNIDADES = {"u1": "01-como-funciona-una-wifi", "u2": "02-atacar-y-proteger-una-wifi"}
-EJERCICIOS = ("u1-e1", "u2-e1")
+UNIDADES = {"u1": "01-como-funciona-una-wifi", "u2": "02-atacar-y-proteger-una-wifi", "u3": "03-detectar-ataques"}
+EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1")
 LABORATORIO = AQUI / "laboratorio"  # la Wi-Fi simulada, común a todas las prácticas
 
 
@@ -129,7 +129,77 @@ def u2_e1(usuario: str) -> Mapping[str, str]:
     }
 
 
-ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1}
+# --- U3 · Detectar ataques ------------------------------------------------------------------------
+
+LIMITE, VENTANA = 10, 10  # desautenticaciones y segundos: las del enunciado
+
+
+def u3_e1_noche(azar: random.Random) -> tuple[list[dict], list[dict]]:
+    """Lo que oye un sensor en diez minutos y los puntos de acceso autorizados. Hay ataques y cosas normales que se les parecen."""
+    nombres = [f"HVALDESOL-{n}" for n in azar.sample(CERRADAS, 3)]
+    ap = lambda nombre, canal=None: {"nombre": nombre, "bssid": _mac(azar, "02"), "canal": canal or azar.randint(1, 11)}  # noqa: E731
+    propios = [ap(n) for n in (*nombres, nombres[0])]  # la primera red tiene dos puntos de acceso
+    vecinos = [ap(n) for n in azar.sample(VECINOS, 2)]
+    copiado = azar.choice(propios[1:3])
+    falsos = [ap(nombres[0]), {**copiado, "canal": azar.choice([c for c in range(1, 12) if c != copiado["canal"]])}]
+    tramas = []
+    for a in propios + vecinos + falsos:
+        desde = azar.uniform(60, 400) if a in falsos else azar.uniform(0, 4)
+        while desde < 600:
+            tramas.append({"segundo": round(desde, 3), "tipo": "baliza", **{k: a[k] for k in ("bssid", "nombre", "canal")}})
+            desde += azar.uniform(14, 16)
+
+    def desconectar(bssid: str, desde: float, cuantas: int, dura: float) -> None:
+        """La primera y la última, separadas justo por lo que dura; el resto, al azar en medio."""
+        for s in (0.0, dura, *(azar.uniform(0, dura) for _ in range(cuantas - 2))):
+            tramas.append({"segundo": round(desde + s, 3), "tipo": "desautenticacion", "bssid": bssid, "origen": bssid,
+                           "destino": "ff:ff:ff:ff:ff:ff"})
+
+    atacado, tranquilo, lento, vecino = propios[0], propios[1], propios[2], vecinos[0]
+    desconectar(tranquilo["bssid"], azar.randrange(20, 90), LIMITE - 1, 6)   # una menos que el límite
+    for i in range(14):                                                     # muchas, pero repartidas
+        desconectar(lento["bssid"], 100 + i * 30 + azar.randrange(8), 2, 1)
+    desconectar(atacado["bssid"], azar.randrange(30, 120), 3, 2)            # unas pocas antes del ataque
+    desconectar(atacado["bssid"], azar.randrange(200, 500), azar.randrange(40, 90), azar.randrange(4, 9))
+    desconectar(vecino["bssid"], azar.randrange(200, 500), LIMITE, VENTANA)  # el límite justo, y en una red que no es del hospital
+    return sorted(tramas, key=lambda t: t["segundo"]), propios
+
+
+def u3_e1_alertas(tramas: list[dict], autorizados: list[dict]) -> list[dict]:
+    """Las alertas que tienen que salir."""
+    alertas, por_bssid = [], {}
+    for t in tramas:
+        if t["tipo"] == "desautenticacion":
+            por_bssid.setdefault(t["bssid"], []).append(t["segundo"])
+    for bssid, ss in por_bssid.items():
+        for i in range(LIMITE - 1, len(ss)):
+            if round(ss[i] - ss[i - LIMITE + 1], 3) <= VENTANA:
+                alertas.append({"tipo": "desconexion_masiva", "bssid": bssid, "segundo": ss[i]})
+                break
+    buenos, nombres = {(a["nombre"], a["bssid"], a["canal"]) for a in autorizados}, {a["nombre"] for a in autorizados}
+    vistos = {(t["nombre"], t["bssid"], t["canal"]) for t in tramas if t["tipo"] == "baliza"}
+    return alertas + [{"tipo": "punto_acceso_falso", "nombre": n, "bssid": b, "canal": c}
+                      for n, b, c in sorted(vistos - buenos) if n in nombres]
+
+
+def u3_e1(usuario: str) -> Mapping[str, str]:
+    tramas, autorizados = u3_e1_noche(_azar(usuario, "u3-e1"))
+    azar = _azar(usuario, "u3-e1-directo")
+    buena = autorizados[0]
+    # En directo: esa red con dos clientes, un punto de acceso falso que la imita y un vecino.
+    redes = [{**buena, "abierta": False, "macs_clientes": [_mac(azar, "06") for _ in range(2)]},
+             {**buena, "bssid": _mac(azar, "02"), "canal": buena["canal"] % 11 + 1, "abierta": True, "macs_clientes": []},
+             {"nombre": azar.choice(VECINOS), "bssid": _mac(azar, "02"), "canal": azar.randint(1, 11), "abierta": False, "macs_clientes": []}]
+    return {
+        **_copiar("u3-e1", ".gitattributes", ".gitignore", "docker-compose.yml", "detector.py"),
+        **_laboratorio(redes),
+        "LEEME.md": _leer("u3-e1", "LEEME.md").format(nombre=buena["nombre"]),
+        "noche.jsonl": "".join(json.dumps(t) + "\n" for t in tramas),
+        "autorizados.json": json.dumps({"puntos_acceso": autorizados}, indent=2) + "\n",
+    }
+
+
+ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1}
 
 
 # --- Aplicación en el repositorio del alumno ------------------------------------------------------

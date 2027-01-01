@@ -1,5 +1,7 @@
 """Pone en el aire las redes del laboratorio y deja una tarjeta libre, wlan0, para el auditor.
 
+Con --sensor deja además otra, sensor0, ya en modo monitor.
+
 Las redes viven en un espacio de red aparte: el auditor solo puede conocerlas por radio.
 """
 
@@ -91,9 +93,15 @@ def main() -> None:
         if not red["abierta"]:
             red.setdefault("clave", secrets.token_hex(16))  # las que no hay que atacar tienen una clave cualquiera
     TMP.mkdir(parents=True, exist_ok=True)
-    libre, *resto = radio.crear(1 + len(redes) + sum(len(r["macs_clientes"]) for r in redes))
+    sensor = "--sensor" in sys.argv
+    libre, *resto = radio.crear(1 + sensor + len(redes) + sum(len(r["macs_clientes"]) for r in redes))
     if libre != "wlan0":
         orden("ip", "link", "set", libre, "name", "wlan0")
+    if sensor:
+        vigilante = resto.pop(0)
+        orden("ip", "link", "set", vigilante, "name", "sensor0")
+        orden("iw", "dev", "sensor0", "set", "type", "monitor")
+        orden("ip", "link", "set", "sensor0", "up")
     hospital = subprocess.Popen(["unshare", "--net", sys.executable, __file__, "redes", *resto], stdin=subprocess.PIPE)
     time.sleep(1)
     for t in resto:
