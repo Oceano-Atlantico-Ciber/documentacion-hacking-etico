@@ -12,6 +12,7 @@ from typing import Callable, Iterator
 
 import preparar as p
 
+from .auditoria import arreglo_mal
 from .base import Caso, Fallo
 from .captura import buscador_mal
 from .intermediario import ataque_mal, defensa_mal
@@ -195,4 +196,44 @@ def u4_e2(c: Caso) -> Iterator[str]:
     yield from defensa_mal(nginx)
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2}
+# --- U6 · Defensa y auditoría final ---------------------------------------------------------------
+
+def u6_e1_hallazgos(c: Caso, red: dict) -> Iterator[str]:
+    fichero = "hallazgos.json"
+    datos = _json(c, fichero)
+    hallazgos = datos.get("hallazgos")
+    if not isinstance(hallazgos, list) or any(not isinstance(h, dict) for h in hallazgos):
+        raise Fallo(f"{fichero} no sigue la plantilla: «hallazgos» es una lista")
+    reales = {"web": red["fallo_web"], "archivos": "ftp-anonimo", "datos": "base-sin-proteger"}
+    vistos: set[str] = set()
+    for i, h in enumerate(hallazgos, 1):
+        equipo, fallo = _texto(h.get("equipo")).lower(), _texto(h.get("fallo")).lower()
+        donde = f"{fichero}, hallazgo {i}"
+        if equipo not in reales:
+            yield f"{donde}: «equipo» tiene que ser web, archivos o datos"
+        elif equipo in vistos:
+            yield f"{donde}: {equipo} está repetido, y cada equipo tiene un solo fallo"
+        elif fallo != reales[equipo]:
+            vistos.add(equipo)
+            yield f"{donde}: {equipo} no tiene el fallo «{fallo[:40]}»"
+        else:
+            vistos.add(equipo)
+            if _texto(h.get("prueba")) != red["pruebas"][equipo]:
+                yield f"{donde}: la prueba no es el texto que se ve al usar el fallo de {equipo}"
+            if _texto(h.get("gravedad")).lower() != red["gravedad"][equipo]:
+                yield f"{donde}: la gravedad no corresponde a los datos que deja ver {equipo}. Mira la regla en LEEME.md"
+    if faltan := len(reales.keys() - vistos):
+        yield f"{fichero}: {'falta el fallo de 1 equipo' if faltan == 1 else f'faltan los fallos de {faltan} equipos'}"
+    if _texto(datos.get("ip_intruso")) != red["intruso"]:
+        yield f"{fichero}: «ip_intruso» no es la dirección que usó el fallo de la web sin permiso. Búscala en su registro"
+
+
+def u6_e1(c: Caso) -> Iterator[str]:
+    suyo = p._azar(c.usuario, "u6-e1")
+    red = p.u6_e1_red(suyo, p.prefijo_red(suyo))
+    arreglar = c.leer("arreglar.sh")
+    yield from u6_e1_hallazgos(c, red)
+    yield from arreglo_mal(arreglar, red, "arreglar.sh")
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2, "u6-e1": u6_e1}

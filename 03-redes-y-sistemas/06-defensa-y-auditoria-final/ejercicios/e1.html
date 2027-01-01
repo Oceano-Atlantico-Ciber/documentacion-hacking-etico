@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Auditar y proteger una red completa · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">06 · Defensa y auditoría final</a></nav>
+
+<h1>E1 · Auditar y proteger una red completa</h1>
+<p class="lead">El Hospital Valdesol ha abierto unas oficinas con tres equipos nuevos. Encuentra el fallo de cada uno, demuéstralo, mira si alguien lo ha usado antes que tú y ciérralo sin que nadie deje de trabajar.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-separar-redes-y-filtrar-conexiones.html">Defensa 1</a>, <a href="../temas/02-que-rastro-deja-cada-ataque.html">Defensa 2</a> y <a href="../temas/03-ordenar-y-documentar-los-fallos.html">Defensa 3</a></dd>
+<dt>Aprendes</dt><dd>A hacer una auditoría de principio a fin: buscar, demostrar, ordenar, arreglar y comprobar.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u6-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u6-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u6-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>hallazgos.json</code></td><td>Los tres fallos, con su prueba y su gravedad, y la dirección de quien usó el de la web (pasos 2 y 3).</td></tr>
+<tr><td><code>arreglar.sh</code></td><td>Las órdenes que cierran el fallo de cada equipo (paso 4).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+<p>Un hallazgo de otro equipo quedaría así. En la lista va uno por cada equipo, separados por comas:</p>
+<div class="cmd"><pre><code>{
+  "hallazgos": [
+    { "equipo": "impresion", "fallo": "pagina-abierta", "prueba": "valdesol-0123456789ab", "gravedad": "baja" }
+  ],
+  "ip_intruso": "10.20.30.71"
+}</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u6-e1
+cd ra3/u6-e1
+docker compose up -d
+docker compose ps</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u6-e1
+cd ra3/u6-e1
+docker compose up -d
+docker compose ps</code></pre></div>
+<p>La última orden tiene que enseñar cinco equipos. Las órdenes de los pasos siguientes se lanzan desde <code>ra3/u6-e1</code>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 236" role="img" aria-label="Desde tu puesto de auditor llegas a los tres equipos: web, archivos y datos. La web usa la base de datos">
+<defs><marker id="of" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="ofa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja discontinua" x="190" y="4" width="526" height="228" rx="10"/><text class="peq" x="453" y="26" text-anchor="middle">red interna, sin salida a Internet</text><rect class="caja" x="0" y="88" width="140" height="64" rx="8"/><text class="tit" x="70" y="115" text-anchor="middle">Tu carpeta</text><text class="peq" x="70" y="135" text-anchor="middle">ra3/u6-e1</text><rect class="caja-acento" x="210" y="48" width="160" height="64" rx="8"/><text class="tit" x="290" y="75" text-anchor="middle">auditor</text><text class="peq" x="290" y="95" text-anchor="middle">nmap, curl, nc</text><rect class="caja" x="210" y="148" width="160" height="64" rx="8"/><text class="tit" x="290" y="175" text-anchor="middle">administracion</text><text class="peq" x="290" y="195" text-anchor="middle">su puesto, el .50</text><rect class="caja-peligro" x="520" y="40" width="170" height="48" rx="8"/><text class="tit" x="605" y="69" text-anchor="middle">web</text><rect class="caja-peligro" x="520" y="104" width="170" height="48" rx="8"/><text class="tit" x="605" y="133" text-anchor="middle">archivos</text><rect class="caja-peligro" x="520" y="168" width="170" height="48" rx="8"/><text class="tit" x="605" y="197" text-anchor="middle">datos</text><path class="linea-acento" d="M142 112L206 86" marker-end="url(#ofa)"/><path class="linea-acento" d="M372 72L516 64" marker-end="url(#ofa)"/><path class="linea-acento" d="M372 82L516 124" marker-end="url(#ofa)"/><path class="linea-acento" d="M372 92L516 184" marker-end="url(#ofa)"/>
+</svg>
+<figcaption>Tu carpeta aparece dentro de <code>auditor</code> y de los tres equipos, en <code>/practica</code>.</figcaption>
+</figure>
+<p>Lee <code>LEEME.md</code>: dice qué puedes tocar, qué fallos puede haber, cómo se decide la gravedad y qué tiene que seguir funcionando.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Haz esto</th></tr></thead><tbody>
+<tr><td>Docker dice <code>Pool overlaps with other one</code></td><td>Otra red de tu equipo usa esas direcciones. Apaga los laboratorios que no uses con <code>docker compose down</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">2</span>Encuentra y demuestra los fallos</h2>
+<p>Entra en tu puesto y mira qué servicio tiene cada equipo:</p>
+<div class="cmd"><pre><code>docker compose exec auditor bash
+nmap -n -sV -p- web archivos datos</code></pre></div>
+<p>Después prueba cada servicio. Solo puedes leer:</p>
+<div class="tabla"><table><thead><tr><th>Servicio</th><th>Cómo se mira</th></tr></thead><tbody>
+<tr><td>Web</td><td>Hay una carpeta que no sale en la portada. Los nombres habituales se prueban con una lista corta, como la de abajo. Ábrela con <code>curl -L</code>.</td></tr>
+<tr><td>FTP</td><td><code>curl ftp://archivos/</code> entra sin cuenta y enseña la lista de ficheros. Con el nombre al final, descarga uno.</td></tr>
+<tr><td>Redis</td><td><code>printf 'KEYS *\r\nQUIT\r\n' | nc datos 6379</code> enseña los nombres de los datos. Con <code>GET nombre</code> en lugar de <code>KEYS *</code>, lees uno.</td></tr>
+</tbody></table></div>
+<div class="cmd"><pre><code>for n in admin ajustes antiguo backup copias descargas gestion interno panel privado temporal; do
+    echo "$n $(curl -s -o /dev/null -w '%{http_code}' http://web/$n/)"
+done</code></pre></div>
+<p>Apunta cada fallo en <code>hallazgos.json</code>, con el nombre que le da <code>LEEME.md</code>, el texto que empieza por <code>valdesol-</code> y su gravedad.</p>
+
+<h2 class="step"><span class="n">3</span>Mira si alguien lo ha usado ya</h2>
+<p>Sal de tu puesto con <code>exit</code> y mira el registro de la web:</p>
+<div class="cmd"><pre><code>docker compose exec web cat /var/log/nginx/access.log</code></pre></div>
+<p>Con lo que has visto en <a href="../temas/02-que-rastro-deja-cada-ataque.html#respuesta">Defensa 2</a>, busca qué dirección <b>consiguió</b> lo mismo que tú sin tener permiso. No es la tuya, que acaba en <code>.200</code>, ni la del puesto de administración. Escríbela en <code>ip_intruso</code>.</p>
+
+<h2 class="step"><span class="n">4</span>Cierra los fallos</h2>
+<p>Completa las tres partes de <code>arreglar.sh</code>, con lo de <a href="../temas/01-separar-redes-y-filtrar-conexiones.html">Defensa 1</a>. Los ficheros que vas a cambiar se pueden leer así:</p>
+<div class="cmd"><pre><code>docker compose exec web cat /etc/nginx/http.d/default.conf
+docker compose exec archivos cat /etc/vsftpd/vsftpd.conf</code></pre></div>
+<p>Edita el guion en tu equipo y pruébalo en equipos recién creados:</p>
+<div class="cmd"><pre><code>docker compose up -d --force-recreate web archivos datos
+docker compose exec web bash /practica/arreglar.sh web
+docker compose exec archivos bash /practica/arreglar.sh archivos
+docker compose exec datos bash /practica/arreglar.sh datos</code></pre></div>
+<p>No escribas direcciones en el guion: usa <code>$WEB</code> y <code>$ADMINISTRACION</code>, que ya vienen puestas. El corrector lo prueba en una red con otras direcciones.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td><code>nginx: [emerg]</code></td><td>Hay un error en su configuración, y dice en qué línea. Suele faltar un <code>;</code>.</td></tr>
+<tr><td>La web no cambia</td><td>¿Le has pedido a nginx que vuelva a leer su configuración?</td></tr>
+<tr><td><code>allow ;</code> en la configuración de nginx</td><td>La variable estaba vacía o entre comillas simples.</td></tr>
+<tr><td>La web ya no llega a la base de datos</td><td>Mira con <code>nft list ruleset</code> si la dirección de la regla es la de <code>web</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">5</span>Comprueba los dos lados</h2>
+<p>Repite desde tu puesto las pruebas del paso 2: ya no tienen que enseñar nada. La de Redis se quedará esperando; párala con <kbd>Ctrl</kbd>+<kbd>C</kbd>. Después comprueba lo que tiene que seguir funcionando:</p>
+<div class="cmd"><pre><code>docker compose exec auditor curl http://web/
+docker compose exec auditor curl -u turnos:CONTRASEÑA ftp://archivos/turnos.csv
+docker compose exec web bash -c "printf 'GET citas:hoy\r\nQUIT\r\n' | nc datos 6379"
+docker compose exec administracion curl -L http://web/CARPETA/</code></pre></div>
+<p>La contraseña está en <code>LEEME.md</code>. La última orden solo hace falta si tu web tiene una página de administración.</p>
+<p>El corrector marca fallo si:</p>
+<ul class="falla">
+<li>En <code>hallazgos.json</code> falta un fallo, sobra otro, o no coinciden la prueba, la gravedad o la dirección del intruso.</li>
+<li>Después de <code>arreglar.sh</code>, alguno de los fallos se puede seguir usando.</li>
+<li>Algo de lo que pide <code>LEEME.md</code> deja de funcionar, o falta algún fichero.</li>
+</ul>
+
+<h2 class="step"><span class="n">6</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u6-e1
+git commit -m "feat(ra3-u6-e1): auditoría de las oficinas"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u6-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u6-e1</code></pre></div>
+<p>Tardan menos de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas, en una red nueva. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u6-e1/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">7</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">8</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u6-e1 -m "RA3 u6-e1 resuelto"
+git push origin entrega-ra3-u6-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u6-e1 -m "RA3 u6-e1 resuelto"
+git push --force origin entrega-ra3-u6-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Defensa y auditoría final"><a href="../temas/03-ordenar-y-documentar-los-fallos.html">← Defensa 3 · Ordenar y documentar los fallos</a><a href="../index.html">06 · Defensa y auditoría final →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

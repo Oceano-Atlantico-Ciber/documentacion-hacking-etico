@@ -221,6 +221,16 @@
           ["E2 · Modificar una conversación y protegerla", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/ejercicios/e2.html"],
         ]],
       ]],
+      ["06 · Defensa y auditoría final", "03-redes-y-sistemas/06-defensa-y-auditoria-final/index.html", [
+        ["Temas", "03-redes-y-sistemas/06-defensa-y-auditoria-final/index.html#temas", [
+          ["Defensa 1 · Separar redes y filtrar conexiones", "03-redes-y-sistemas/06-defensa-y-auditoria-final/temas/01-separar-redes-y-filtrar-conexiones.html"],
+          ["Defensa 2 · Qué rastro deja cada ataque", "03-redes-y-sistemas/06-defensa-y-auditoria-final/temas/02-que-rastro-deja-cada-ataque.html"],
+          ["Defensa 3 · Ordenar y documentar los fallos", "03-redes-y-sistemas/06-defensa-y-auditoria-final/temas/03-ordenar-y-documentar-los-fallos.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/06-defensa-y-auditoria-final/index.html#ejercicios", [
+          ["E1 · Auditar y proteger una red completa", "03-redes-y-sistemas/06-defensa-y-auditoria-final/ejercicios/e1.html"],
+        ]],
+      ]],
       ["Entrega del RA3", "03-redes-y-sistemas/index.html#entrega"],
     ]],
     ["RA4 · Sistemas comprometidos", "04-sistemas-comprometidos/index.html"],

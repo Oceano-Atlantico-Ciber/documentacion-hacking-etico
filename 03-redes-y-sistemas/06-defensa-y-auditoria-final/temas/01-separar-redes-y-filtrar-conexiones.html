@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensa 1 · Separar redes y filtrar conexiones · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">06 · Defensa y auditoría final</a></nav>
+<header>
+<p class="eyebrow">RA3 · Defensa 1 de 3</p>
+<h1>Separar redes y filtrar conexiones</h1>
+<p class="lead">Muchos fallos no están en un programa, sino en que cualquiera puede llegar hasta él. La primera defensa es que cada equipo hable solo con quien lo necesita.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="separar">
+<h2>Separar la red en zonas</h2>
+<p>En una red plana todos los equipos se ven entre sí. Si alguien entra en uno, puede probar con todos los demás. Por eso se separa en zonas y se decide qué conexiones pasan de una a otra.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="El público llega a la web, la web llega a la base de datos y el público no llega a la base de datos">
+<defs><marker id="za" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="zaa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja" x="0" y="60" width="160" height="64" rx="8"/><text class="tit" x="80" y="87" text-anchor="middle">Cualquier equipo</text><text class="peq" x="80" y="107" text-anchor="middle">de la red</text><rect class="caja-acento" x="270" y="60" width="160" height="64" rx="8"/><text class="tit" x="350" y="87" text-anchor="middle">Web</text><text class="peq" x="350" y="107" text-anchor="middle">puerto 80</text><rect class="caja-ok" x="540" y="60" width="180" height="64" rx="8"/><text class="tit" x="630" y="87" text-anchor="middle">Base de datos</text><text class="peq" x="630" y="107" text-anchor="middle">puerto 5432</text><path class="linea-acento" d="M162 92H266" marker-end="url(#zaa)"/><path class="linea-acento" d="M432 92H536" marker-end="url(#zaa)"/><path class="linea-peligro discontinua" d="M80 126V168H630V128"/><text class="peq" x="355" y="160" text-anchor="middle">no hace falta: se corta</text>
+</svg>
+<figcaption>Solo la web necesita la base de datos.</figcaption>
+</figure>
+<p>Antes de cortar nada, escribe quién necesita hablar con quién. Lo que no esté en esa lista sobra:</p>
+<div class="tabla"><table><thead><tr><th>Quién</th><th>Con quién</th><th>Puerto</th></tr></thead><tbody>
+<tr><td>Cualquiera</td><td>Web</td><td>80</td></tr>
+<tr><td>Web</td><td>Base de datos</td><td>5432</td></tr>
+<tr><td>Puesto de administración</td><td>Página de informes de la web</td><td>80</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="cortafuegos">
+<h2>Filtrar con nftables</h2>
+<p>Un <b>cortafuegos</b> mira cada conexión y decide si pasa. En Linux se usa <code>nftables</code>, con la orden <code>nft</code>. Las reglas se escriben en un fichero. Este protege una base de datos que solo usa el equipo <code>10.20.30.15</code>:</p>
+<div class="cmd"><pre><code>table inet filtro {
+  chain entrada {
+    type filter hook input priority 0; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ip saddr 10.20.30.15 tcp dport 5432 accept
+  }
+}</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Línea</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>hook input … policy drop</code></td><td>Mira lo que entra en este equipo y, si ninguna regla lo permite, lo descarta.</td></tr>
+<tr><td><code>iif lo accept</code></td><td>Deja que el equipo hable consigo mismo.</td></tr>
+<tr><td><code>ct state established,related accept</code></td><td>Deja pasar las respuestas a lo que ha pedido este equipo.</td></tr>
+<tr><td><code>ip saddr … tcp dport … accept</code></td><td>Deja que esa dirección llegue a ese puerto.</td></tr>
+</tbody></table></div>
+<p>Se carga y se consulta así, como administrador:</p>
+<div class="cmd"><pre><code>nft -f reglas.nft
+nft list ruleset</code></pre></div>
+<p>Si te equivocas, <code>nft flush ruleset</code> quita todas las reglas. Dentro de un guion, las reglas se pueden escribir en el mismo fichero. Ahí bash cambia las variables por su valor:</p>
+<div class="cmd"><pre><code>nft -f - &lt;&lt;FIN
+table inet filtro {
+  …
+    ip saddr $CLIENTE tcp dport 5432 accept
+  …
+}
+FIN</code></pre></div>
+<p class="note">«Descartar» no contesta nada. Por eso, desde un equipo filtrado, la conexión no da error enseguida: se queda esperando. nmap lo llama <code>filtered</code>.</p>
+</section>
+
+<section class="seccion" id="servicio">
+<h2>Filtrar dentro del servicio</h2>
+<p>El cortafuegos ve direcciones y puertos, pero no páginas. Si en la misma web hay una parte pública y otra que no lo es, lo decide el servidor web. En nginx, cada <code>location</code> es una parte de la web:</p>
+<div class="cmd"><pre><code>location /informes/ {
+    allow 10.20.30.50;
+    deny all;
+}</code></pre></div>
+<p>Las reglas se miran en orden y gana la primera que coincide: esa dirección entra y el resto recibe un <code>403</code>. Con <code>deny all;</code> solo, no entra nadie.</p>
+<p>Otra línea que conviene conocer es <code>autoindex on;</code>. Hace que nginx enseñe la lista de ficheros de una carpeta. Al quitarla, la lista desaparece, pero <b>los ficheros se pueden seguir descargando</b> si alguien sabe su nombre. Lo que no es público necesita un <code>deny</code>.</p>
+<p>Los demás servicios tienen su propio fichero. En <code>vsftpd</code>, el servidor de FTP, está en <code>/etc/vsftpd/vsftpd.conf</code>:</p>
+<div class="tabla"><table><thead><tr><th>Línea</th><th>Qué decide</th></tr></thead><tbody>
+<tr><td><code>anonymous_enable</code></td><td>Si se puede entrar sin cuenta, con el nombre <code>anonymous</code>.</td></tr>
+<tr><td><code>local_enable</code></td><td>Si pueden entrar las cuentas del equipo.</td></tr>
+<tr><td><code>write_enable</code></td><td>Si se pueden subir y borrar ficheros.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="aplicar">
+<h2>Aplicar el cambio y comprobarlo</h2>
+<p>Un servicio lee su configuración al arrancar. Después de cambiarla, hay que pedirle que la lea otra vez:</p>
+<div class="cmd"><pre><code>nginx -t &amp;&amp; nginx -s reload      # comprueba el fichero y, si está bien, lo aplica
+pkill -HUP vsftpd                # vsftpd vuelve a leer el suyo</code></pre></div>
+<p>Para cambiar una línea desde un guion se usa <code>sed -i</code>. Esto cambia un texto por otro dentro de un fichero:</p>
+<div class="cmd"><pre><code>sed -i 's/write_enable=YES/write_enable=NO/' /etc/vsftpd/vsftpd.conf</code></pre></div>
+<p>Si en el cambio hay una variable, usa comillas dobles: <code>"s/antes/allow $CLIENTE;/"</code>. Con las simples, bash no la cambia por su valor.</p>
+<p>Un arreglo se comprueba siempre dos veces: desde donde <b>no</b> se debe poder entrar y desde donde <b>sí</b>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes escribir la lista de quién necesita hablar con quién.</li>
+<li>Sabes cargar unas reglas de nftables que solo dejan pasar a un equipo.</li>
+<li>Sabes por qué quitar <code>autoindex</code> no basta para proteger un fichero.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Defensa y auditoría final"><a href="../index.html">← 06 · Defensa y auditoría final</a><a href="../temas/02-que-rastro-deja-cada-ataque.html">Defensa 2 · Qué rastro deja cada ataque →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

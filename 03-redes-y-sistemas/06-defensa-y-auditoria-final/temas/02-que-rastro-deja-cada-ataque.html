@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensa 2 · Qué rastro deja cada ataque · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">06 · Defensa y auditoría final</a></nav>
+<header>
+<p class="eyebrow">RA3 · Defensa 2 de 3</p>
+<h1>Qué rastro deja cada ataque</h1>
+<p class="lead">Cada servicio apunta lo que le piden. Con ese registro se sabe si alguien ha encontrado el fallo antes que tú.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="linea">
+<h2>Leer una línea</h2>
+<p>nginx escribe una línea por petición en <code>/var/log/nginx/access.log</code>:</p>
+<div class="cmd"><pre><code>10.20.30.71 - - [12/Jan/2027:10:17:50 +0000] "GET /privado/lista.txt HTTP/1.1" 200 840 "-" "Mozilla/5.0"</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Parte</th><th>Qué es</th></tr></thead><tbody>
+<tr><td><code>10.20.30.71</code></td><td>Quién lo pide.</td></tr>
+<tr><td><code>12/Jan/2027:10:17:50</code></td><td>Cuándo.</td></tr>
+<tr><td><code>GET /privado/lista.txt</code></td><td>Qué pide.</td></tr>
+<tr><td><code>200</code></td><td>Qué le contesta la web.</td></tr>
+<tr><td><code>840</code></td><td>Cuántos bytes le envía.</td></tr>
+<tr><td><code>Mozilla/5.0</code></td><td>Con qué programa dice que entra. Se puede falsear.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="seccion" id="respuesta">
+<h2>La respuesta es lo importante</h2>
+<p>Pedir algo no es conseguirlo. El número de la respuesta dice si la web lo entregó:</p>
+<div class="tabla"><table><thead><tr><th>Número</th><th>Qué pasó</th></tr></thead><tbody>
+<tr><td><code>200</code></td><td>Lo entregó.</td></tr>
+<tr><td><code>301</code></td><td>Lo mandó a otra dirección, por ejemplo a la misma carpeta con <code>/</code> al final.</td></tr>
+<tr><td><code>403</code></td><td>Existe, pero no se lo dio.</td></tr>
+<tr><td><code>404</code></td><td>No existe.</td></tr>
+</tbody></table></div>
+<p>Con eso se distinguen tres historias:</p>
+<div class="tabla"><table><thead><tr><th>En el registro</th><th>Qué parece</th></tr></thead><tbody>
+<tr><td>Páginas normales, todas con <code>200</code></td><td>Una visita.</td></tr>
+<tr><td>Muchas rutas raras seguidas, todas con <code>404</code></td><td>Un tanteo: alguien ha probado nombres y no ha encontrado nada.</td></tr>
+<tr><td>Una ruta que no es pública, con <code>200</code></td><td>Una entrada: se ha llevado lo que había.</td></tr>
+</tbody></table></div>
+<p>El que más ruido hace no siempre es el que ha entrado.</p>
+</section>
+
+<section class="seccion" id="buscar">
+<h2>Buscar en el registro</h2>
+<p>Con <code>grep</code> te quedas con las líneas que llevan un texto, y con <code>awk</code>, con algunas columnas. Las columnas se separan por espacios: la dirección es la 1, la ruta la 7 y la respuesta la 9.</p>
+<div class="cmd"><pre><code>grep '/privado/' /var/log/nginx/access.log
+awk '{print $1, $7, $9}' /var/log/nginx/access.log
+awk '$9 == 200 {print $1, $7}' /var/log/nginx/access.log | sort | uniq -c</code></pre></div>
+<p>La última cuenta cuántas veces ha conseguido cada dirección cada página. Antes de acusar a nadie, quita a quien tenía permiso y <b>quítate a ti</b>: tus pruebas también están en el registro.</p>
+</section>
+
+<section class="seccion" id="otros">
+<h2>Qué deja cada ataque</h2>
+<div class="tabla"><table><thead><tr><th>Ataque</th><th>Dónde se ve</th></tr></thead><tbody>
+<tr><td>Escaneo con nmap</td><td>Muchas conexiones seguidas a puertos distintos. Lo ve el cortafuegos o un detector como Suricata; la web, solo si nmap le pregunta la versión.</td></tr>
+<tr><td>Descargar ficheros de la web</td><td>En el registro de la web, con un <code>200</code>.</td></tr>
+<tr><td>Entrar por FTP</td><td>En el de vsftpd, <code>/var/log/vsftpd.log</code>, con la cuenta, la dirección y el fichero.</td></tr>
+<tr><td>Leer una base de datos sin contraseña</td><td>Redis, por ejemplo, no apunta quién ha leído qué. No queda rastro.</td></tr>
+<tr><td>Ponerse en medio</td><td>Dos equipos con la misma dirección física en la tabla de ARP.</td></tr>
+</tbody></table></div>
+<p>Que no haya rastro no quiere decir que no haya pasado nada. Si un servicio no lo apunta, en el informe se escribe así: no se puede saber.</p>
+</section>
+
+<section class="seccion" id="proteger">
+<h2>Cuidar los registros</h2>
+<p>Quien entra como administrador puede borrar el registro de ese equipo. Por eso se envía una copia a otro equipo en el momento, como viste con Suricata en el primer bloque. También hace falta que todos los equipos tengan la misma hora, para poder ordenar lo que pasó.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes distinguir un tanteo de una entrada.</li>
+<li>Sabes sacar de un registro qué direcciones han conseguido una página.</li>
+<li>Sabes qué escribir cuando un servicio no deja rastro.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Defensa y auditoría final"><a href="../temas/01-separar-redes-y-filtrar-conexiones.html">← Defensa 1 · Separar redes y filtrar conexiones</a><a href="../temas/03-ordenar-y-documentar-los-fallos.html">Defensa 3 · Ordenar y documentar los fallos →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
