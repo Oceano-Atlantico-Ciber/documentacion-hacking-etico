@@ -1,0 +1,15 @@
+{
+  "resumen": "",
+  "hallazgos": [
+    {
+      "sistema": "",
+      "vulnerabilidad": "",
+      "evidencia": "",
+      "probabilidad": "",
+      "impacto": "",
+      "riesgo": "",
+      "medida": ""
+    }
+  ],
+  "sistemas_sin_hallazgos": []
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría inalámbrica 3 · El informe de auditoría · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">04 · Otras redes inalámbricas e informe</a></nav>
+<header>
+<p class="eyebrow">RA2 · Auditoría inalámbrica 3 de 3 · Criterio g</p>
+<h1>El informe de auditoría</h1>
+<p class="lead">El cliente no paga por el ataque, sino por saber qué le pasa y qué arreglar primero. Eso se lo dice el informe.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="partes">
+<h2>Quién lo lee y qué lleva</h2>
+<p>Un informe tiene dos tipos de lectores: la <b>dirección</b>, que decide y paga, y el <b>equipo técnico</b>, que lo arregla. Por eso va de lo general al detalle:</p>
+<div class="tabla"><table><thead><tr><th>Parte</th><th>Para quién</th><th>Qué cuenta</th></tr></thead><tbody>
+<tr><td><b>Resumen</b></td><td>Dirección</td><td>Qué se revisó, qué es lo más grave y qué hay que hacer ya. Sin palabras técnicas.</td></tr>
+<tr><td><b>Alcance</b></td><td>Todos</td><td>Qué sistemas se autorizó a revisar y cuáles no.</td></tr>
+<tr><td><b>Hallazgos</b></td><td>Equipo técnico</td><td>Una ficha por cada fallo, del más grave al menos grave.</td></tr>
+<tr><td><b>Sin hallazgos</b></td><td>Todos</td><td>Lo que se revisó y está bien. Si no lo dices, parece que se te olvidó.</td></tr>
+</tbody></table></div>
+<p>El alcance manda también aquí. Si durante la prueba oyes un sistema de un vecino, no lo pongas en el informe de tu cliente: no es suyo y no tenías permiso para revisarlo.</p>
+</section>
+
+<section class="seccion" id="hallazgo">
+<h2>La ficha de un hallazgo</h2>
+<p>Ya escribiste fichas en <a href="../../../01-hacking-etico/02-vulnerabilidades/temas/04-documentar-una-vulnerabilidad.html">el RA1</a>. Estas son para sistemas inalámbricos y responden a cinco preguntas. En la práctica, el riesgo ocupa tres campos: probabilidad, impacto y el riesgo que resulta.</p>
+<div class="tabla"><table><thead><tr><th>Campo</th><th>Pregunta</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td>Sistema</td><td>¿Dónde está?</td><td>Cerradura de la farmacia</td></tr>
+<tr><td>Vulnerabilidad</td><td>¿Qué falla?</td><td>Acepta a cualquier móvil</td></tr>
+<tr><td>Evidencia</td><td>¿Cómo lo sabes?</td><td>La línea de la prueba que lo demuestra</td></tr>
+<tr><td>Riesgo</td><td>¿Cuánto importa?</td><td>Alto: se abre desde la calle y hay medicamentos</td></tr>
+<tr><td>Medida</td><td>¿Qué hay que hacer?</td><td>Pedir un código al emparejar</td></tr>
+</tbody></table></div>
+<p>La <b>evidencia</b> es lo que demuestra el fallo. Que un aparato use Bluetooth no es una evidencia; que un móvil desconocido se haya emparejado, sí. Si no puedes demostrarlo, no es un hallazgo.</p>
+</section>
+
+<section class="seccion" id="riesgo">
+<h2>Calcular el riesgo</h2>
+<p>El riesgo junta dos cosas: la <b>probabilidad</b> de que alguien lo ataque y el <b>impacto</b>, es decir, el daño que haría. En radio, la probabilidad depende mucho de <b>desde dónde se puede atacar</b>: no es lo mismo desde la calle que desde un quirófano.</p>
+<div class="tabla"><table><thead><tr><th></th><th>Impacto bajo</th><th>Impacto medio</th><th>Impacto alto</th></tr></thead><tbody>
+<tr><td><b>Probabilidad alta</b></td><td>Medio</td><td>Alto</td><td>Alto</td></tr>
+<tr><td><b>Probabilidad media</b></td><td>Bajo</td><td>Medio</td><td>Alto</td></tr>
+<tr><td><b>Probabilidad baja</b></td><td>Bajo</td><td>Bajo</td><td>Medio</td></tr>
+</tbody></table></div>
+<p>Con un criterio escrito, dos personas llegan al mismo resultado. En el RA1 usaste CVSS, que puntúa el fallo en general. Esta tabla tiene en cuenta además el sitio: el mismo teclado puede ser un riesgo alto en recepción y bajo en un almacén.</p>
+</section>
+
+<section class="seccion" id="resumen">
+<h2>Un resumen que se entiende</h2>
+<p>Compara dos formas de contar lo mismo:</p>
+<div class="tabla"><table><thead><tr><th>No se entiende</th><th>Se entiende</th></tr></thead><tbody>
+<tr><td>«La cerradura BLE usa <i>Just Works</i>, sin protección MITM.»</td><td>«Cualquiera puede abrir la farmacia con su móvil desde la calle. Hay que arreglarlo esta semana.»</td></tr>
+</tbody></table></div>
+<p>Antes de darlo por bueno, comprueba que tu resumen dice:</p>
+<ul>
+<li>qué se ha revisado y cuántos problemas hay;</li>
+<li>cuál es el más grave y <b>qué podría pasar</b>;</li>
+<li>qué hay que hacer primero.</li>
+</ul>
+<p>Una IA puede ayudarte a hacerlo más claro, pero no le des datos reales de un cliente y repasa cada frase: el informe lo firmas tú.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué parte del informe lee la dirección y cuál el equipo técnico.</li>
+<li>Sabes si una nota es una evidencia o no.</li>
+<li>Sabes sacar el riesgo de una tabla de probabilidad e impacto.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Otras redes inalámbricas e informe"><a href="02-tarjetas-mandos-y-otras-radios.html">← Auditoría inalámbrica 2 · Tarjetas, mandos y otras radios</a><a href="../ejercicios/e1.html">E1 · Escribir el informe de una auditoría inalámbrica →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

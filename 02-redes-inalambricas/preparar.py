@@ -23,8 +23,8 @@ from typing import Callable, Mapping
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra2"
-UNIDADES = {"u1": "01-como-funciona-una-wifi", "u2": "02-atacar-y-proteger-una-wifi", "u3": "03-detectar-ataques"}
-EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1")
+UNIDADES = {"u1": "01-como-funciona-una-wifi", "u2": "02-atacar-y-proteger-una-wifi", "u3": "03-detectar-ataques", "u4": "04-otras-redes-e-informe"}
+EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1", "u4-e1")
 LABORATORIO = AQUI / "laboratorio"  # la Wi-Fi simulada, común a todas las prácticas
 
 
@@ -199,7 +199,81 @@ def u3_e1(usuario: str) -> Mapping[str, str]:
     }
 
 
-ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1}
+# --- U4 · Otras redes e informe -------------------------------------------------------------------
+
+# Cada sistema: qué es, la línea que demuestra el fallo, la misma línea cuando está bien, el fallo y su medida,
+# y lo que puede pasar, según el impacto.
+SISTEMAS = {
+    "wifi-de-consultas": ("Red Wi-Fi de los ordenadores de consulta",
+        "Prueba de contraseña: encontrada con un diccionario en 40 segundos", "Prueba de contraseña: la red solo acepta WPA3, la captura no sirve",
+        "contrasena_wifi_debil", "contrasena_larga_y_wpa3",
+        {"alto": "se pueden abrir historias clínicas", "medio": "se puede dejar sin servicio la cita previa"}),
+    "pulsometros": ("Pulsómetros Bluetooth de las habitaciones",
+        "Emparejamiento: acepta un móvil desconocido sin pedir nada", "Emparejamiento: pide el código de seis cifras de la pantalla",
+        "emparejamiento_sin_comprobar", "pedir_codigo_al_emparejar",
+        {"alto": "se puede cambiar el pulso que ve enfermería", "bajo": "se puede apagar la luz de la pantalla"}),
+    "tarjetas-de-acceso": ("Tarjetas sin contacto para abrir puertas",
+        "Lectura: la tarjeta manda siempre el mismo número y la puerta no comprueba nada más", "Lectura: la puerta pide a la tarjeta que responda con su clave, distinta cada vez",
+        "identificador_clonable", "tarjetas_con_cifrado",
+        {"alto": "se puede entrar en el archivo de historias clínicas", "medio": "se puede entrar en el almacén de limpieza, que está cerrado"}),
+    "barrera-del-aparcamiento": ("Mando a distancia de la barrera",
+        "Dos pulsaciones seguidas: la señal es idéntica, y al repetirla se abre", "Dos pulsaciones seguidas: la señal cambia, y al repetirla no se abre",
+        "orden_repetible", "mando_con_codigo_variable",
+        {"medio": "se puede entrar en un aparcamiento cerrado", "bajo": "se puede aparcar en una plaza reservada"}),
+    "sensores-de-temperatura": ("Sensores Zigbee",
+        "Unión de un sensor nuevo: con la clave de fábrica, que es pública, se ha leído la clave de la red", "Unión de un sensor nuevo: usa su propio código de instalación, y la clave de la red no se puede leer",
+        "clave_de_fabrica", "clave_propia_por_aparato",
+        {"alto": "se puede falsear la temperatura de la nevera de vacunas", "bajo": "se puede cambiar la temperatura que enseña la cafetería del personal"}),
+    "teclados-de-recepcion": ("Teclados inalámbricos",
+        "Escucha de la radio: se lee lo que se teclea", "Escucha de la radio: solo se oyen datos cifrados",
+        "pulsaciones_sin_cifrar", "teclados_cifrados",
+        {"alto": "se pueden leer los datos de los pacientes que se registran", "bajo": "se puede leer el menú del día que se escribe para la pantalla"}),
+    "buscapersonas": ("Buscapersonas del personal",
+        "Escucha de la radio: los avisos se leen tal cual", "Escucha de la radio: los avisos van cifrados",
+        "mensajes_sin_cifrar", "avisos_sin_datos_o_cifrados",
+        {"alto": "los avisos llevan el nombre y el diagnóstico del paciente", "bajo": "los avisos solo dicen que ha llegado un paquete"}),
+}
+LUGARES = {"alta": ("la acera de enfrente", "la parada de autobús de la calle"), "media": ("la sala de espera", "el vestíbulo de entrada"),
+           "baja": ("el pasillo de quirófanos, solo para personal", "el cuarto de instalaciones, solo para personal")}
+RIESGO = {("alta", "bajo"): "medio", ("alta", "medio"): "alto", ("alta", "alto"): "alto",
+          ("media", "bajo"): "bajo", ("media", "medio"): "medio", ("media", "alto"): "alto",
+          ("baja", "bajo"): "bajo", ("baja", "medio"): "bajo", ("baja", "alto"): "medio"}
+
+
+def u4_e1_sistemas(usuario: str) -> list[dict]:
+    """Siete sistemas: cuatro con un fallo, dos que están bien y uno, también con un fallo, que no es del hospital."""
+    azar = _azar(usuario, "u4-e1")
+    while True:
+        nombres = azar.sample(list(SISTEMAS), len(SISTEMAS))
+        sistemas = []
+        for i, nombre in enumerate(nombres):
+            que, falla, bien, vulnerabilidad, medida, consecuencias = SISTEMAS[nombre]
+            probabilidad, impacto = azar.choice(list(LUGARES)), azar.choice(list(consecuencias))
+            sistemas.append({"sistema": nombre, "que": que, "vulnerable": i not in (4, 5), "en_alcance": i != 6,
+                             "evidencia": bien if i in (4, 5) else falla, "lugar": azar.choice(LUGARES[probabilidad]),
+                             "consecuencia": consecuencias[impacto], "vulnerabilidad": vulnerabilidad, "medida": medida,
+                             "probabilidad": probabilidad, "impacto": impacto, "riesgo": RIESGO[probabilidad, impacto]})
+        if {s["riesgo"] for s in sistemas[:4]} == {"alto", "medio", "bajo"}:  # que haya algo que ordenar
+            return sorted(sistemas, key=lambda s: s["sistema"])
+
+
+def u4_e1_evidencia(s: dict) -> str:
+    dueno = "Hospital Valdesol" if s["en_alcance"] else "Clínica dental Sonrisas, en el edificio de al lado"
+    si = "Si alguien lo ataca" if s["vulnerable"] else "Si alguien consiguiera atacarlo"
+    return (f"Sistema: {s['que']}\nDueño: {dueno}\nHasta dónde llega la señal: se recibe desde {s['lugar']}\n"
+            f"{s['evidencia']}\n{si}: {s['consecuencia']}\n")
+
+
+def u4_e1(usuario: str) -> Mapping[str, str]:
+    sistemas = u4_e1_sistemas(usuario)
+    return {
+        **_copiar("u4-e1", ".gitattributes", ".gitignore", "informe.json", "catalogo.json", "ver_informe.py"),
+        "LEEME.md": _leer("u4-e1", "LEEME.md").format(alcance="\n".join(f"- `{s['sistema']}`" for s in sistemas if s["en_alcance"])),
+        **{f"evidencias/{s['sistema']}.txt": u4_e1_evidencia(s) for s in sistemas},
+    }
+
+
+ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1}
 
 
 # --- Aplicación en el repositorio del alumno ------------------------------------------------------

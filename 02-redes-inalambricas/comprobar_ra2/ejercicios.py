@@ -7,6 +7,7 @@ cuando lo entregado no permite seguir. Lo esperado sale de las redes de cada alu
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from typing import Callable, Iterator
 
@@ -23,7 +24,7 @@ def _json(c: Caso, nombre: str) -> dict:
     try:
         datos = json.loads(c.leer(nombre))
     except json.JSONDecodeError as e:
-        raise Fallo(f"{nombre} no es JSON válido (línea {e.lineno}): {e.msg}")
+        raise Fallo(f"{nombre} no es JSON válido (línea {e.lineno}): {e.msg}. Revisa las comas y las comillas, y que cada texto vaya en una sola línea")
     if not isinstance(datos, dict):
         raise Fallo(f"{nombre} tiene que ser un objeto JSON, como la plantilla")
     return datos
@@ -178,4 +179,67 @@ def u3_e1(c: Caso) -> Iterator[str]:
         yield from alertas_mal(obtenido, tramas, autorizados, "detector.py, con noche.jsonl")
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1}
+# --- U4 · Otras redes e informe -------------------------------------------------------------------
+
+PALABRAS_RESUMEN = (40, 120)
+TECNICAS = ("aes", "wpa", "wpa2", "wpa3", "psk", "pmf", "bssid", "ssid", "mac", "zigbee", "rfid", "nfc", "ble", "handshake", "hash", "trama",
+            "tramas", "diccionario", "emparejamiento", "emparejar", "cifrado", "cifrada", "cifrados", "cifradas", "cifrar")
+
+
+PISTAS = {
+    "vulnerabilidad": "Copia de catalogo.json el nombre del fallo más concreto",
+    "probabilidad": "Mira la tabla de LEEME.md y escríbelo en minúsculas",
+    "impacto": "Mira la tabla de LEEME.md, usa solo la última línea de la nota y escríbelo en minúsculas",
+    "medida": "Busca en catalogo.json la que quita la causa del fallo",
+}
+
+
+def _palabras(texto: str) -> list[str]:
+    return re.findall(r"\w+", texto.lower())
+
+
+def u4_e1(c: Caso) -> Iterator[str]:
+    informe = _json(c, "informe.json")
+    resumen, hallazgos, bien = (informe.get(k) for k in ("resumen", "hallazgos", "sistemas_sin_hallazgos"))
+    if not isinstance(resumen, str) or not isinstance(hallazgos, list) or not isinstance(bien, list) \
+            or any(not isinstance(h, dict) for h in hallazgos):
+        raise Fallo("informe.json no sigue la plantilla: «resumen» es un texto, y «hallazgos» y «sistemas_sin_hallazgos», listas")
+    minimo, maximo = PALABRAS_RESUMEN
+    if not minimo <= (n := len(_palabras(resumen))) <= maximo:
+        yield f"resumen: tiene {n} palabras, y tiene que tener entre {minimo} y {maximo}"
+    if usadas := sorted(set(_palabras(resumen)) & set(TECNICAS)):
+        yield f"resumen: lo lee la dirección, así que explica sin usarlas estas palabras técnicas: {', '.join(usadas)}"
+    sistemas = {s["sistema"]: s for s in p.u4_e1_sistemas(c.usuario)}
+    dichos = [str(h.get("sistema")) for h in hallazgos] + [str(s) for s in bien]
+    for nombre in sorted(set(dichos)):
+        if nombre not in sistemas:
+            yield f"«{nombre}» no es ninguno de los sistemas de LEEME.md" if nombre else "hallazgos: hay una ficha sin rellenar"
+        elif not sistemas[nombre]["en_alcance"]:
+            yield f"{nombre}: no es del hospital, así que no puede salir en el informe"
+        elif dichos.count(nombre) > 1:
+            yield f"{nombre}: sale más de una vez"
+    if faltan := [n for n, s in sistemas.items() if s["en_alcance"] and n not in dichos]:
+        yield f"faltan en el informe: {', '.join(faltan)}"
+    for h in hallazgos:
+        s = sistemas.get(str(h.get("sistema")))
+        if s is None or not s["en_alcance"]:
+            continue
+        if not s["vulnerable"]:
+            yield f"{s['sistema']}: la evidencia no demuestra ningún fallo"
+            continue
+        if _palabras(str(h.get("evidencia"))) != _palabras(s["evidencia"]):
+            yield f"{s['sistema']}: «evidencia» no es la línea que demuestra el fallo, copiada entera"
+        for campo in ("vulnerabilidad", "probabilidad", "impacto", "medida"):
+            if h.get(campo) != s[campo]:
+                yield f"{s['sistema']}: «{campo}» no es lo que toca. {PISTAS[campo]}"
+        if h.get("riesgo") != p.RIESGO.get((str(h.get("probabilidad")), str(h.get("impacto")))):
+            yield f"{s['sistema']}: «riesgo» no es el que sale en la tabla con esa probabilidad y ese impacto"
+    for nombre in bien:
+        if (s := sistemas.get(str(nombre))) and s["en_alcance"] and s["vulnerable"]:
+            yield f"{nombre}: la evidencia demuestra un fallo, así que es un hallazgo"
+    orden = [("alto", "medio", "bajo").index(h["riesgo"]) for h in hallazgos if h.get("riesgo") in ("alto", "medio", "bajo")]
+    if orden != sorted(orden):
+        yield "hallazgos: van primero los de riesgo alto, después los de medio y al final los de bajo"
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1}

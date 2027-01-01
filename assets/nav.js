@@ -166,21 +166,17 @@
           ["E1 · Programar un detector de ataques Wi-Fi", "02-redes-inalambricas/03-detectar-ataques/ejercicios/e1.html"],
         ]],
       ]],
-      ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
-      ["Material de consulta", "02-redes-inalambricas/index.html#material", [
-        ["Guía del laboratorio", "02-redes-inalambricas/temas/guia-laboratorio.html"],
-        ["Temas", "02-redes-inalambricas/index.html#temas", [
-          ["Tema 1 · Cómo funciona y cómo se protege una Wi-Fi", "02-redes-inalambricas/temas/01-wifi-funciona-y-se-protege.html"],
-          ["Tema 2 · Qué ve y hace un atacante", "02-redes-inalambricas/temas/02-atacante-y-deteccion.html"],
-          ["Tema 3 · Otros inalámbricos e informe", "02-redes-inalambricas/temas/03-otros-inalambricos-e-informe.html"],
+      ["04 · Otras redes inalámbricas e informe", "02-redes-inalambricas/04-otras-redes-e-informe/index.html", [
+        ["Temas", "02-redes-inalambricas/04-otras-redes-e-informe/index.html#temas", [
+          ["Auditoría inalámbrica 1 · Bluetooth, Zigbee y Matter", "02-redes-inalambricas/04-otras-redes-e-informe/temas/01-bluetooth-zigbee-y-matter.html"],
+          ["Auditoría inalámbrica 2 · Tarjetas, mandos y otras radios", "02-redes-inalambricas/04-otras-redes-e-informe/temas/02-tarjetas-mandos-y-otras-radios.html"],
+          ["Auditoría inalámbrica 3 · El informe de auditoría", "02-redes-inalambricas/04-otras-redes-e-informe/temas/03-el-informe-de-auditoria.html"],
         ]],
-        ["Prácticas", "02-redes-inalambricas/ejercicios/index.html", [
-          ["P1 · Modos de la tarjeta y reconocimiento", "02-redes-inalambricas/ejercicios/p1.html"],
-          ["P2 · Acceso a red vulnerable", "02-redes-inalambricas/ejercicios/p2.html"],
-          ["P3 · Equipo azul con nzyme", "02-redes-inalambricas/ejercicios/p3.html"],
-          ["P4 · Informe de auditoría", "02-redes-inalambricas/ejercicios/p4.html"],
+        ["Ejercicios", "02-redes-inalambricas/04-otras-redes-e-informe/index.html#ejercicios", [
+          ["E1 · Escribir el informe de una auditoría inalámbrica", "02-redes-inalambricas/04-otras-redes-e-informe/ejercicios/e1.html"],
         ]],
       ]],
+      ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
     ]],
     ["RA3 · Redes y sistemas", "03-redes-y-sistemas/index.html"],
     ["RA4 · Sistemas comprometidos", "04-sistemas-comprometidos/index.html"],

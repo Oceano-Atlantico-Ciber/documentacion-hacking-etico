@@ -1,0 +1,23 @@
+{
+  "vulnerabilidades": {
+    "contrasena_wifi_debil": "La contraseña de la Wi-Fi está en un diccionario.",
+    "emparejamiento_sin_comprobar": "El aparato Bluetooth acepta a cualquiera, sin pedir un código.",
+    "identificador_clonable": "La tarjeta solo manda un número fijo, que se puede copiar en otra.",
+    "orden_repetible": "El mando manda siempre la misma orden, que se puede grabar y repetir.",
+    "clave_de_fabrica": "La red de sensores usa una clave conocida, la que trae de fábrica.",
+    "pulsaciones_sin_cifrar": "El teclado manda las teclas sin cifrar.",
+    "mensajes_sin_cifrar": "Los avisos viajan sin cifrar y cualquiera puede leerlos."
+  },
+  "medidas": {
+    "contrasena_larga_y_wpa3": "Poner una contraseña larga y al azar, y pasar la red a WPA3.",
+    "ocultar_nombre_red": "Dejar de anunciar el nombre de la red.",
+    "pedir_codigo_al_emparejar": "Exigir un código al emparejar y rechazar a los desconocidos.",
+    "tarjetas_con_cifrado": "Cambiar a tarjetas que demuestran quiénes son con una clave.",
+    "filtrar_direcciones_mac": "Aceptar solo una lista de direcciones MAC.",
+    "mando_con_codigo_variable": "Cambiar a mandos con un código distinto en cada pulsación.",
+    "clave_propia_por_aparato": "Dar a cada sensor su propia clave al instalarlo.",
+    "cambiar_de_canal": "Mover el sistema a otro canal de radio.",
+    "teclados_cifrados": "Cambiar a teclados con cable o con cifrado.",
+    "avisos_sin_datos_o_cifrados": "Cifrar los avisos, o no mandar en ellos datos delicados."
+  }
+}
