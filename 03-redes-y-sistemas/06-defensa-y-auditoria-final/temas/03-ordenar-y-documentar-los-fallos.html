@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensa 3 · Ordenar y documentar los fallos · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">06 · Defensa y auditoría final</a></nav>
+<header>
+<p class="eyebrow">RA3 · Defensa 3 de 3</p>
+<h1>Ordenar y documentar los fallos</h1>
+<p class="lead">El hospital no compra una lista de órdenes: necesita saber qué le puede pasar, qué arreglar primero y cómo saber que está arreglado.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="hallazgo">
+<h2>Qué lleva un hallazgo</h2>
+<p>Un <b>hallazgo</b> es un fallo demostrado. Se escribe uno por cada fallo y equipo:</p>
+<div class="tabla"><table><thead><tr><th>Parte</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td>Dónde</td><td>El servidor de impresión, <code>10.20.30.61</code>.</td></tr>
+<tr><td>Qué pasa</td><td>Su página de configuración se abre sin contraseña.</td></tr>
+<tr><td>Prueba</td><td>El nombre del modelo, que solo se ve dentro de esa página.</td></tr>
+<tr><td>Gravedad</td><td>Baja: deja ver datos técnicos.</td></tr>
+<tr><td>Arreglo</td><td>Permitir esa página solo desde el puesto de administración.</td></tr>
+</tbody></table></div>
+<p>La prueba tiene que bastar para que otra persona lo crea, y nada más. Con una línea es suficiente: no te lleves el fichero entero de pacientes para demostrar que se podía.</p>
+</section>
+
+<section class="seccion" id="gravedad">
+<h2>Decidir la gravedad</h2>
+<p>La gravedad sale de lo que se puede hacer con el fallo, no de lo difícil que fue encontrarlo. En este bloque se usa una regla sencilla, según los datos que deja ver:</p>
+<div class="tabla"><table><thead><tr><th>Gravedad</th><th>Qué deja ver</th></tr></thead><tbody>
+<tr><td><b>Alta</b></td><td>Datos de pacientes o contraseñas.</td></tr>
+<tr><td><b>Media</b></td><td>Datos del personal, como teléfonos o turnos.</td></tr>
+<tr><td><b>Baja</b></td><td>Datos técnicos, como versiones o espacio en disco.</td></tr>
+</tbody></table></div>
+<p>Dos equipos con el mismo fallo pueden tener distinta gravedad. Un FTP abierto con el menú de la cafetería no es lo mismo que uno con historias clínicas.</p>
+</section>
+
+<section class="seccion" id="orden">
+<h2>Qué se arregla primero</h2>
+<p>Primero lo más grave. Y antes que nada, lo que <b>ya se ha usado</b>: ahí no solo hay que cerrar el fallo, también hay que avisar al hospital de qué datos han salido.</p>
+<div class="flow"><span>Ya lo han usado</span><i>→</i><span>Gravedad alta</span><i>→</i><span>Media</span><i>→</i><span>Baja</span></div>
+<p>Si lo que se ha visto es una contraseña, cerrar el fallo no basta: hay que cambiarla. Si son datos de personas, el hospital tiene obligaciones con la protección de datos, así que se avisa a la persona de contacto en cuanto se descubre, sin esperar al informe.</p>
+</section>
+
+<section class="seccion" id="cerrar">
+<h2>Cuándo está cerrado</h2>
+<p>Un hallazgo se cierra cuando se cumplen las dos cosas:</p>
+<ul>
+<li><b>Repites la prueba y ya no funciona.</b> La misma, desde el mismo sitio, y también las parecidas: si has quitado la lista de una carpeta, pide el fichero por su nombre.</li>
+<li><b>El trabajo sigue.</b> Quien usaba ese servicio lo puede seguir usando.</li>
+</ul>
+<p>Apagar el servidor cierra todos los fallos, pero no es un arreglo.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes escribir un hallazgo con una prueba que no se lleva datos de más.</li>
+<li>Sabes decidir su gravedad por lo que deja ver.</li>
+<li>Sabes qué dos cosas hay que comprobar para darlo por cerrado.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Defensa y auditoría final"><a href="../temas/02-que-rastro-deja-cada-ataque.html">← Defensa 2 · Qué rastro deja cada ataque</a><a href="../ejercicios/e1.html">E1 · Auditar y proteger una red completa →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

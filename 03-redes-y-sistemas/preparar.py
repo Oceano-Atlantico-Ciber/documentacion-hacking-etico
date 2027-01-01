@@ -25,8 +25,8 @@ from urllib.parse import urlencode
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra3"
 UNIDADES = {"u1": "01-linux-y-redes", "u2": "02-reconocimiento-e-ingenieria-social", "u3": "03-escaneo-e-inventario",
-            "u4": "04-interceptar-y-modificar-trafico"}
-EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1", "u4-e1", "u4-e2")
+            "u4": "04-interceptar-y-modificar-trafico", "u6": "06-defensa-y-auditoria-final"}
+EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1", "u4-e1", "u4-e2", "u6-e1")
 LABORATORIO = AQUI / "laboratorio"  # los equipos del hospital, uno por carpeta
 
 
@@ -349,11 +349,63 @@ def u4_e2(usuario: str) -> Mapping[str, str]:
             **_rellenar("u4-e2", u4_e2_cambios(usuario), "LEEME.md", "modificar.py"), **_equipos(empleado=None, web=None, intermediario=None)}
 
 
+# --- U6 · Defensa y auditoría final ---------------------------------------------------------------
+
+# Lo que puede haber en cada sitio, según la gravedad de que alguien lo lea.
+CONTENIDOS = {
+    "alta": (("Pacientes ingresados", "Adela Ruiz, habitacion 204", "Tomas Gil, habitacion 311"), ("Pruebas pendientes de pacientes", "Julia Mora, analitica", "Pedro Sanz, radiografia"),
+             ("Claves de la aplicacion", "usuario: citas", "clave: Invierno-2026")),
+    "media": (("Telefonos del personal", "Nuria, extension 4410", "Hugo, extension 4417"), ("Turnos del personal", "Nuria, lunes de noche", "Hugo, martes de tarde")),
+    "baja": (("Estado del equipo", "Espacio usado: 41 %", "Ultimo arranque: domingo"), ("Programas instalados", "nginx 1.28", "redis 8.0")),
+}
+
+
+def u6_e1_red(azar: random.Random, prefijo: str) -> dict:
+    """Tres equipos con un fallo cada uno, y el registro de la web, donde alguien ya ha usado el suyo."""
+    equipos = ("web", "archivos", "datos")
+    gravedad = dict(zip(equipos, azar.choice((("alta", "media", "baja"), ("media", "alta", "baja"), ("baja", "alta", "media"), ("media", "baja", "alta"), ("alta", "baja", "media"), ("alta", "alta", "media")))))
+    pruebas = {e: f"valdesol-{azar.getrandbits(48):012x}" for e in equipos}
+    textos = {e: azar.choice(CONTENIDOS[gravedad[e]]) for e in equipos}
+    fallo_web = azar.choice(("listado-abierto", "gestion-abierta"))
+    carpeta = azar.choice(("copias", "antiguo", "descargas", "temporal") if fallo_web == "listado-abierto" else ("gestion", "panel", "interno", "ajustes"))
+    fichero = azar.choice(("volcado.txt", "copia.txt", "datos.txt"))
+    numeros = azar.sample(range(5, 45), 3)
+    intruso, curioso, *vecinos = (f"{prefijo}.{n}" for n in azar.sample(range(60, 190), 5))
+    ruta = f"/{carpeta}/" + (fichero if fallo_web == "listado-abierto" else "")
+    visitas = [(v, r, 200) for v in vecinos for r in ("/", "/horarios.html")] + [(curioso, r, 404) for r in ("/admin/", "/backup/", "/login", "/.env", "/copia.zip", "/wp-login.php")]
+    visitas += [(f"{prefijo}.50", "/", 200)] + ([(f"{prefijo}.50", ruta, 200)] * 3 if fallo_web == "gestion-abierta" else [(curioso, f"/{carpeta}.zip", 404)])
+    azar.shuffle(visitas)
+    suyas = [(intruso, r, e) for r, e in (("/", 200), (f"/{carpeta}", 301), (f"/{carpeta}/", 200), (ruta, 200))]
+    i = azar.randint(3, len(visitas) - 2)
+    hora, registro = azar.randint(8, 18) * 3600, []
+    for ip, r, estado in visitas[:i] + suyas + visitas[i:]:
+        hora += azar.randint(5, 300)
+        registro.append(f'{ip} - - [14/Dec/2026:{hora // 3600:02}:{hora // 60 % 60:02}:{hora % 60:02} +0000] "GET {r} HTTP/1.1" {estado} @BYTES@ "-" "Mozilla/5.0"')
+    return {"numeros": dict(zip(equipos, numeros)), "gravedad": gravedad, "pruebas": pruebas, "fallo_web": fallo_web, "carpeta": carpeta, "fichero_web": fichero,
+            "fichero_ftp": azar.choice(("LEEME.txt", "listado.txt", "notas.txt")), "clave_redis": azar.choice(("informe:diario", "resumen:semana", "copia:noche")),
+            "clave_ftp": f"{azar.choice(PALABRAS_CLAVE)}-{azar.randint(1000, 9999)}", "intruso": intruso, "registro": registro,
+            "contenidos": {e: "\n".join((*textos[e], pruebas[e])) + "\n" for e in equipos}}
+
+
+def u6_e1_datos(red: dict) -> dict:
+    """Lo que necesitan los equipos, sin las respuestas apuntadas."""
+    return {k: red[k] for k in ("fallo_web", "carpeta", "fichero_web", "fichero_ftp", "clave_redis", "clave_ftp", "registro", "contenidos")}
+
+
+def u6_e1(usuario: str) -> Mapping[str, str]:
+    azar = _azar(usuario, "u6-e1")
+    prefijo = prefijo_red(azar)
+    red = u6_e1_red(azar, prefijo)
+    cambios = {"PREFIJO": prefijo, "CLAVE_FTP": red["clave_ftp"], **{f"N_{e.upper()}": str(n) for e, n in red["numeros"].items()}}
+    return {**_copiar("u6-e1", ".gitattributes", "hallazgos.json", "arreglar.sh"), **_rellenar("u6-e1", cambios, "docker-compose.yml", "LEEME.md"),
+            **_equipos(auditor=None, oficinas=u6_e1_datos(red))}
+
+
 def _json(datos: object) -> str:
     return json.dumps(datos, ensure_ascii=False, indent=2) + "\n"
 
 
-ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2}
+ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2, "u6-e1": u6_e1}
 
 
 # --- Aplicación en el repositorio del alumno ------------------------------------------------------

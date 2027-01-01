@@ -1,0 +1,52 @@
+name: ra3-u6-e1
+
+services:
+  # Tu puesto. Desde aquí buscas los fallos y compruebas que se han cerrado.
+  auditor:
+    build: laboratorio/auditor
+    init: true
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.200
+    volumes:
+      - .:/practica
+
+  # El puesto de administración del hospital. Úsalo solo para comprobar que puede seguir trabajando.
+  administracion:
+    build: laboratorio/auditor
+    init: true
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.50
+
+  # Los tres equipos que auditas.
+  web: &equipo
+    build: laboratorio/oficinas
+    init: true
+    cap_add: [NET_ADMIN]
+    environment: { EQUIPO: web }
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.@N_WEB@
+    volumes:
+      - .:/practica:ro
+  archivos:
+    <<: *equipo
+    environment: { EQUIPO: archivos }
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.@N_ARCHIVOS@
+  datos:
+    <<: *equipo
+    environment: { EQUIPO: datos }
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.@N_DATOS@
+
+networks:
+  hospital:
+    internal: true # sin salida a Internet
+    ipam:
+      config:
+        - subnet: @PREFIJO@.0/24
+          gateway: @PREFIJO@.254
