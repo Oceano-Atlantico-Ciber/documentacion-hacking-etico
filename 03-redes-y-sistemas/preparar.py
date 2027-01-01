@@ -25,8 +25,8 @@ from urllib.parse import urlencode
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra3"
 UNIDADES = {"u1": "01-linux-y-redes", "u2": "02-reconocimiento-e-ingenieria-social", "u3": "03-escaneo-e-inventario",
-            "u4": "04-interceptar-y-modificar-trafico", "u5": "05-explotacion-y-escalada"}
-EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1", "u4-e1", "u4-e2", "u5-e1", "u5-e2")
+            "u4": "04-interceptar-y-modificar-trafico"}
+EJERCICIOS = ("u1-e1", "u2-e1", "u3-e1", "u4-e1", "u4-e2")
 LABORATORIO = AQUI / "laboratorio"  # los equipos del hospital, uno por carpeta
 
 
@@ -349,53 +349,11 @@ def u4_e2(usuario: str) -> Mapping[str, str]:
             **_rellenar("u4-e2", u4_e2_cambios(usuario), "LEEME.md", "modificar.py"), **_equipos(empleado=None, web=None, intermediario=None)}
 
 
-# --- U5 · Explotación y escalada de privilegios ---------------------------------------------------
-
-def _prueba(azar: random.Random) -> str:
-    """Un texto que solo se conoce si se ha llegado hasta él."""
-    return f"valdesol-{azar.getrandbits(48):012x}"
-
-
-def u5_e1_cambios(azar: random.Random) -> dict[str, str]:
-    return {"DOCUMENTOS": azar.choice(("folletos", "documentos", "guias", "descargas", "pacientes", "ayuda")),
-            "PROGRAMAS": azar.choice(("citas", "programas", "gestion", "servicios", "tramites", "formularios")), "PRUEBA": _prueba(azar)}
-
-
-def u5_e1_web(cambios: dict[str, str]) -> dict[str, str]:
-    """La web con el fallo: lo que hace falta para construirla."""
-    return {**_copiar("u5-e1", "Dockerfile", "sitio/documentos/preparacion.txt", "sitio/programas/pedir.sh"),
-            **_rellenar("u5-e1", cambios, "web.conf", "sitio/web/index.html")}
-
-
-def u5_e1(usuario: str) -> Mapping[str, str]:
-    cambios = u5_e1_cambios(_azar(usuario, "u5-e1"))
-    return {**_copiar("u5-e1", ".gitattributes"), **u5_e1_web(cambios), **_equipos(atacante=None),
-            **_rellenar("u5-e1", cambios, "docker-compose.yml", "LEEME.md", "explotar.py")}
-
-
-GUIONES = {"tar": ("copiar.sh", "Guarda una copia de las historias."), "find": ("limpiar.sh", "Borra las copias de más de 30 días.")}
-CAMINOS = ("sudo", "suid", "tarea")
-
-
-def u5_e2_servidor(azar: random.Random) -> dict:
-    """Un servidor con tres fallos de permisos, cada uno suficiente para llegar a administrador."""
-    sudo = azar.choice(tuple(GUIONES))
-    return {"sudo": sudo, "suid": azar.choice([x for x in ("env", "find", "timeout", "nice") if x != sudo]), "abierto": azar.choice(("fichero", "carpeta")),
-            "carpeta": azar.choice(("tareas", "informes", "mantenimiento", "hospital")), "prueba": _prueba(azar), "fallos": list(CAMINOS)}
-
-
-def u5_e2(usuario: str) -> Mapping[str, str]:
-    servidor = u5_e2_servidor(_azar(usuario, "u5-e2"))
-    guion, para = GUIONES[servidor["sudo"]]
-    return {**_copiar("u5-e2", ".gitattributes", "docker-compose.yml", "escalar.sh", "arreglar.sh"),
-            **_rellenar("u5-e2", {"GUION": guion, "PARA": para}, "LEEME.md"), **_equipo("permisos", servidor)}
-
-
 def _json(datos: object) -> str:
     return json.dumps(datos, ensure_ascii=False, indent=2) + "\n"
 
 
-ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2, "u5-e1": u5_e1, "u5-e2": u5_e2}
+ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2}
 
 
 # --- Aplicación en el repositorio del alumno ------------------------------------------------------
