@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 · Escribir el informe de una auditoría inalámbrica · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">04 · Otras redes inalámbricas e informe</a></nav>
+
+<h1>E1 · Escribir el informe de una auditoría inalámbrica</h1>
+<p class="lead">Otro equipo ha probado siete sistemas inalámbricos y te ha dejado sus notas. Decide cuáles tienen un fallo, cuáles están bien y cuál no es del hospital, y escribe el informe.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-bluetooth-zigbee-y-matter.html">Auditoría inalámbrica 1</a>, <a href="../temas/02-tarjetas-mandos-y-otras-radios.html">2</a> y <a href="../temas/03-el-informe-de-auditoria.html">3</a></dd>
+<dt>Aprendes</dt><dd>A reconocer fallos en otros sistemas inalámbricos y a contarlos en un informe que ayude a decidir.</dd>
+<dt>Criterios</dt><dd>e, g</dd>
+<dt>Trabajas en</dt><dd><code>ra2/u4-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra2-u4-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Python.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra2/u4-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>informe.json</code></td><td>El resumen, los hallazgos y los sistemas sin hallazgos (pasos 2 a 5).</td></tr>
+<tr><td>El resto</td><td><code>LEEME.md</code>, <code>evidencias/</code>, <code>catalogo.json</code>, <code>ver_informe.py</code>, <code>.gitignore</code> y <code>.gitattributes</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+<p>Con otros sistemas, <code>informe.json</code> se parece a esto:</p>
+<div class="cmd"><pre><code>{
+  "resumen": "Hemos revisado tres sistemas de la clínica y hay un problema grave: cualquiera puede abrir la farmacia con su móvil desde la calle y llevarse medicamentos. Hay que cambiar la cerradura esta semana. Los otros dos sistemas están bien y no hace falta tocarlos.",
+  "hallazgos": [
+    {
+      "sistema": "cerradura-de-farmacia",
+      "vulnerabilidad": "emparejamiento_sin_comprobar",
+      "evidencia": "Emparejamiento: la cerradura se abre con un móvil que nunca se había usado",
+      "probabilidad": "alta",
+      "impacto": "medio",
+      "riesgo": "alto",
+      "medida": "pedir_codigo_al_emparejar"
+    }
+  ],
+  "sistemas_sin_hallazgos": ["termometros", "timbre-de-entrada"]
+}</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara la carpeta</h2>
+<p>Desde tu repositorio de entregas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git -C ../documentacion-hacking-etico pull
+py ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u4-e1
+cd ra2/u4-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git -C ../documentacion-hacking-etico pull
+python3 ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u4-e1
+cd ra2/u4-e1</code></pre></div>
+<p>Abre la carpeta con tu editor. Dentro tienes:</p>
+<ul>
+<li><code>LEEME.md</code>: tu alcance y las tablas para decidir la probabilidad, el impacto y el riesgo.</li>
+<li><code>evidencias/</code>: las notas del equipo que hizo las pruebas, un fichero por sistema.</li>
+<li><code>catalogo.json</code>: los nombres de las vulnerabilidades y de las medidas, con su explicación.</li>
+<li><code>informe.json</code>: el informe, vacío.</li>
+</ul>
+
+<h2 class="step"><span class="n">2</span>Separa lo que va en el informe</h2>
+<p>Lee <b>todas</b> las notas y pon cada sistema en uno de estos tres grupos:</p>
+<ul>
+<li><b>Tiene un fallo demostrado.</b> Será un hallazgo.</li>
+<li><b>Se probó y está bien.</b> Escribe su nombre en <code>sistemas_sin_hallazgos</code>.</li>
+<li><b>No es del hospital.</b> No lo pongas en ningún sitio del informe.</li>
+</ul>
+<p>El nombre de cada sistema es el de su fichero, sin <code>.txt</code>. Por ejemplo, el de <code>evidencias/cerradura-de-farmacia.txt</code> sería <code>cerradura-de-farmacia</code>.</p>
+<p class="note">La última línea de la nota dice qué pasaría si alguien atacara el sistema. No demuestra que se pueda: eso lo dice la línea anterior, la de la prueba.</p>
+
+<h2 class="step"><span class="n">3</span>Escribe los hallazgos</h2>
+<p>En <code>informe.json</code> hay una ficha vacía dentro de <code>hallazgos</code>. Haz una por cada sistema con fallo; para añadir otra, copia la ficha entera, de <code>{</code> a <code>}</code>, y sepáralas con una coma. Rellena los siete campos:</p>
+<div class="tabla"><table><thead><tr><th>Campo</th><th>Qué pones</th></tr></thead><tbody>
+<tr><td><code>sistema</code></td><td>Su nombre.</td></tr>
+<tr><td><code>vulnerabilidad</code></td><td>El nombre del fallo en <code>catalogo.json</code>, por ejemplo <code>clave_de_fabrica</code>.</td></tr>
+<tr><td><code>evidencia</code></td><td>La línea de la nota que demuestra el fallo, copiada <b>entera</b>.</td></tr>
+<tr><td><code>probabilidad</code></td><td><code>alta</code>, <code>media</code> o <code>baja</code>, según desde dónde se recibe la señal.</td></tr>
+<tr><td><code>impacto</code></td><td><code>alto</code>, <code>medio</code> o <code>bajo</code>, según lo que pasaría.</td></tr>
+<tr><td><code>riesgo</code></td><td><code>alto</code>, <code>medio</code> o <code>bajo</code>: el que sale al cruzar los dos anteriores en la tabla.</td></tr>
+<tr><td><code>medida</code></td><td>El nombre, en <code>catalogo.json</code>, de la medida que <b>quita la causa</b>. Hay algunas que no arreglan nada.</td></tr>
+</tbody></table></div>
+<p>Los valores de la probabilidad y del impacto están explicados en <code>LEEME.md</code>. Si se cumplen dos a la vez, elige el más alto.</p>
+
+<h2 class="step"><span class="n">4</span>Ordénalos por riesgo</h2>
+<p>Pon primero los hallazgos de riesgo <code>alto</code>, después los de <code>medio</code> y al final los de <code>bajo</code>. Entre dos con el mismo riesgo, el orden da igual.</p>
+
+<h2 class="step"><span class="n">5</span>Escribe el resumen</h2>
+<p>En <code>resumen</code>, cuenta a la dirección del hospital lo que has encontrado. Tiene que tener <b>entre 40 y 120 palabras</b>, en una sola línea y sin comillas dobles dentro.</p>
+<p>No uses siglas ni palabras técnicas, como <code>WPA3</code>, <code>RFID</code>, «cifrado» o «emparejamiento»: di qué puede pasar y qué hay que hacer. Repasa después <a href="../temas/03-el-informe-de-auditoria.html#resumen">lo que tiene que decir un buen resumen</a>.</p>
+
+<h2 class="step"><span class="n">6</span>Mira cómo queda</h2>
+<p>Convierte tu informe en una página:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ver_informe.py</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ver_informe.py</code></pre></div>
+<p>Abre <code>informe.html</code> con tu navegador y léelo como si fueras del hospital. ¿Sabrías qué arreglar mañana? Si algo no se entiende, cámbialo en <code>informe.json</code> y repite la orden.</p>
+<p>Si en lugar de crearlo sale un error que termina en <code>JSONDecodeError</code>, mira la línea que indica: suele faltar una coma o sobrar la última.</p>
+
+<h2 class="step"><span class="n">7</span>Prueba y entrega</h2>
+<p>Vuelve a la raíz de tu repositorio y pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ../..
+py ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ../..
+python3 ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u4-e1</code></pre></div>
+<p>Cuando no salga ninguna ✗, entrega:</p>
+<div class="cmd"><pre><code>git add ra2/u4-e1
+git commit -m "feat(ra2): informe de la auditoría inalámbrica"
+git push
+git tag -a entrega-ra2-u4-e1 -m "Entrega RA2 U4-E1"
+git push origin entrega-ra2-u4-e1</code></pre></div>
+<p>Mira el resultado en GitHub, en la comprobación <b>Corrector ra2</b> de tu último commit de <code>main</code>. El corrector no puede saber si tu resumen convence: eso lo compruebas tú al leerlo.</p>
+
+<nav class="ejercicios" aria-label="Páginas de Otras redes inalámbricas e informe"><a href="../temas/03-el-informe-de-auditoria.html">← Auditoría inalámbrica 3 · El informe de auditoría</a><a href="../index.html">04 · Otras redes inalámbricas e informe →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

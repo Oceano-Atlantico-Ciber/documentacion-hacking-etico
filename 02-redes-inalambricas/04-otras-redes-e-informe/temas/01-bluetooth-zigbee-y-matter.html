@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría inalámbrica 1 · Bluetooth, Zigbee y Matter · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">04 · Otras redes inalámbricas e informe</a></nav>
+<header>
+<p class="eyebrow">RA2 · Auditoría inalámbrica 1 de 3 · Criterio e</p>
+<h1>Bluetooth, Zigbee y Matter</h1>
+<p class="lead">Una empresa tiene muchas más radios que la Wi-Fi: auriculares, pulsómetros, sensores, bombillas. Aquí aprendes cómo se conectan y qué mirar en cada una.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="mapa">
+<h2>Qué radios hay en un hospital</h2>
+<p>Cada tecnología está pensada para una distancia y un uso:</p>
+<div class="tabla"><table><thead><tr><th>Tecnología</th><th>Alcance habitual</th><th>Dónde la encuentras</th></tr></thead><tbody>
+<tr><td><b>Wi-Fi</b></td><td>Decenas de metros</td><td>Ordenadores, móviles, impresoras.</td></tr>
+<tr><td><b>Bluetooth</b></td><td>Unos 10 metros; a veces, muchos más</td><td>Auriculares, teclados, pulsómetros, cerraduras.</td></tr>
+<tr><td><b>Zigbee</b> y <b>Thread</b></td><td>De 10 a 100 metros entre aparatos</td><td>Sensores, bombillas, enchufes.</td></tr>
+<tr><td><b>Tarjetas RFID y NFC</b></td><td>Centímetros, casi siempre</td><td>Abrir puertas, pagar.</td></tr>
+<tr><td><b>Mandos a distancia</b></td><td>Decenas de metros</td><td>Barreras, garajes, alarmas.</td></tr>
+</tbody></table></div>
+<p>El alcance es solo una orientación. Con una antena mejor, un atacante puede oír desde más lejos de lo que dice el fabricante.</p>
+</section>
+
+<section class="seccion" id="bluetooth">
+<h2>Bluetooth: quién se puede emparejar</h2>
+<p><b>BLE</b> (<i>Bluetooth Low Energy</i>) es la variante de bajo consumo, la que usan casi todos los sensores y pulseras. Antes de compartir datos con cifrado, dos aparatos se <b>emparejan</b>: acuerdan una clave. La forma de hacerlo decide si es seguro:</p>
+<div class="tabla"><table><thead><tr><th>Forma de emparejar</th><th>Qué hace la persona</th><th>Qué protege</th></tr></thead><tbody>
+<tr><td><b>Sin comprobación</b> (<i>Just Works</i>)</td><td>Nada, o solo pulsa «Aceptar».</td><td>Cifra, pero no sabes con quién. Otro aparato puede hacerse pasar por el tuyo.</td></tr>
+<tr><td><b>Con un código</b> (<i>Passkey Entry</i>)</td><td>Escribe en un aparato el código de seis cifras que enseña el otro.</td><td>Un desconocido que no ve la pantalla no puede emparejarse.</td></tr>
+<tr><td><b>Comparando números</b> (<i>Numeric Comparison</i>)</td><td>Comprueba que los dos aparatos enseñan el mismo número.</td><td>Se nota si hay alguien en medio.</td></tr>
+</tbody></table></div>
+<p>Muchos aparatos sin pantalla ni teclado solo admiten la primera. En una auditoría se comprueba si un móvil desconocido puede emparejarse y qué puede leer o cambiar después.</p>
+<p>Hay dos fallos más que conviene conocer:</p>
+<ul>
+<li><b>Datos sin emparejar:</b> algunos aparatos dan sus datos a cualquiera, sin pedir ningún emparejamiento.</li>
+<li><b>Seguimiento:</b> un aparato que anuncia siempre la misma dirección permite saber cuándo pasa su dueño. Los móviles actuales la cambian cada cierto tiempo.</li>
+</ul>
+</section>
+
+<section class="seccion" id="zigbee">
+<h2>Zigbee: la clave que traen todos</h2>
+<p>En una red Zigbee los aparatos forman una <b>malla</b>: cada uno puede pasar los mensajes de los demás, así que la red llega lejos con poca potencia. Todos comparten una <b>clave de red</b>, que el coordinador manda a cada aparato nuevo cuando se une.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="El coordinador manda la clave de red a un sensor nuevo, protegida con la clave de fábrica. Un atacante que escucha conoce la clave de fábrica y obtiene la clave de red"><defs><marker id="zb-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="zb-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="zb-fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="10" width="180" height="56" rx="8"/><text class="tit" x="90" y="43" text-anchor="middle">Coordinador</text>
+<rect class="caja" x="540" y="10" width="180" height="56" rx="8"/><text class="tit" x="630" y="43" text-anchor="middle">Sensor nuevo</text>
+<text class="peq" x="360" y="26" text-anchor="middle">Clave de red, protegida con la de fábrica</text><path class="linea" d="M182 38H538" marker-end="url(#zb-f)"/>
+<path class="linea-peligro discontinua" d="M360 42V118" marker-end="url(#zb-fp)"/>
+<rect class="caja-peligro" x="190" y="120" width="340" height="60" rx="8"/><text class="tit" x="360" y="146" text-anchor="middle">Atacante que escucha</text><text class="peq" x="360" y="167" text-anchor="middle">conoce la de fábrica: ya tiene la clave de red</text>
+</svg>
+<figcaption>El momento delicado es cuando se une un aparato nuevo.</figcaption>
+</figure>
+<p>La <b>clave de fábrica</b> es la misma para todas las marcas y es pública. Si se usa para proteger ese envío, quien escuche en ese momento obtiene la clave de red. Con ella puede leer los mensajes y mandar los suyos.</p>
+<p>La solución es el <b>código de instalación</b>: cada aparato trae el suyo, escrito en una etiqueta, y quien lo instala lo apunta en el coordinador. Así cada envío va protegido con una clave distinta.</p>
+</section>
+
+<section class="seccion" id="matter">
+<h2>Thread y Matter</h2>
+<p><b>Thread</b> es otra red en malla de bajo consumo. <b>Matter</b> no es una radio: es un idioma común para que aparatos de marcas distintas se entiendan, y funciona sobre Thread, Wi-Fi o cable.</p>
+<p>Matter corrige los fallos anteriores. Cada aparato trae su propio código, normalmente un QR, y un <b>certificado</b> que demuestra quién lo fabricó. Después, los mensajes entre aparatos van cifrados.</p>
+<p>Aun así, hay que mirar tres cosas: que nadie pueda leer el código en la etiqueta, que el aparato reciba actualizaciones y que se borre antes de tirarlo.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes por qué emparejar sin comprobación es un riesgo, aunque los datos vayan cifrados.</li>
+<li>Sabes qué consigue quien conoce la clave de fábrica de Zigbee, y cómo se evita.</li>
+<li>Sabes en qué se diferencian Thread y Matter.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Otras redes inalámbricas e informe"><a href="../index.html">← 04 · Otras redes inalámbricas e informe</a><a href="02-tarjetas-mandos-y-otras-radios.html">Auditoría inalámbrica 2 · Tarjetas, mandos y otras radios →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

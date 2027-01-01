@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría inalámbrica 2 · Tarjetas, mandos y otras radios · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">04 · Otras redes inalámbricas e informe</a></nav>
+<header>
+<p class="eyebrow">RA2 · Auditoría inalámbrica 2 de 3 · Criterio e</p>
+<h1>Tarjetas, mandos y otras radios</h1>
+<p class="lead">Abrir una puerta con una tarjeta o una barrera con un mando también es comunicarse por radio. Aquí aprendes tres fallos muy comunes: copiar, repetir y escuchar.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="tarjetas">
+<h2>Tarjetas: un número o una clave</h2>
+<p>Las tarjetas sin contacto no llevan pila: las alimenta el lector por radio. <b>RFID</b> es el nombre general, y <b>NFC</b> es una variante de RFID que funciona a pocos centímetros, la de los móviles y los pagos.</p>
+<p>Lo importante es <b>qué comprueba la puerta</b>:</p>
+<div class="tabla"><table><thead><tr><th>La puerta…</th><th>Qué pasa</th><th>¿Se puede copiar?</th></tr></thead><tbody>
+<tr><td>Solo lee un número fijo</td><td>La tarjeta dice siempre lo mismo a quien pregunte.</td><td><b>Sí</b>. Basta con leerlo una vez y grabarlo en otra tarjeta.</td></tr>
+<tr><td>Pide una respuesta con clave</td><td>El lector manda un número al azar y la tarjeta contesta usando su clave, que nunca sale de ella.</td><td>No leyendo la tarjeta: la próxima pregunta será distinta.</td></tr>
+</tbody></table></div>
+<p>Muchas tarjetas antiguas de 125 kHz son del primer tipo. Algunas más modernas tienen clave, pero la puerta solo mira su número, y entonces están igual de mal. También hay tarjetas con un cifrado ya roto, como <b>MIFARE Classic</b>.</p>
+<p>Ni siquiera una buena tarjeta evita la <b>retransmisión</b>: dos atacantes pasan la señal entre la tarjeta, que sigue en el bolsillo de su dueño, y la puerta. Por eso las zonas más delicadas piden además un código.</p>
+</section>
+
+<section class="seccion" id="mandos">
+<h2>Mandos: repetir la orden</h2>
+<p>Un mando sencillo manda siempre la misma señal. Quien la grabe puede repetirla después y abrir, sin entender qué dice. Es un <b>ataque de repetición</b>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="Con código fijo, la señal grabada vuelve a abrir la barrera. Con código variable, la barrera rechaza la señal ya usada"><defs><marker id="rp-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="rp-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="rp-fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="tit" x="0" y="20">Código fijo</text>
+<rect class="caja" x="130" y="0" width="230" height="60" rx="8"/><text class="tit" x="245" y="26" text-anchor="middle">Pulsación: 4821</text><text class="peq" x="245" y="47" text-anchor="middle">el atacante la graba</text>
+<path class="linea-peligro" d="M362 30H468" marker-end="url(#rp-fp)"/>
+<rect class="caja-peligro" x="470" y="0" width="250" height="60" rx="8"/><text class="tit" x="595" y="26" text-anchor="middle">Repite 4821</text><text class="peq" x="595" y="47" text-anchor="middle">la barrera se abre</text>
+<text class="tit" x="0" y="130">Variable</text>
+<rect class="caja" x="130" y="110" width="230" height="60" rx="8"/><text class="tit" x="245" y="136" text-anchor="middle">Pulsación: 7305</text><text class="peq" x="245" y="157" text-anchor="middle">la siguiente será otra</text>
+<path class="linea" d="M362 140H468" marker-end="url(#rp-f)"/>
+<rect class="caja-ok" x="470" y="110" width="250" height="60" rx="8"/><text class="tit" x="595" y="136" text-anchor="middle">Repite 7305</text><text class="peq" x="595" y="157" text-anchor="middle">ya está usado: no se abre</text>
+</svg>
+<figcaption>Un código que solo vale una vez deja sin valor lo que se haya grabado.</figcaption>
+</figure>
+<p>Se arregla con un <b>código variable</b> (<i>rolling code</i>): el mando y el receptor calculan un código nuevo en cada pulsación, y el receptor rechaza los ya usados.</p>
+</section>
+
+<section class="seccion" id="escuchar">
+<h2>Teclados y avisos: escuchar</h2>
+<p>Otros sistemas fallan en lo más básico: mandan los datos <b>sin cifrar</b>.</p>
+<ul>
+<li><b>Teclados y ratones con receptor USB.</b> Algunos modelos baratos mandan cada tecla sin cifrar, contraseñas incluidas. En otros, un atacante puede además enviar teclas.</li>
+<li><b>Buscapersonas.</b> Siguen en uso en hospitales porque funcionan donde no llega el móvil. Muchos mandan los avisos sin cifrar y con gran alcance, así que un aviso con el nombre de un paciente lo puede leer cualquiera.</li>
+</ul>
+</section>
+
+<section class="seccion" id="medidas">
+<h2>Cada fallo, con su medida</h2>
+<p>Una medida sirve si <b>quita la causa</b> del fallo:</p>
+<div class="tabla"><table><thead><tr><th>Fallo</th><th>Medida que quita la causa</th><th>Medida que no lo arregla</th></tr></thead><tbody>
+<tr><td>Contraseña de Wi-Fi en un diccionario</td><td>Contraseña larga y al azar, y WPA3</td><td>Ocultar el nombre de la red: se ve en cuanto alguien se conecta</td></tr>
+<tr><td>Emparejamiento sin comprobación</td><td>Pedir un código al emparejar</td><td>Aceptar solo ciertas direcciones: se pueden copiar</td></tr>
+<tr><td>Tarjeta con un número fijo</td><td>Tarjetas que responden con una clave</td><td>Cambiar el número: el nuevo se copia igual</td></tr>
+<tr><td>Mando con una orden fija</td><td>Mando con código variable</td><td>Cambiar de canal: se graba en el canal nuevo</td></tr>
+<tr><td>Clave de fábrica</td><td>Una clave propia para cada aparato</td><td>Cambiar de canal: la clave sigue siendo pública</td></tr>
+<tr><td>Datos sin cifrar</td><td>Cifrarlos, usar cable o no mandar datos delicados</td><td>Bajar la potencia: quien esté cerca sigue oyendo</td></tr>
+</tbody></table></div>
+<p class="note">Leer la tarjeta de otra persona, grabar mandos ajenos o escuchar avisos de un hospital <b>es ilegal sin permiso</b>. En el RA2 trabajas con notas de pruebas ya hechas: no tienes que capturar nada.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué tiene que comprobar una puerta para que no sirva una tarjeta copiada.</li>
+<li>Sabes explicar un ataque de repetición y cómo lo evita un código variable.</li>
+<li>Sabes distinguir una medida que quita la causa de otra que no.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Otras redes inalámbricas e informe"><a href="01-bluetooth-zigbee-y-matter.html">← Auditoría inalámbrica 1 · Bluetooth, Zigbee y Matter</a><a href="03-el-informe-de-auditoria.html">Auditoría inalámbrica 3 · El informe de auditoría →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
