@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaneo 3 · De la versión a la vulnerabilidad · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">03 · Escaneo e inventario</a></nav>
+<header>
+<p class="eyebrow">RA3 · Escaneo 3 de 3</p>
+<h1>De la versión a la vulnerabilidad</h1>
+<p class="lead">Un inventario sirve de verdad cuando dice qué hay que arreglar. Con el programa y su versión se puede buscar qué fallos conocidos tiene.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="buscar">
+<h2>De una versión a un CVE</h2>
+<p>En <a href="../../../01-hacking-etico/02-vulnerabilidades/temas/03-gravedad-y-prioridad.html">Vulnerabilidades 3</a> viste que cada fallo publicado tiene un identificador CVE. Su ficha dice a qué versiones afecta:</p>
+<div class="flow"><span><b>Escaneo</b><br>Apache httpd 2.4.49</span><i>→</i><span><b>Aviso</b><br>afecta a la 2.4.49</span><i>→</i><span><b>Resultado</b><br>CVE-2021-41773</span></div>
+<p>Algunos fallos reales de programas que te vas a encontrar:</p>
+<div class="tabla"><table><thead><tr><th>Programa</th><th>Versiones afectadas</th><th>Fallo</th><th>Qué permite</th></tr></thead><tbody>
+<tr><td>Apache httpd</td><td>2.4.49</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2021-41773">CVE-2021-41773</a></td><td>Leer ficheros de fuera de la web y, con algunas configuraciones, ejecutar órdenes.</td></tr>
+<tr><td>vsftpd</td><td>2.3.4, una copia manipulada</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2011-2523">CVE-2011-2523</a></td><td>Entrar por una puerta trasera.</td></tr>
+<tr><td>OpenSSH</td><td>De la 8.5p1 a la 9.7p1</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-6387">CVE-2024-6387</a></td><td>Ejecutar órdenes sin tener cuenta, aunque es difícil de conseguir.</td></tr>
+</tbody></table></div>
+<p>Hay que mirar <b>las dos cosas</b>, el programa y la versión. Y una versión puede tener más de un fallo: la 2.4.49 de Apache tiene también el CVE-2021-42013, porque el primer arreglo se quedó corto.</p>
+</section>
+
+<section class="seccion" id="programa">
+<h2>Comparar con una lista</h2>
+<p>Para automatizarlo basta una lista de avisos y dos comprobaciones. Con los avisos en JSON:</p>
+<div class="cmd"><pre><code>[
+  { "id": "CVE-2021-41773", "programa": "Apache httpd", "versiones_afectadas": ["2.4.49"] },
+  { "id": "CVE-2011-2523", "programa": "vsftpd", "versiones_afectadas": ["2.3.4"] }
+]</code></pre></div>
+<p>En Python, <code>in</code> dice si un valor está en una lista:</p>
+<div class="cmd"><pre><code>for aviso in avisos:
+    if "2.4.49" in aviso["versiones_afectadas"]:
+        print(aviso["id"])</code></pre></div>
+<p>Los nombres tienen que coincidir letra por letra. nmap escribe <code>Apache httpd</code>, no <code>Apache</code>.</p>
+</section>
+
+<section class="seccion" id="dudas">
+<h2>Cuándo no fiarse</h2>
+<p>El resultado es una <b>sospecha</b>, no una prueba:</p>
+<ul>
+<li><b>Puede estar arreglado sin que cambie el número.</b> Debian y otras distribuciones corrigen el fallo en la versión que ya tienen. Un <code>OpenSSH 9.2p1 Debian-2+deb12u3</code> lleva el arreglo del CVE-2024-6387, aunque la 9.2p1 original no.</li>
+<li><b>El saludo puede mentir.</b> Se puede ocultar o cambiar la versión.</li>
+<li><b>Puede hacer falta una configuración concreta</b> para que el fallo se pueda usar.</li>
+<li><b>Que no salga nada no quiere decir que sea seguro:</b> puede haber fallos sin publicar o una contraseña débil.</li>
+</ul>
+<p>Los <b>escáneres de vulnerabilidades</b>, como OpenVAS, Nessus o Nuclei, hacen este trabajo con decenas de miles de comprobaciones. También se equivocan, así que alguien tiene que revisar lo que dicen. Cómo se demuestra un fallo lo verás en la unidad 05.</p>
+</section>
+
+<section class="seccion" id="inventario">
+<h2>Un inventario se mantiene</h2>
+<p>El mismo programa le sirve al equipo de defensa. Si lo lanza cada semana y compara el resultado con el anterior, ve enseguida un equipo que nadie ha dado de alta o un puerto que ayer no estaba. Para eso tiene que dar siempre el mismo formato.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes buscar qué fallos afectan a una versión concreta.</li>
+<li>Sabes por qué hay que comprobar el programa y la versión.</li>
+<li>Sabes dar dos motivos por los que un aviso puede no ser real.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Escaneo e inventario"><a href="../temas/02-servicios-versiones-y-cuentas.html">← Escaneo 2 · Servicios, versiones y cuentas</a><a href="../ejercicios/e1.html">E1 · Programar el inventario de una red →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

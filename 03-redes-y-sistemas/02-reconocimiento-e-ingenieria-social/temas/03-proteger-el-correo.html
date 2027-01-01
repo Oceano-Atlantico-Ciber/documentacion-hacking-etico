@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconocimiento 3 · Proteger el correo: SPF, DKIM y DMARC · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">02 · Reconocimiento e ingeniería social</a></nav>
+<header>
+<p class="eyebrow">RA3 · Reconocimiento 3 de 3</p>
+<h1>Proteger el correo: SPF, DKIM y DMARC</h1>
+<p class="lead">El correo se inventó sin comprobar quién lo envía: cualquiera puede escribir la dirección de otro en el «De:». Con tres registros en el DNS, el dueño de un dominio dice qué correos son suyos y qué hacer con los demás.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="quien">
+<h2>Tres registros, tres preguntas</h2>
+<div class="tabla"><table><thead><tr><th>Registro</th><th>A qué responde</th><th>Dónde se publica</th></tr></thead><tbody>
+<tr><td><b>SPF</b></td><td>¿Desde qué servidores se envía el correo de este dominio?</td><td>Un <code>TXT</code> en el propio dominio: <code>hospital.example</code></td></tr>
+<tr><td><b>DKIM</b></td><td>¿Lleva el correo la firma del dominio y ha llegado sin cambios?</td><td>Un <code>TXT</code> con la clave para comprobar la firma</td></tr>
+<tr><td><b>DMARC</b></td><td>¿Qué se hace con un correo que no supera ninguna de las dos?</td><td>Un <code>TXT</code> en <code>_dmarc</code> delante del dominio: <code>_dmarc.hospital.example</code></td></tr>
+</tbody></table></div>
+<p>Quien comprueba todo esto es el servidor que <b>recibe</b> el correo:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 200" role="img" aria-label="El servidor que recibe un correo consulta el SPF y el DMARC del dominio en el DNS. Si el correo viene de un servidor permitido, lo entrega; si no, hace lo que dice DMARC">
+<defs><marker id="co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="coa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja-ok" x="0" y="10" width="170" height="60" rx="8"/><text class="tit" x="85" y="35" text-anchor="middle">Servidor bueno</text><text class="peq" x="85" y="55" text-anchor="middle">está en el SPF</text><rect class="caja-peligro" x="0" y="130" width="170" height="60" rx="8"/><text class="tit" x="85" y="155" text-anchor="middle">Otro equipo</text><text class="peq" x="85" y="175" text-anchor="middle">no está en el SPF</text><rect class="caja-acento" x="280" y="70" width="170" height="60" rx="8"/><text class="tit" x="365" y="95" text-anchor="middle">Quien recibe</text><text class="peq" x="365" y="115" text-anchor="middle">consulta el DNS</text><rect class="caja-ok" x="560" y="10" width="160" height="60" rx="8"/><text class="tit" x="640" y="45" text-anchor="middle">Entregado</text><rect class="caja-peligro" x="560" y="130" width="160" height="60" rx="8"/><text class="tit" x="640" y="155" text-anchor="middle">Lo que diga</text><text class="peq" x="640" y="175" text-anchor="middle">DMARC</text><path class="linea-acento" d="M172 44L276 90" marker-end="url(#coa)"/><path class="linea-peligro" d="M172 156L270 114"/><path class="linea-acento" d="M452 90L556 44" marker-end="url(#coa)"/><path class="linea-peligro" d="M452 112L556 154"/>
+</svg>
+<figcaption>El dominio dice las normas y quien recibe el correo las aplica.</figcaption>
+</figure><p>Mira los de <code>example.com</code>, un dominio que no envía ningún correo. Abre otra vez el contenedor de <a href="../temas/01-buscar-en-fuentes-publicas.html#dns">Reconocimiento 1</a>, instala <code>bind-tools</code> y pregunta:</p><div class="cmd"><pre><code>dig +short TXT example.com
+dig +short TXT _dmarc.example.com</code></pre></div>
+</section>
+
+<section class="seccion" id="spf">
+<h2>SPF: la lista de quién envía</h2>
+<p>Este registro dice que los correos de una tienda salen de su servidor de correo y de una empresa que le envía las facturas:</p>
+<div class="cmd"><pre><code>v=spf1 mx include:facturas.example -all</code></pre></div>
+<p>Se lee de izquierda a derecha, y se para en la primera parte que encaja:</p>
+<div class="tabla"><table><thead><tr><th>Parte</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td><code>v=spf1</code></td><td>Es un registro SPF. Siempre va primero.</td></tr>
+<tr><td><code>mx</code></td><td>Vale el servidor que recibe el correo del dominio.</td></tr>
+<tr><td><code>a</code></td><td>Vale el equipo al que lleva el dominio, que suele ser su web.</td></tr>
+<tr><td><code>ip4:192.0.2.10</code></td><td>Vale esa dirección. Con <code>/28</code> detrás, un grupo de 16.</td></tr>
+<tr><td><code>include:facturas.example</code></td><td>Valen los que diga el SPF de ese otro dominio. Si la empresa cambia de servidores, no tienes que tocar nada.</td></tr>
+<tr><td><code>-all</code></td><td>Todos los demás, no. Con <code>~all</code>, «parecen falsos». Con <code>+all</code>, vale cualquiera: es como no tener SPF.</td></tr>
+</tbody></table></div>
+<p>Pon solo a quien envía de verdad. Cada permiso de más es un sitio desde el que se puede suplantar el dominio.</p>
+</section>
+
+<section class="seccion" id="dkim">
+<h2>DKIM: la firma del correo</h2>
+<p>El servidor que envía <b>firma</b> cada correo con una clave que solo tiene él. En el DNS está la otra mitad de la clave, que sirve para comprobar la firma pero no para firmar. Si alguien cambia el texto por el camino, la firma deja de valer.</p>
+<p>Lo activa quien gestiona el servidor de correo, que te da el registro ya hecho. Completa a SPF, que falla cuando un correo se reenvía desde otro servidor.</p>
+</section>
+
+<section class="seccion" id="dmarc">
+<h2>DMARC: qué hacer con los falsos</h2>
+<p>SPF y DKIM dicen si un correo es bueno. DMARC dice qué hacer cuando no lo es, y exige que el dominio comprobado sea el que se ve en el «De:», o uno de sus subdominios.</p>
+<div class="cmd"><pre><code>v=DMARC1; p=quarantine</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Valor de <code>p</code></th><th>Qué pasa con un correo falso</th></tr></thead><tbody>
+<tr><td><code>none</code></td><td>Se entrega igual. Sirve para mirar antes de exigir.</td></tr>
+<tr><td><code>quarantine</code></td><td>Va a la carpeta de spam.</td></tr>
+<tr><td><code>reject</code></td><td>Se rechaza: no llega.</td></tr>
+</tbody></table></div>
+<p>También vale para los subdominios, aunque no existan, salvo que <code>sp</code> diga otra cosa. Con <code>sp=none</code>, los correos falsos de <code>facturas.tienda.example</code> se entregarían.</p>
+<p>En una organización grande se empieza por <code>none</code> y se pide un informe a los demás servidores con <code>rua=mailto:…</code>. Así se descubre qué servicios envían correo en su nombre antes de pasar a <code>reject</code>.</p>
+<p class="note">Estos registros protegen tu dominio exacto. No frenan un correo enviado desde un dominio <b>parecido</b>, como el del uno en lugar de la ele de <a href="../temas/02-ingenieria-social-y-phishing.html#senales">Reconocimiento 2</a>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué pregunta responden SPF, DKIM y DMARC.</li>
+<li>Sabes leer un registro SPF y decir quién puede enviar.</li>
+<li>Sabes qué diferencia hay entre <code>none</code>, <code>quarantine</code> y <code>reject</code>.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Reconocimiento e ingeniería social"><a href="../temas/02-ingenieria-social-y-phishing.html">← Reconocimiento 2 · Ingeniería social y phishing</a><a href="../ejercicios/e1.html">E1 · Investigar un hospital con fuentes públicas →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

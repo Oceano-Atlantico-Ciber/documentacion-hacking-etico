@@ -1,0 +1,11 @@
+name: ra3-u4-e1
+
+services:
+  # Tu puesto, con Python y tshark (Wireshark para la terminal). Al arrancar deja captura.pcap en tu carpeta.
+  auditor:
+    build: laboratorio
+    init: true
+    network_mode: none
+    volumes:
+      - .:/practica
+      - ./laboratorio/trafico.dat:/laboratorio/trafico.dat:ro

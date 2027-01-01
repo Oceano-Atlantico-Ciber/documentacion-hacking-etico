@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interceptar 1 · Leer tráfico con Wireshark · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+<header>
+<p class="eyebrow">RA3 · Interceptar 1 de 4</p>
+<h1>Leer tráfico con Wireshark</h1>
+<p class="lead">Todo lo que un equipo dice a otro viaja por la red en trozos pequeños. Si puedes grabarlos, puedes leer la conversación. El programa más usado para hacerlo es Wireshark.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="permiso">
+<h2>Grabar también necesita permiso</h2>
+<p>En una captura salen conversaciones de personas: qué webs visitan, qué escriben, con qué clave entran. Grabar las comunicaciones de otros sin permiso es un delito en España (artículo 197 del Código Penal).</p>
+<p>Graba solo tu propio tráfico o el de un laboratorio. En una auditoría, lo que puedes grabar está en el alcance, y la captura se guarda como lo que es: un fichero con claves dentro.</p>
+</section>
+
+<section class="seccion" id="paquetes">
+<h2>Qué hay en un paquete</h2>
+<p>Cada trozo se llama <b>paquete</b>. Lleva el mensaje dentro de varios sobres, uno dentro de otro. Cada sobre le sirve a alguien distinto:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="Un paquete visto como sobres, uno dentro de otro. Ethernet lleva las direcciones MAC, IP lleva las direcciones IP, TCP lleva los puertos y dentro va el mensaje HTTP">
+<rect class="caja" x="4" y="6" width="712" height="176" rx="8"/><text class="tit" x="20" y="32">Ethernet</text><text class="peq" x="20" y="52">direcciones MAC</text><rect class="caja" x="150" y="20" width="552" height="148" rx="8"/><text class="tit" x="166" y="46">IP</text><text class="peq" x="166" y="66">direcciones IP</text><rect class="caja" x="290" y="34" width="398" height="120" rx="8"/><text class="tit" x="306" y="60">TCP</text><text class="peq" x="306" y="80">puertos</text><rect class="caja-acento" x="400" y="50" width="272" height="88" rx="8"/><text class="tit" x="536" y="89" text-anchor="middle">HTTP</text><text class="peq" x="536" y="109" text-anchor="middle">POST /entrar</text>
+</svg>
+<figcaption>El mensaje va en el centro. Los sobres de fuera dicen de dónde viene y a dónde va.</figcaption>
+</figure>
+<p>Un mensaje largo se reparte en varios paquetes. Y en una red hablan muchos equipos a la vez, así que los paquetes de una conversación salen mezclados con los de las demás.</p>
+</section>
+
+<section class="seccion" id="grabar">
+<h2>Graba tu primera captura</h2>
+<p>Instala <a href="https://www.wireshark.org/download.html">Wireshark</a> desde su web. Si te ofrece instalar Npcap, no lo necesitas para estos temas: la captura la vas a hacer dentro de Docker.</p>
+<p>En una carpeta vacía, arranca una web y, a su lado, un contenedor que comparte su red:</p>
+<div class="cmd"><pre><code>docker run -d --name web nginx:1.27-alpine
+docker run -it --name espia --network container:web -v "${PWD}:/captura" alpine:3.22 sh</code></pre></div>
+<p>Dentro del contenedor, instala las herramientas y empieza a grabar. El <code>&amp;</code> del final deja la grabación en marcha mientras sigues escribiendo. Espera a que diga <code>listening on lo</code> y pulsa Intro:</p>
+<div class="cmd"><pre><code>apk add tcpdump tshark curl
+tcpdump -i lo -w /captura/web.pcap port 80 &amp;</code></pre></div>
+<p>Ahora haz como quien rellena un formulario y termina la grabación:</p>
+<div class="cmd"><pre><code>curl -d "usuario=ana&amp;turno=noche" http://127.0.0.1/entrar
+kill %1</code></pre></div>
+<p>La web contesta que esa página no existe (<code>404</code>). Da igual: lo que has enviado ya está en <code>web.pcap</code>, en tu carpeta. Ábrelo con Wireshark.</p>
+<p>Cuando termines los temas 1 y 2, bórralo con <code>docker rm -f espia web</code>.</p>
+</section>
+
+<section class="seccion" id="filtros">
+<h2>Encontrar lo que buscas</h2>
+<p>Una captura de diez minutos puede tener cien mil paquetes. Arriba del todo, Wireshark tiene una barra de <b>filtros</b>. Escribe uno y pulsa Intro:</p>
+<div class="tabla"><table><thead><tr><th>Filtro</th><th>Qué deja</th></tr></thead><tbody>
+<tr><td><code>http.request</code></td><td>Lo que los clientes piden a una web.</td></tr>
+<tr><td><code>http.request.method == "POST"</code></td><td>Solo los formularios y otros envíos.</td></tr>
+<tr><td><code>ftp.request.command</code></td><td>Las órdenes que se dan a un servidor de ficheros FTP.</td></tr>
+<tr><td><code>ip.addr == 10.20.30.5</code></td><td>Todo lo que entra o sale de esa dirección.</td></tr>
+<tr><td><code>tcp.stream == 3</code></td><td>Una conversación completa, la número 3.</td></tr>
+</tbody></table></div>
+<p>Para leer una conversación seguida, sin sobres ni mezclas, pulsa con el botón derecho en uno de sus paquetes y elige <b>Follow → TCP Stream</b>. En tu captura verás la petición entera, con lo que escribiste en el formulario.</p>
+</section>
+
+<section class="seccion" id="tshark">
+<h2>Lo mismo, desde un programa</h2>
+<p><b>tshark</b> es Wireshark para la terminal. Con <code>-Y</code> filtra, y con <code>-T fields -e</code> saca solo los datos que pides:</p>
+<div class="cmd"><pre><code>tshark -r /captura/web.pcap -Y http.request -T fields -e tcp.stream -e ip.dst -e http.request.uri</code></pre></div>
+<div class="cmd"><pre><code>0       127.0.0.1       /entrar</code></pre></div>
+<p>Son el número de conversación, la dirección de destino y la página. El número de conversación importa cuando hacen falta varios mensajes para entender algo.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué lleva cada sobre de un paquete.</li>
+<li>Sabes filtrar una captura para ver solo los formularios.</li>
+<li>Sabes leer una conversación completa en Wireshark.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../index.html">← 04 · Interceptar y modificar tráfico</a><a href="../temas/02-datos-sensibles-sin-cifrar.html">Interceptar 2 · Datos sensibles sin cifrar →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

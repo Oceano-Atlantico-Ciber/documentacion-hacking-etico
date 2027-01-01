@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Investigar un hospital con fuentes públicas · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">02 · Reconocimiento e ingeniería social</a></nav>
+
+<h1>E1 · Investigar un hospital con fuentes públicas</h1>
+<p class="lead">El Hospital Valdesol quiere saber qué puede averiguar un atacante sin acercarse a sus equipos. Búscalo en fuentes públicas y, después, configura su dominio para que nadie pueda enviar correos en su nombre.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-buscar-en-fuentes-publicas.html">Reconocimiento 1</a>, <a href="../temas/02-ingenieria-social-y-phishing.html">Reconocimiento 2</a> y <a href="../temas/03-proteger-el-correo.html">Reconocimiento 3</a></dd>
+<dt>Aprendes</dt><dd>A reunir información pública, a descartar la que no vale y a proteger un dominio contra los correos falsos.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u2-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u2-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u2-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>informacion_publica.json</code></td><td>Los subdominios, los correos y los programas que has encontrado (paso 2).</td></tr>
+<tr><td><code>registros_correo.json</code></td><td>Los registros SPF y DMARC que tiene que publicar el hospital (paso 3).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+<p>Así quedaría <code>informacion_publica.json</code> para una tienda inventada:</p>
+<div class="cmd"><pre><code>{
+  "subdominios": [
+    { "nombre": "www.tienda.example", "direccion_ip": "192.0.2.10" },
+    { "nombre": "pedidos.tienda.example", "direccion_ip": "192.0.2.14" }
+  ],
+  "correos": ["ventas@tienda.example"],
+  "programas": [
+    { "nombre": "PrestaShop", "version": "8.1.2" }
+  ]
+}</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u2-e1
+cd ra3/u2-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u2-e1
+cd ra3/u2-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p>La última orden tiene que enseñar <code>Fuentes públicas en marcha.</code> Si no sale nada, espera unos segundos y repítela. Las órdenes de los pasos 2 y 3 se lanzan desde <code>ra3/u2-e1</code>.</p>
+<p>Abre <code>LEEME.md</code>: ahí están tu alcance y quién envía correos en nombre del hospital.</p>
+
+<h2 class="step"><span class="n">2</span>Busca lo que es público</h2>
+<p>Entra en tu puesto de auditor. Tiene una copia simulada de las fuentes públicas y no está conectado a Internet:</p>
+<div class="cmd"><pre><code>docker compose exec auditor bash</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Fuente</th><th>Cómo se usa</th></tr></thead><tbody>
+<tr><td>DNS</td><td><code>dig +short NOMBRE</code> y <code>dig +short MX NOMBRE</code></td></tr>
+<tr><td>Buscador de certificados</td><td><code>curl -s 'http://certificados.example/?dominio=NOMBRE'</code></td></tr>
+<tr><td>Buscador de páginas</td><td><code>curl -s 'http://buscador.example/?q=NOMBRE'</code>. Cada resultado da la dirección de su copia guardada: ábrela también con <code>curl -s</code>.</td></tr>
+</tbody></table></div>
+<p>Empieza por el dominio del hospital y tira del hilo: un resultado te da un nombre nuevo, y por ese nombre preguntas otra vez. Lee las cuatro copias guardadas.</p>
+<p>Apunta en <code>informacion_publica.json</code>, con tu editor:</p>
+<div class="tabla"><table><thead><tr><th>Lista</th><th>Qué va</th><th>Qué no va</th></tr></thead><tbody>
+<tr><td><code>subdominios</code></td><td>Cada subdominio del hospital que existe hoy, con su dirección IP. También el que recibe el correo y el que se nombra en una página.</td><td>Los que el DNS ya no conoce, los que llevan asterisco y los de otros dominios.</td></tr>
+<tr><td><code>correos</code></td><td>Cada dirección de correo del hospital.</td><td>Las de otras organizaciones.</td></tr>
+<tr><td><code>programas</code></td><td>Cada programa que el hospital usa hoy, con su versión. También el que se usó para crear un documento suyo.</td><td>El que ha dejado de usar.</td></tr>
+</tbody></table></div>
+<p>La respuesta está repartida: ninguna fuente lo tiene todo.</p>
+
+<h2 class="step"><span class="n">3</span>Protege el correo</h2>
+<p>En tu puesto de auditor, mira qué SPF publica hoy el hospital:</p>
+<div class="cmd"><pre><code>dig +short TXT hospital-valdesol.example</code></pre></div>
+<p>Cualquiera puede enviar en su nombre, y tampoco hay DMARC. Con lo que dice <code>LEEME.md</code>, escribe los dos registros que debería publicar en <code>registros_correo.json</code>. Cada uno lleva el <code>nombre</code> en el que se publica y su <code>valor</code>. Para la tienda serían:</p>
+<div class="cmd"><pre><code>{
+  "spf": {
+    "nombre": "tienda.example",
+    "valor": "v=spf1 mx include:facturas.example ~all"
+  },
+  "dmarc": {
+    "nombre": "_dmarc.tienda.example",
+    "valor": "v=DMARC1; p=quarantine"
+  }
+}</code></pre></div>
+<p>Desde tu puesto de auditor, prueba qué haría con cinco correos un servidor que los recibe:</p>
+<div class="cmd"><pre><code>python3 /laboratorio/correo.py registros_correo.json</code></pre></div>
+<p>Dos son buenos y tienen que llegar. Tres son falsos y tienen que salir rechazados. Con los cinco en ✓, sal con <code>exit</code>.</p>
+<p>El corrector lo prueba también con otros correos. Marca fallo si:</p>
+<ul class="falla">
+<li>Falta un dato, sobra alguno o una dirección o una versión no coincide.</li>
+<li>Un correo bueno no llega. El proveedor de citas envía desde varias direcciones.</li>
+<li>Un correo falso llega o acaba en spam.</li>
+</ul>
+
+<h2 class="step"><span class="n">4</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u2-e1
+git commit -m "feat(ra3-u2-e1): información pública y registros de correo"</code></pre></div>
+<p>Después pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u2-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u2-e1</code></pre></div>
+<p>Tardan unos segundos. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas y, además, prueba tus registros con otros correos. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u2-e1/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">5</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">6</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u2-e1 -m "RA3 u2-e1 resuelto"
+git push origin entrega-ra3-u2-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u2-e1 -m "RA3 u2-e1 resuelto"
+git push --force origin entrega-ra3-u2-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Reconocimiento e ingeniería social"><a href="../temas/03-proteger-el-correo.html">← Reconocimiento 3 · Proteger el correo: SPF, DKIM y DMARC</a><a href="../index.html">02 · Reconocimiento e ingeniería social →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

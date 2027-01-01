@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconocimiento 2 · Ingeniería social y phishing · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">02 · Reconocimiento e ingeniería social</a></nav>
+<header>
+<p class="eyebrow">RA3 · Reconocimiento 2 de 3</p>
+<h1>Ingeniería social y phishing</h1>
+<p class="lead">Muchas veces es más fácil engañar a una persona que romper un sistema. La ingeniería social es eso: conseguir que alguien haga algo que no debería. El phishing, el engaño por correo, es su forma más conocida.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="tipos">
+<h2>Un mismo engaño por varios caminos</h2>
+<div class="tabla"><table><thead><tr><th>Nombre</th><th>Cómo llega</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td><b>Phishing</b></td><td>Correo a mucha gente</td><td>«Tu buzón está lleno. Entra aquí para ampliarlo.»</td></tr>
+<tr><td><b>Spear phishing</b></td><td>Correo preparado para una persona</td><td>Un correo a Laura, de Nóminas, que nombra a su jefe y el programa que usa.</td></tr>
+<tr><td><b>Smishing</b></td><td>SMS o mensajería</td><td>«Su paquete está retenido. Pague 1,20 €.»</td></tr>
+<tr><td><b>Vishing</b></td><td>Llamada</td><td>«Le llamo de Informática, dígame el código que le acaba de llegar.»</td></tr>
+<tr><td><b>Fraude del CEO</b></td><td>Correo o llamada que parece de un directivo</td><td>«Haz esta transferencia hoy y no lo comentes.»</td></tr>
+</tbody></table></div><p>Cuanto más sabe el atacante, más creíble es el engaño. Por eso importa lo que viste en <a href="../temas/01-buscar-en-fuentes-publicas.html">Reconocimiento 1</a>.</p>
+</section>
+
+<section class="seccion" id="uso">
+<h2>De un dato público a un engaño</h2>
+<div class="flow"><span><b>Oferta de empleo</b><br>usan Nextcloud</span><i>→</i><span><b>Foro</b><br>correo de un técnico</span><i>→</i><span><b>Correo falso</b><br>«Nextcloud: renueva tu clave»</span><i>→</i><span><b>Web copiada</b><br>la víctima escribe su clave</span></div>
+<p>El atacante no ha roto nada. Ha juntado dos datos públicos, ha copiado una página de entrada y ha esperado.</p>
+<p>Casi todos los engaños aprovechan lo mismo:</p>
+<ul>
+<li><b>Prisa:</b> «tienes 24 horas».</li>
+<li><b>Autoridad:</b> «lo pide Dirección».</li>
+<li><b>Miedo:</b> «se va a cerrar tu cuenta».</li>
+<li><b>Ayuda:</b> «échame una mano, no puedo entrar».</li>
+</ul>
+</section>
+
+<section class="seccion" id="senales">
+<h2>Cómo se reconoce un correo falso</h2>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 268" role="img" aria-label="Un correo falso con cuatro señales: el remitente usa un dominio que no es el del hospital, el asunto mete prisa, el texto pide la contraseña y el enlace lleva a otro dominio">
+<rect class="caja" x="0" y="4" width="500" height="260" rx="8"/><path class="linea" d="M0 92H500"/><text class="peq" x="20" y="36">De:</text><text class="mono" x="80" y="36">soporte@hospital-valdeso1.example</text><text class="peq" x="20" y="68">Asunto:</text><text class="tit" x="80" y="68">Tu cuenta se cierra hoy</text><text x="20" y="126" class="peq">Hemos visto un problema en tu cuenta.</text><text x="20" y="150" class="peq">Confirma tu contraseña para no perder el acceso:</text><rect class="caja-acento" x="20" y="172" width="180" height="40" rx="6"/><text class="tit" x="110" y="197" text-anchor="middle">Entrar</text><text class="mono" x="20" y="244">hospital-valdesol.example.acceso.example</text><path class="linea-peligro" d="M400 32H520M300 64H520M400 146H520M430 240H520"/><text class="peligro" x="530" y="36">un 1 en vez de una l</text><text class="peligro" x="530" y="68">mete prisa</text><text class="peligro" x="530" y="150">pide la contraseña</text><text class="peligro" x="530" y="244">es otro dominio</text>
+</svg>
+<figcaption>La dirección de abajo es la que aparece al pasar el ratón por el botón, sin pulsarlo.</figcaption>
+</figure>
+<p>La señal más fiable es el <b>dominio</b>. Mira lo que va entre <code>https://</code> y la siguiente barra, y léelo desde el final:</p>
+<div class="tabla"><table><thead><tr><th>Dirección</th><th>De quién es</th></tr></thead><tbody>
+<tr><td><code>https://citas.hospital-valdesol.example/entrar</code></td><td>Del hospital: termina en <code>.hospital-valdesol.example</code>, con el punto delante.</td></tr>
+<tr><td><code>https://hospital-valdesol.example.acceso.example/entrar</code></td><td>De <code>acceso.example</code>. Lo de delante es un adorno.</td></tr>
+<tr><td><code>https://citas-hospital-valdesol.example/entrar</code></td><td>De otro: lleva un guion donde tendría que haber un punto.</td></tr>
+<tr><td><code>https://hospital-valdeso1.example/entrar</code></td><td>De otro: lleva un número uno en lugar de la letra ele.</td></tr>
+</tbody></table></div>
+<p>Las faltas de ortografía ya no son buena pista: hoy es fácil escribir un correo falso sin errores. Y que el remitente parezca correcto tampoco basta, porque se puede falsificar. Lo verás en <a href="../temas/03-proteger-el-correo.html">Reconocimiento 3</a>.</p>
+</section>
+
+<section class="seccion" id="defensa">
+<h2>Cómo se frena</h2>
+<p>Nadie acierta siempre, así que no se puede dejar todo en manos de quien lee el correo:</p>
+<div class="tabla"><table><thead><tr><th>Medida</th><th>Qué consigue</th></tr></thead><tbody>
+<tr><td>Rechazar los correos falsos (SPF, DKIM y DMARC)</td><td>Que no lleguen los que suplantan el dominio propio.</td></tr>
+<tr><td>Entrar con llave de acceso (<i>passkey</i>)</td><td>Que no haya contraseña que robar. La llave solo funciona en la web verdadera.</td></tr>
+<tr><td>Comprobar por otro canal</td><td>Ante un pago o un cambio de cuenta, llamar a un número que ya se tenía, no al del mensaje.</td></tr>
+<tr><td>Un botón para avisar, sin culpar a nadie</td><td>Enterarse pronto. Quien teme una bronca no avisa.</td></tr>
+</tbody></table></div>
+<p>Si alguien ha escrito su contraseña en una web falsa: avisar, cambiarla enseguida y cerrar las sesiones abiertas. En España, el <b>017</b> de INCIBE atiende dudas de ciberseguridad gratis.</p>
+<p class="note warn">En una auditoría se puede probar a la plantilla con un correo falso, pero solo con permiso escrito que lo diga. Enviar uno por tu cuenta, aunque sea a tu empresa o a un amigo, no es una prueba.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Distingues phishing, spear phishing, smishing y vishing.</li>
+<li>Sabes decir de quién es una dirección web leyendo su dominio.</li>
+<li>Sabes qué hacer si alguien ha dado su contraseña.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Reconocimiento e ingeniería social"><a href="../temas/01-buscar-en-fuentes-publicas.html">← Reconocimiento 1 · Buscar en fuentes públicas</a><a href="../temas/03-proteger-el-correo.html">Reconocimiento 3 · Proteger el correo: SPF, DKIM y DMARC →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

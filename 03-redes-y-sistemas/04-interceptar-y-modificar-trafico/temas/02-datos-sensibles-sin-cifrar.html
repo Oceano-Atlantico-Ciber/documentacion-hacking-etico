@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interceptar 2 · Datos sensibles sin cifrar · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+<header>
+<p class="eyebrow">RA3 · Interceptar 2 de 4</p>
+<h1>Datos sensibles sin cifrar</h1>
+<p class="lead">Muchos servicios antiguos envían el usuario y la clave tal cual. Quien grabe la red los lee sin romper nada. Hay que saber en qué parte del mensaje están.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="donde">
+<h2>Quién cifra y quién no</h2>
+<div class="tabla"><table><thead><tr><th>Para</th><th>Sin cifrar</th><th>Su versión cifrada</th></tr></thead><tbody>
+<tr><td>Webs</td><td>HTTP, puerto 80</td><td>HTTPS, puerto 443</td></tr>
+<tr><td>Ficheros</td><td>FTP, puerto 21</td><td>SFTP (va por SSH) o FTPS</td></tr>
+<tr><td>Terminal</td><td>Telnet, puerto 23</td><td>SSH, puerto 22</td></tr>
+<tr><td>Correo</td><td>POP3, IMAP y SMTP sin TLS</td><td>Los mismos con TLS</td></tr>
+</tbody></table></div>
+<p>En los de la derecha, una captura enseña que dos equipos hablan, cuánto y cuándo, pero no lo que dicen.</p>
+</section>
+
+<section class="seccion" id="formulario">
+<h2>En un formulario web</h2>
+<p>Un formulario se envía como parejas <code>nombre=valor</code> separadas por <code>&amp;</code>:</p>
+<div class="cmd"><pre><code>POST /entrar HTTP/1.1
+Host: tienda.example
+Content-Type: application/x-www-form-urlencoded
+
+usuario=ana&amp;clave=Mi+clave%21&amp;recordar=si</code></pre></div>
+<p>Los símbolos viajan cambiados para no confundirse con los separadores: un espacio es <code>+</code> y <code>!</code> es <code>%21</code>. La clave es <code>Mi clave!</code>. Wireshark y tshark ya te la dan así.</p>
+<p>El nombre de cada campo lo elige quien hizo la web: <code>clave</code>, <code>password</code>, <code>pwd</code>… Y no todo formulario es una entrada: un buscador también envía uno. Lo que buscas es un formulario que lleve <b>los dos</b>, un usuario y una clave.</p>
+</section>
+
+<section class="seccion" id="cabecera">
+<h2>En la cabecera Authorization</h2>
+<p>Algunas webs no usan formulario: el navegador abre una ventanita y manda los datos en una cabecera, con cada petición:</p>
+<div class="cmd"><pre><code>Authorization: Basic YW5hOnNlY3JldGE=</code></pre></div>
+<p>Parece cifrado, pero no lo es. Es <b>base64</b>, otra forma de escribir lo mismo, y cualquiera puede darle la vuelta sin ninguna clave:</p>
+<div class="cmd"><pre><code>import base64
+
+texto = base64.b64decode("YW5hOnNlY3JldGE=").decode()
+print(texto)                       # ana:secreta
+usuario, clave = texto.split(":", 1)</code></pre></div>
+<p>El <code>1</code> hace que corte una sola vez, por el primer <code>:</code>. La clave puede llevar más.</p>
+<p>Esa misma cabecera puede ser de otro tipo. <code>Authorization: Bearer 9f2c…</code> lleva un pase temporal, no un usuario y una clave.</p>
+</section>
+
+<section class="seccion" id="ftp">
+<h2>En FTP</h2>
+<p>FTP pide el usuario y la clave en dos mensajes distintos de la misma conversación:</p>
+<div class="cmd"><pre><code>&lt; 220 Ficheros
+&gt; USER ana
+&lt; 331 Please specify the password.
+&gt; PASS secreta
+&lt; 230 Login successful.</code></pre></div>
+<p>Si dos personas entran a la vez, en la captura sale <code>USER</code>, <code>USER</code>, <code>PASS</code>, <code>PASS</code>. Para saber qué clave es de quién, hay que mirar el número de conversación:</p>
+<div class="tabla"><table><thead><tr><th>Conversación</th><th>Orden</th><th>Dato</th></tr></thead><tbody>
+<tr><td>4</td><td>USER</td><td>ana</td></tr>
+<tr><td>5</td><td>USER</td><td>luis</td></tr>
+<tr><td>5</td><td>PASS</td><td>playa22</td></tr>
+<tr><td>4</td><td>PASS</td><td>secreta</td></tr>
+</tbody></table></div>
+<p>En Python, un diccionario sirve para recordar el usuario de cada conversación hasta que llegue su clave.</p>
+<p>Muchos servidores FTP públicos aceptan el usuario <code>anonymous</code> con cualquier clave. Eso no es un secreto.</p>
+</section>
+
+<section class="seccion" id="despues">
+<h2>Qué se hace al encontrar una</h2>
+<ul>
+<li><b>No se prueba.</b> Ver una clave no te da permiso para entrar con ella.</li>
+<li><b>Se avisa pronto</b> y se cambia: pudo leerla cualquiera.</li>
+<li><b>Se cifra el servicio.</b> Si solo cambias la clave, la nueva se leerá igual.</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes encontrar un usuario y una clave en un formulario, en una cabecera y en FTP.</li>
+<li>Sabes por qué base64 no protege nada.</li>
+<li>Sabes qué hacer, y qué no, cuando encuentras una clave.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../temas/01-leer-trafico-con-wireshark.html">← Interceptar 1 · Leer tráfico con Wireshark</a><a href="../ejercicios/e1.html">E1 · Buscar datos sensibles en una captura →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

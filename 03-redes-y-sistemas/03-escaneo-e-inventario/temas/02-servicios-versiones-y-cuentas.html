@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaneo 2 · Servicios, versiones y cuentas · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">03 · Escaneo e inventario</a></nav>
+<header>
+<p class="eyebrow">RA3 · Escaneo 2 de 3</p>
+<h1>Servicios, versiones y cuentas</h1>
+<p class="lead">Saber que el puerto 80 está abierto es poco. Lo que interesa es qué programa contesta, con qué versión y quién tiene cuenta en él.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="version">
+<h2>Qué programa hay detrás</h2>
+<p>Muchos servicios se presentan al conectarte. Ese saludo se llama <b>banner</b>. El de un servidor SSH, por ejemplo:</p>
+<div class="cmd"><pre><code>SSH-2.0-OpenSSH_9.2p1</code></pre></div>
+<p>Con <code>-sV</code>, nmap saluda a cada puerto abierto y compara la respuesta con las miles que conoce. En el contenedor de <a href="../temas/01-equipos-y-puertos-con-nmap.html#practicar">Escaneo 1</a>:</p>
+<div class="cmd"><pre><code>nmap -sV web</code></pre></div>
+<div class="cmd"><pre><code>PORT   STATE SERVICE VERSION
+80/tcp open  http    nginx 1.27.5</code></pre></div>
+<p>No se fía del número de puerto. Si alguien pone un SSH en el puerto 8080, <code>-sV</code> lo descubre.</p>
+<p>nmap trae además pequeños programas, los <b>scripts</b>, que miran algo más: <code>nmap -sC web</code> lanza los habituales y, en este caso, enseña el título de la web.</p>
+</section>
+
+<section class="seccion" id="xml">
+<h2>Que lo lea un programa</h2>
+<p>Con 4 equipos puedes copiar los datos a mano; con 400, no. nmap sabe escribir su informe en XML, un formato de etiquetas pensado para programas:</p>
+<div class="cmd"><pre><code>nmap -sV -oX web.xml web</code></pre></div>
+<p>Dentro, cada equipo es un <code>host</code> y cada puerto, un <code>port</code>:</p>
+<div class="cmd"><pre><code>&lt;host&gt;
+  &lt;address addr="172.19.0.2" addrtype="ipv4"/&gt;
+  &lt;address addr="7E:DD:B9:53:7D:07" addrtype="mac"/&gt;
+  &lt;ports&gt;
+    &lt;port protocol="tcp" portid="80"&gt;
+      &lt;state state="open"/&gt;
+      &lt;service name="http" product="nginx" version="1.27.5"/&gt;
+    &lt;/port&gt;
+  &lt;/ports&gt;
+&lt;/host&gt;</code></pre></div>
+<p>Python lo lee con <code>xml.etree.ElementTree</code>. Guarda esto en <code>leer.py</code> y ejecútalo con <code>python3 leer.py</code>:</p>
+<div class="cmd"><pre><code>import xml.etree.ElementTree as ET
+
+informe = ET.parse("web.xml")
+for host in informe.iter("host"):
+    print(host.find("address[@addrtype='ipv4']").get("addr"))
+    for puerto in host.iter("port"):
+        print(puerto.get("portid"), puerto.find("state").get("state"))</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Orden</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>x.iter("port")</code></td><td>Recorre todas las etiquetas <code>port</code> que hay dentro.</td></tr>
+<tr><td><code>x.find("state")</code></td><td>Da la primera etiqueta <code>state</code> de dentro, o <code>None</code> si no hay.</td></tr>
+<tr><td><code>x.get("portid")</code></td><td>Da el valor de ese dato, siempre como texto. Para un número, <code>int(…)</code>.</td></tr>
+</tbody></table></div>
+<p>El programa y la versión están en la etiqueta <code>service</code>. Solo aparecen si usas <code>-sV</code>.</p>
+</section>
+
+<section class="seccion" id="cuentas">
+<h2>Qué cuentas existen</h2>
+<p>Con una lista de cuentas reales, probar contraseñas es mucho más fácil. Por eso un servicio no debería decir quién existe. Algunos lo hacen sin querer:</p>
+<div class="tabla"><table><thead><tr><th>Servicio</th><th>Cómo lo cuenta</th></tr></thead><tbody>
+<tr><td>Una web</td><td>«Contraseña incorrecta» si la cuenta existe y «Usuario desconocido» si no.</td></tr>
+<tr><td>Un servidor de correo antiguo</td><td>La orden <code>VRFY</code>, que pregunta si un buzón existe.</td></tr>
+<tr><td>Un servidor de ficheros mal configurado</td><td>Da la lista entera a quien se la pide.</td></tr>
+</tbody></table></div>
+<p>Esta es una conversación con un servidor de correo que responde a <code>VRFY</code>:</p>
+<div class="cmd"><pre><code>&gt; VRFY laura
+&lt; 250 2.1.5 &lt;laura@tienda.example&gt;
+&gt; VRFY pepito
+&lt; 550 5.1.1 &lt;pepito&gt;: unknown user</code></pre></div>
+<p>En este servidor, <code>250</code> es que sí y <code>550</code>, que no. Otros contestan <code>252</code>, que significa «no te lo confirmo». Python trae un cliente de correo que hace la pregunta. <code>verify</code> devuelve el número y el texto:</p>
+<div class="cmd"><pre><code>import smtplib
+
+with smtplib.SMTP("10.20.30.9", 25, timeout=10) as correo:
+    numero, texto = correo.verify("laura")
+    print(numero)</code></pre></div>
+<p>La defensa es contestar siempre lo mismo. Exim trae <code>VRFY</code> desactivado y en Postfix se puede desactivar.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué es un banner y qué hace <code>-sV</code>.</li>
+<li>Sabes sacar un dato del informe XML de nmap con Python.</li>
+<li>Sabes por qué un servicio no debería decir qué cuentas existen.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Escaneo e inventario"><a href="../temas/01-equipos-y-puertos-con-nmap.html">← Escaneo 1 · Equipos y puertos con nmap</a><a href="../temas/03-de-la-version-a-la-vulnerabilidad.html">Escaneo 3 · De la versión a la vulnerabilidad →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

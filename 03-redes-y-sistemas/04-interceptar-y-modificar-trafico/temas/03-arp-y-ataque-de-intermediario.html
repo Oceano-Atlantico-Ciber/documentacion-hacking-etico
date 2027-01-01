@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interceptar 3 · ARP y ataque de intermediario · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+<header>
+<p class="eyebrow">RA3 · Interceptar 3 de 4</p>
+<h1>ARP y ataque de intermediario</h1>
+<p class="lead">Para grabar la conversación de otros, tiene que pasar por ti. En una red local hay un truco muy antiguo para conseguirlo, y todavía funciona en muchas.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e2.html">E2</a></span></div>
+</header>
+
+<section class="seccion" id="arp">
+<h2>Quién tiene esta dirección</h2>
+<p>Dentro de una red local, los equipos se entregan los paquetes usando la dirección MAC, no la IP. Para saber la MAC de alguien, lo preguntan en voz alta con <b>ARP</b>:</p>
+<div class="cmd"><pre><code>¿Quién tiene la 10.20.30.20?
+La tengo yo: 02:42:0a:14:1e:14</code></pre></div>
+<p>Cada equipo apunta las respuestas en una tabla. En Linux se ve con <code>ip neigh</code> y en Windows con <code>arp -a</code>.</p>
+<p>El problema es que <b>nadie comprueba la respuesta</b>. Un equipo puede contestar «la tengo yo» sin que sea verdad y sin que le pregunten, y los demás lo apuntan.</p>
+</section>
+
+<section class="seccion" id="medio">
+<h2>Ponerse en medio</h2>
+<p>El atacante miente a los dos lados, una y otra vez. Al empleado le dice que la web es él; a la web, que él es el empleado:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="Antes, el empleado habla directamente con la web. Durante el ataque, todo lo que se dicen pasa por el intermediario, que puede leerlo y cambiarlo">
+<defs><marker id="im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="ima" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja" x="0" y="20" width="160" height="60" rx="8"/><text class="tit" x="80" y="55" text-anchor="middle">Empleado</text><rect class="caja" x="560" y="20" width="160" height="60" rx="8"/><text class="tit" x="640" y="55" text-anchor="middle">Web</text><rect class="caja-peligro" x="270" y="120" width="180" height="62" rx="8"/><text class="tit" x="360" y="146" text-anchor="middle">Intermediario</text><text class="peq" x="360" y="166" text-anchor="middle">lee y cambia</text><path class="linea discontinua" d="M164 42H556"/><text class="peq" x="360" y="32" text-anchor="middle">lo que creen que pasa</text><path class="linea-acento" d="M110 82L264 148" marker-end="url(#ima)"/><path class="linea-acento" d="M454 148L610 82" marker-end="url(#ima)"/>
+</svg>
+<figcaption>Es un ataque de intermediario. El empleado no nota nada: la web sigue contestando.</figcaption>
+</figure>
+<p>En Linux lo hace la orden <code>arpspoof</code>. El atacante tiene además que dejar pasar los paquetes, porque si no la red deja de funcionar y se descubre.</p>
+<p>La señal del ataque está en la tabla de ARP: <b>dos direcciones IP con la misma MAC</b>.</p>
+</section>
+
+<section class="seccion" id="cambiar">
+<h2>Cambiar lo que pasa</h2>
+<p><b>mitmproxy</b> es un programa que recibe el tráfico web, se lo enseña a un guion tuyo en Python y lo reenvía. El guion tiene dos funciones: una para lo que pide el cliente y otra para lo que contesta la web.</p>
+<p>Pruébalo con tu propio tráfico. Aquí no hace falta engañar a nadie: serás tú quien le pida a <code>curl</code> que pase por él. En una carpeta vacía, guarda esto en <code>cambiar.py</code>:</p>
+<div class="cmd"><pre><code>def request(flow):
+    print("Piden", flow.request.method, flow.request.path)
+
+
+def response(flow):
+    flow.response.text = flow.response.text.replace("Example Domain", "Dominio cambiado")</code></pre></div>
+<p>Arráncalo:</p>
+<div class="cmd"><pre><code>docker run -it --rm --name mitm -p 127.0.0.1:8080:8080 -v "${PWD}:/practica" -w /practica mitmproxy/mitmproxy:12.1.2 mitmdump --quiet -s cambiar.py</code></pre></div>
+<p>Y en otra terminal pide una web a través de él:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>curl.exe -x http://localhost:8080 http://example.com</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>curl -x http://localhost:8080 http://example.com</code></pre></div>
+<p>En la página pone <code>Dominio cambiado</code>. La web de verdad no ha cambiado: solo la copia que te ha llegado a ti. Esto es lo que más vas a usar de <code>flow</code>:</p>
+<div class="tabla"><table><thead><tr><th>Dato</th><th>Qué es</th></tr></thead><tbody>
+<tr><td><code>flow.request.method</code></td><td><code>GET</code>, <code>POST</code>…</td></tr>
+<tr><td><code>flow.request.path</code></td><td>La página, como <code>/entrar</code>.</td></tr>
+<tr><td><code>flow.request.urlencoded_form["turno"]</code></td><td>Un campo del formulario. Se puede leer y también cambiar: <code>… = "noche"</code>.</td></tr>
+<tr><td><code>flow.response.text</code></td><td>La página que contesta la web. También se puede cambiar.</td></tr>
+</tbody></table></div>
+<p>Deja mitmproxy en marcha: lo usarás en el tema siguiente.</p>
+</section>
+
+<section class="seccion" id="defensa">
+<h2>Cómo se frena</h2>
+<ul>
+<li><b>Cifrar y comprobar con quién hablas.</b> Es la defensa principal: quien se ponga en medio no puede leer ni cambiar nada. Es lo que hace HTTPS, en <a href="../temas/04-https-y-certificados.html">Interceptar 4</a>.</li>
+<li><b>Que la red compruebe ARP.</b> Muchos switches de empresa descartan las respuestas que no cuadran con la dirección que se le dio a cada equipo. Se llama <i>Dynamic ARP Inspection</i>.</li>
+<li><b>Separar redes.</b> ARP no sale de la red local. Si las visitas están en otra red, no pueden engañar a los equipos de dentro.</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes por qué ARP se deja engañar.</li>
+<li>Sabes qué se ve en la tabla de ARP durante el ataque.</li>
+<li>Sabes cambiar una página con un guion de mitmproxy.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../ejercicios/e1.html">← E1 · Buscar datos sensibles en una captura</a><a href="../temas/04-https-y-certificados.html">Interceptar 4 · HTTPS y certificados →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
