@@ -14,8 +14,11 @@ import preparar as p
 
 from .base import Caso, Fallo
 from .captura import buscador_mal
+from .escalada import arreglar_mal, escalar_mal
+from .explotacion import arreglo_mal, explotar_mal
 from .intermediario import ataque_mal, defensa_mal
 from .inventario import inventario_mal
+from .montaje import azar
 from .servidor import revisar
 
 sys.path.insert(0, str(p.LABORATORIO / "fuentes"))
@@ -195,4 +198,21 @@ def u4_e2(c: Caso) -> Iterator[str]:
     yield from defensa_mal(nginx)
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2}
+# --- U5 · Explotación y escalada de privilegios ---------------------------------------------------
+
+def u5_e1(c: Caso) -> Iterator[str]:
+    explotar, dockerfile, conf = (c.leer(n) for n in ("explotar.py", "Dockerfile", "web.conf"))
+    cambios = p.u5_e1_cambios(p._azar(c.usuario, "u5-e1"))
+    yield from explotar_mal(explotar, cambios, "explotar.py")
+    yield from arreglo_mal(dockerfile, conf, cambios)
+
+
+def u5_e2(c: Caso) -> Iterator[str]:
+    escalar, arreglar = c.leer("escalar.sh"), c.leer("arreglar.sh")
+    # Los mismos fallos que tiene el alumno, con otra prueba que leer.
+    datos = {**p.u5_e2_servidor(p._azar(c.usuario, "u5-e2")), "prueba": p._prueba(azar)}
+    yield from escalar_mal(escalar, datos, "escalar.sh")
+    yield from arreglar_mal(arreglar, datos, "arreglar.sh")
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2, "u5-e1": u5_e1, "u5-e2": u5_e2}

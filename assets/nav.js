@@ -221,6 +221,18 @@
           ["E2 · Modificar una conversación y protegerla", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/ejercicios/e2.html"],
         ]],
       ]],
+      ["05 · Explotación y escalada de privilegios", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html", [
+        ["Temas", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html#temas", [
+          ["Explotación 1 · Buscar y entender un exploit", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/01-buscar-y-entender-un-exploit.html"],
+          ["Explotación 2 · Qué es Metasploit y cuándo se usa", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/02-metasploit.html"],
+          ["Explotación 3 · Escalada de privilegios en Linux", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/03-escalada-de-privilegios-en-linux.html"],
+          ["Explotación 4 · Actualizar y dar solo los permisos necesarios", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html#ejercicios", [
+          ["E1 · Entrar en un servidor sin actualizar", "03-redes-y-sistemas/05-explotacion-y-escalada/ejercicios/e1.html"],
+          ["E2 · Llegar a administrador y cerrar el fallo", "03-redes-y-sistemas/05-explotacion-y-escalada/ejercicios/e2.html"],
+        ]],
+      ]],
       ["Entrega del RA3", "03-redes-y-sistemas/index.html#entrega"],
     ]],
     ["RA4 · Sistemas comprometidos", "04-sistemas-comprometidos/index.html"],
