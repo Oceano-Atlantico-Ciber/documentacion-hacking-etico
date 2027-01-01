@@ -10,4 +10,4 @@ El hospital quiere un programa que avise de estos ataques cuando vuelvan a pasar
 ## Tu alcance en el laboratorio
 
 - Red autorizada: `{nombre}`. Puedes lanzar contra ella el ataque de desconexión para comprobar tu detector.
-- Cualquier otra red que oigas es de un vecino: no la toques.
+- No ataques ninguna otra red, ni de los vecinos ni del hospital. Tampoco un punto de acceso falso, aunque use ese nombre.

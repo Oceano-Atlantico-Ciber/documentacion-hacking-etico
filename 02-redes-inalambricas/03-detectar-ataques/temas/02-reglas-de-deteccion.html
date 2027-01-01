@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detección Wi-Fi 2 · Escribir reglas de detección · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">03 · Detectar ataques</a></nav>
+<header>
+<p class="eyebrow">RA2 · Detección Wi-Fi 2 de 2 · Criterio f</p>
+<h1>Escribir reglas de detección</h1>
+<p class="lead">Una regla dice cuándo algo deja de ser normal. Aquí conviertes las señales del tema anterior en reglas que pueda aplicar un programa.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="umbral">
+<h2>Contar dentro de una ventana</h2>
+<p>Una trama de desautenticación suelta es <b>normal</b>: la manda un equipo al irse, o un punto de acceso cuando se reinicia. Lo raro es recibir muchas en poco tiempo. La regla necesita dos números:</p>
+<ul>
+<li>El <b>límite</b>: cuántas tramas hacen falta.</li>
+<li>La <b>ventana</b>: en cuánto tiempo.</li>
+</ul>
+<p>Con un límite de 10 y una ventana de 10 segundos, la regla es: «10 o más desautenticaciones del mismo BSSID en 10 segundos o menos».</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 170" role="img" aria-label="Arriba, diez tramas repartidas en un minuto: no hay alerta. Abajo, diez tramas dentro de una ventana de diez segundos: hay alerta en la décima">
+<text class="peq" x="0" y="20">Repartidas: sin alerta</text><path class="linea" d="M0 50H720"/>
+<circle class="caja-ok" cx="20" cy="50" r="7"/><circle class="caja-ok" cx="95" cy="50" r="7"/><circle class="caja-ok" cx="170" cy="50" r="7"/><circle class="caja-ok" cx="240" cy="50" r="7"/><circle class="caja-ok" cx="320" cy="50" r="7"/><circle class="caja-ok" cx="395" cy="50" r="7"/><circle class="caja-ok" cx="470" cy="50" r="7"/><circle class="caja-ok" cx="545" cy="50" r="7"/><circle class="caja-ok" cx="620" cy="50" r="7"/><circle class="caja-ok" cx="700" cy="50" r="7"/>
+<text class="peq" x="0" y="100">Juntas: alerta en la décima</text>
+<rect class="caja-peligro" x="300" y="112" width="130" height="44" rx="8"/><path class="linea" d="M0 134H720"/>
+<circle class="caja-acento" cx="310" cy="134" r="6"/><circle class="caja-acento" cx="322" cy="134" r="6"/><circle class="caja-acento" cx="334" cy="134" r="6"/><circle class="caja-acento" cx="346" cy="134" r="6"/><circle class="caja-acento" cx="358" cy="134" r="6"/><circle class="caja-acento" cx="370" cy="134" r="6"/><circle class="caja-acento" cx="382" cy="134" r="6"/><circle class="caja-acento" cx="394" cy="134" r="6"/><circle class="caja-acento" cx="406" cy="134" r="6"/><circle class="caja-acento" cx="418" cy="134" r="6"/>
+<text class="peq peligro" x="440" y="124">ventana de 10 segundos</text>
+</svg>
+<figcaption>Hay diez tramas en los dos casos. Lo que cambia es el tiempo.</figcaption>
+</figure>
+<p>La cuenta va <b>por separado para cada BSSID</b>. Si se mezclan, unas pocas de cada punto de acceso parecerían un ataque.</p>
+</section>
+
+<section class="seccion" id="deslizante">
+<h2>Mover la ventana</h2>
+<p>La ventana no empieza en los segundos 0, 10, 20… Si fuera así, un ataque entre el 15 y el 24 quedaría partido en dos mitades y podría pasar sin aviso. Lo correcto es mirar hacia atrás <b>desde cada trama</b>:</p>
+<div class="flow"><span>Llega una trama</span><i>→</i><span>Contar las de los 10 segundos anteriores, con ella incluida</span><i>→</i><span>¿Son 10 o más? Alerta</span></div>
+<p>En Python, guardar los segundos de cada BSSID es fácil con un diccionario de listas:</p>
+<div class="cmd"><pre><code>visitas = {}
+for visita in registro:
+    horas = visitas.setdefault(visita["ip"], [])
+    horas.append(visita["segundo"])</code></pre></div>
+<p><code>setdefault</code> devuelve la lista de esa clave y, si todavía no existe, la crea vacía. Así queda una lista por cada IP.</p>
+</section>
+
+<section class="seccion" id="lista">
+<h2>Comparar con lo autorizado</h2>
+<p>Para el punto de acceso falso no hay que contar. La regla mira cada baliza y hace dos preguntas:</p>
+<div class="tabla"><table><thead><tr><th>¿El nombre es de la empresa?</th><th>¿Nombre, BSSID y canal están juntos en la lista?</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>No</td><td>Da igual</td><td>Es un vecino: nada</td></tr>
+<tr><td>Sí</td><td>Sí</td><td>Es legítimo: nada</td></tr>
+<tr><td>Sí</td><td>No</td><td><b>Alerta</b></td></tr>
+</tbody></table></div>
+<p>Hay que comparar los tres datos <b>a la vez</b>. Si miras solo el BSSID, se te escapa el que lo ha copiado y emite en otro canal.</p>
+</section>
+
+<section class="seccion" id="avisar">
+<h2>Avisar una vez</h2>
+<p>Un ataque puede mandar cientos de tramas. Si cada una genera una alerta, nadie las lee. Lo normal es avisar <b>una vez por cada ataque</b> y recordar de qué se ha avisado ya. Para eso sirve un conjunto de Python:</p>
+<div class="cmd"><pre><code>avisados = set()
+if ip not in avisados:
+    avisados.add(ip)</code></pre></div>
+<p>En el ejercicio se simplifica: una sola alerta por cada punto de acceso en toda la noche, aunque lo ataquen dos veces.</p>
+</section>
+
+<section class="seccion" id="ajustar">
+<h2>Ajustar la regla</h2>
+<p>Toda regla se equivoca alguna vez, como viste con Suricata en el RA1:</p>
+<div class="tabla"><table><thead><tr><th></th><th>Qué es</th><th>Qué pasa si hay muchos</th></tr></thead><tbody>
+<tr><td><b>Falso positivo</b></td><td>Avisa y no había ataque</td><td>El equipo se cansa y deja de mirar las alertas.</td></tr>
+<tr><td><b>Falso negativo</b></td><td>Había ataque y no avisa</td><td>Nadie se entera.</td></tr>
+</tbody></table></div>
+<p>Subir el límite reduce los falsos positivos, pero deja pasar ataques más suaves. Bajarlo hace lo contrario. Se elige mirando qué es lo normal en esa red.</p>
+</section>
+
+<section class="seccion" id="responder">
+<h2>Después de la alerta</h2>
+<p>Una alerta sirve si alguien sabe qué hacer con ella:</p>
+<div class="tabla"><table><thead><tr><th>Alerta</th><th>Primero</th><th>Después</th></tr></thead><tbody>
+<tr><td>Desconexión masiva</td><td>Localizar de dónde viene, por la intensidad de la señal</td><td>Exigir PMF y cambiar la contraseña si es débil: puede que hayan capturado el saludo</td></tr>
+<tr><td>Punto de acceso falso</td><td>Encontrar el aparato y apagarlo</td><td>Avisar a quien pudo conectarse y cambiar las contraseñas que haya escrito</td></tr>
+</tbody></table></div>
+<p class="note">No respondas atacando. Desconectar a los clientes del punto de acceso falso también es un ataque, y podrías estar echando a los del vecino.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué son el límite y la ventana de una regla.</li>
+<li>Sabes por qué la ventana se mira desde cada trama.</li>
+<li>Sabes por qué hay que comparar nombre, BSSID y canal a la vez.</li>
+<li>Sabes qué hacer después de cada tipo de alerta.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Detectar ataques"><a href="01-senales-de-un-ataque.html">← Detección Wi-Fi 1 · Señales de un ataque en el aire</a><a href="../ejercicios/e1.html">E1 · Programar un detector de ataques Wi-Fi →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

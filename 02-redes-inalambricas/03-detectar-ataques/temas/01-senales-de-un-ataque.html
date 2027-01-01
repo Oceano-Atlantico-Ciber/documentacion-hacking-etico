@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detección Wi-Fi 1 · Señales de un ataque en el aire · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">03 · Detectar ataques</a></nav>
+<header>
+<p class="eyebrow">RA2 · Detección Wi-Fi 1 de 2 · Criterio f</p>
+<h1>Señales de un ataque en el aire</h1>
+<p class="lead">Un ataque Wi-Fi activo manda algo por el aire, y eso se puede oír. Aquí aprendes qué se ve desde el lado de quien defiende.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="sensor">
+<h2>Un sensor que escucha</h2>
+<p>El equipo azul coloca uno o varios <b>sensores</b>: tarjetas en modo monitor que recorren los canales y apuntan lo que oyen. El sistema completo, con sensores y alertas, se llama <b>WIDS</b>, sistema de detección de intrusiones inalámbricas.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 200" role="img" aria-label="Un atacante manda tramas falsas a los equipos del hospital. El sensor las oye y las pasa al detector, que avisa al equipo azul"><defs><marker id="se-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="se-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="se-fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-peligro" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja-peligro" x="0" y="10" width="170" height="52" rx="8"/><text class="tit" x="85" y="41" text-anchor="middle">Atacante</text>
+<path class="linea-peligro discontinua" d="M172 36H268" marker-end="url(#se-fp)"/>
+<rect class="caja" x="270" y="10" width="170" height="52" rx="8"/><text class="tit" x="355" y="41" text-anchor="middle">Equipos del hospital</text>
+<path class="linea-acento discontinua" d="M220 40V128" marker-end="url(#se-fa)"/>
+<rect class="caja-acento" x="135" y="130" width="170" height="60" rx="8"/><text class="tit" x="220" y="156" text-anchor="middle">Sensor</text><text class="peq" x="220" y="177" text-anchor="middle">en modo monitor</text>
+<path class="linea" d="M307 160H368" marker-end="url(#se-f)"/>
+<rect class="caja" x="370" y="130" width="150" height="60" rx="8"/><text class="tit" x="445" y="156" text-anchor="middle">Detector</text><text class="peq" x="445" y="177" text-anchor="middle">aplica las reglas</text>
+<path class="linea" d="M522 160H568" marker-end="url(#se-f)"/>
+<rect class="caja-ok" x="570" y="130" width="150" height="60" rx="8"/><text class="tit" x="645" y="165" text-anchor="middle">Equipo azul</text>
+</svg>
+<figcaption>El sensor solo escucha. Quien decide si algo es un ataque es el detector.</figcaption>
+</figure>
+</section>
+
+<section class="seccion" id="rastro">
+<h2>Qué deja rastro y qué no</h2>
+<p>Estos son los pasos del ataque de <a href="../../02-atacar-y-proteger-una-wifi/temas/02-atacar-una-red-wpa2.html">Seguridad Wi-Fi 2</a>, vistos desde el sensor:</p>
+<div class="tabla"><table><thead><tr><th>Lo que hace el atacante</th><th>¿Lo oye el sensor?</th><th>Por qué</th></tr></thead><tbody>
+<tr><td>Escuchar las redes</td><td>No</td><td>Solo recibe. No manda nada.</td></tr>
+<tr><td>Desconectar a los clientes</td><td><b>Sí</b></td><td>Manda muchas tramas de desautenticación seguidas.</td></tr>
+<tr><td>Capturar el saludo</td><td>No</td><td>Vuelve a ser solo escuchar.</td></tr>
+<tr><td>Probar contraseñas</td><td>No</td><td>Lo hace en su equipo, sin usar la red.</td></tr>
+<tr><td>Montar un punto de acceso falso</td><td><b>Sí</b></td><td>Tiene que anunciarse para que alguien se conecte.</td></tr>
+</tbody></table></div>
+<p>Que no haya alertas <b>no demuestra</b> que no haya un ataque. Por eso la detección acompaña a WPA3, PMF y las buenas contraseñas, pero no los sustituye.</p>
+</section>
+
+<section class="seccion" id="falso">
+<h2>El punto de acceso falso</h2>
+<p>El atacante pone en marcha un punto de acceso con el <b>mismo nombre</b> que la red de la víctima, para que los equipos se conecten a él por error. En inglés se llama <i>evil twin</i>, «gemelo malvado». Una vez conectados, puede enseñarles una página falsa que pida la contraseña o intentar leer su tráfico.</p>
+<p>Un punto de acceso anuncia su red varias veces por segundo con unas tramas llamadas <b>balizas</b> (<i>beacons</i>). Llevan el nombre, el BSSID y el canal, así que el falso se delata de dos formas:</p>
+<ul>
+<li>Usa un nombre de la empresa con un <b>BSSID que no es suyo</b>.</li>
+<li>Copia también el BSSID, pero emite en <b>otro canal</b>. Dos puntos de acceso no comparten BSSID. Antes de dar la alarma, comprueba que el bueno no haya cambiado de canal.</li>
+</ul>
+<p>Para saberlo hace falta una <b>lista de los puntos de acceso autorizados</b>. Es el inventario que aprendiste a hacer en la unidad 01.</p>
+<p class="note">Un nombre de red puede tener varios puntos de acceso legítimos, uno por planta, por ejemplo. Que un nombre se repita no basta para dar la alarma.</p>
+</section>
+
+<section class="seccion" id="tramas">
+<h2>Lo que apunta el sensor</h2>
+<p>El sensor del curso escribe una línea de JSON por cada trama. Este formato, con un objeto por línea, se llama <b>JSON Lines</b> y su extensión es <code>.jsonl</code>:</p>
+<div class="cmd"><pre><code>{"segundo": 12.204, "tipo": "baliza", "bssid": "02:5e:10:aa:31:07", "nombre": "CLINICA-SOL", "canal": 6}
+{"segundo": 14.871, "tipo": "desautenticacion", "bssid": "02:5e:10:aa:31:07", "origen": "02:5e:10:aa:31:07", "destino": "ff:ff:ff:ff:ff:ff"}</code></pre></div><div class="tabla"><table><thead><tr><th>Clave</th><th>Qué es</th></tr></thead><tbody>
+<tr><td><code>segundo</code></td><td>Cuándo se oyó, en segundos desde que empezó la captura.</td></tr>
+<tr><td><code>tipo</code></td><td><code>baliza</code> o <code>desautenticacion</code>.</td></tr>
+<tr><td><code>bssid</code></td><td>El punto de acceso de la trama. En un ataque, el que el atacante suplanta.</td></tr>
+<tr><td><code>nombre</code> y <code>canal</code></td><td>Los de la red que se anuncia. Solo están en las balizas.</td></tr>
+<tr><td><code>origen</code></td><td>Quién dice que la manda. Solo está en las desautenticaciones.</td></tr>
+<tr><td><code>destino</code></td><td>A quién va. <code>ff:ff:ff:ff:ff:ff</code> significa «a todos». Solo está en las desautenticaciones.</td></tr>
+</tbody></table></div>
+<p>El sensor no apunta todas las balizas, porque son muchas e iguales: guarda una de vez en cuando.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué pasos de un ataque puede oír un sensor y cuáles no.</li>
+<li>Sabes las dos formas de reconocer un punto de acceso falso.</li>
+<li>Sabes leer una línea de lo que apunta el sensor.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Detectar ataques"><a href="../index.html">← 03 · Detectar ataques</a><a href="02-reglas-de-deteccion.html">Detección Wi-Fi 2 · Escribir reglas de detección →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
