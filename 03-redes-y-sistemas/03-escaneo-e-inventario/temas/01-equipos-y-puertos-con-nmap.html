@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaneo 1 · Equipos y puertos con nmap · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">03 · Escaneo e inventario</a></nav>
+<header>
+<p class="eyebrow">RA3 · Escaneo 1 de 3</p>
+<h1>Equipos y puertos con nmap</h1>
+<p class="lead">Con el reconocimiento ya sabes qué nombres tiene una organización. Ahora preguntas directamente a sus equipos: cuáles están encendidos y qué puertos tienen abiertos. La herramienta más usada es nmap.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="permiso">
+<h2>Escanear ya es tocar</h2>
+<p>En <a href="../../02-reconocimiento-e-ingenieria-social/temas/01-buscar-en-fuentes-publicas.html">Reconocimiento 1</a> no enviabas nada al objetivo. Un escaneo sí: llama a cada puerta. Queda en los registros y puede hacer fallar equipos delicados, como una impresora antigua o un monitor de hospital.</p>
+<p>Por eso solo se escanea lo que dice el alcance firmado, y se deja fuera lo excluido. Nunca la red de clase, la de casa de otro ni una dirección de Internet «para probar».</p>
+</section>
+
+<section class="seccion" id="practicar">
+<h2>Monta algo que escanear</h2>
+<p>Crea una red de Docker con una web, y a su lado un contenedor desde el que escanear:</p>
+<div class="cmd"><pre><code>docker network create practica-nmap
+docker run -d --name web --network practica-nmap nginx:1.27-alpine
+docker run -it --name auditor --network practica-nmap alpine:3.22 sh</code></pre></div>
+<p>Ya dentro del contenedor, instala lo que usarás en estos tres temas:</p>
+<div class="cmd"><pre><code>apk add nmap nmap-scripts python3</code></pre></div>
+<p>Sal con <code>exit</code> y vuelve con <code>docker start -ai auditor</code>. Cuando termines los temas, bórralo todo:</p>
+<div class="cmd"><pre><code>docker rm -f auditor web
+docker network rm practica-nmap</code></pre></div>
+</section>
+
+<section class="seccion" id="puertos">
+<h2>Qué puertos están abiertos</h2>
+<div class="cmd"><pre><code>nmap web</code></pre></div>
+<div class="cmd"><pre><code>Nmap scan report for web (172.19.0.2)
+Host is up (0.0000090s latency).
+Not shown: 999 closed tcp ports (reset)
+PORT   STATE SERVICE
+80/tcp open  http</code></pre></div>
+<p>nmap llama a cada puerto y apunta qué contesta:</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 216" role="img" aria-label="nmap llama a tres puertos. El 80 contesta que sí y está abierto. El 22 contesta que no y está cerrado. El 3306 no contesta porque un cortafuegos lo filtra">
+<defs><marker id="es" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="esa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja-acento" x="0" y="78" width="150" height="60" rx="8"/><text class="tit" x="75" y="113" text-anchor="middle">nmap</text><rect class="caja-ok" x="300" y="6" width="150" height="56" rx="8"/><text class="tit" x="375" y="39" text-anchor="middle">Puerto 80</text><rect class="caja" x="300" y="80" width="150" height="56" rx="8"/><text class="tit" x="375" y="113" text-anchor="middle">Puerto 22</text><rect class="caja-peligro" x="300" y="154" width="150" height="56" rx="8"/><text class="tit" x="375" y="187" text-anchor="middle">Puerto 3306</text><path class="linea-acento" d="M152 98L296 38" marker-end="url(#esa)"/><path class="linea" d="M152 108H296" marker-end="url(#es)"/><path class="linea-peligro discontinua" d="M152 120L290 178"/><text class="tit mono" x="474" y="30">open</text><text class="peq" x="474" y="50">contesta: hay un servicio</text><text class="tit mono" x="474" y="104">closed</text><text class="peq" x="474" y="124">contesta que no: no hay nadie</text><text class="tit mono" x="474" y="178">filtered</text><text class="peq" x="474" y="198">no contesta: lo corta un cortafuegos</text>
+</svg>
+<figcaption>Un puerto cerrado también da información: el equipo está encendido.</figcaption>
+</figure>
+<p>Fíjate en <code>Not shown: 999</code>. Si no le dices nada, nmap solo mira <b>los mil puertos más usados</b> de los 65.535 que hay. Quien quiere esconder un servicio, o lo cambió de sitio hace años, lo tendrá en otro. Para mirarlos todos:</p>
+<div class="cmd"><pre><code>nmap -p- web</code></pre></div>
+</section>
+
+<section class="seccion" id="red">
+<h2>Una red entera</h2>
+<p>A nmap también le puedes dar un grupo de direcciones. Se escribe con una barra y un número:</p>
+<div class="tabla"><table><thead><tr><th>Grupo</th><th>Direcciones que abarca</th></tr></thead><tbody>
+<tr><td><code>10.20.30.0/24</code></td><td>De la <code>10.20.30.0</code> a la <code>10.20.30.255</code>: 256.</td></tr>
+<tr><td><code>10.20.30.0/25</code></td><td>De la <code>10.20.30.0</code> a la <code>10.20.30.127</code>: la primera mitad.</td></tr>
+<tr><td><code>10.20.30.5/32</code></td><td>Solo esa.</td></tr>
+</tbody></table></div>
+<p>Primero comprueba cuáles están encendidas y luego escanea solo esas. Estas son las opciones que más vas a usar:</p>
+<div class="tabla"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>-sn</code></td><td>Solo mira qué equipos están encendidos, sin escanear puertos.</td></tr>
+<tr><td><code>-p-</code></td><td>Mira todos los puertos. Con <code>-p 22,80</code>, solo esos.</td></tr>
+<tr><td><code>--exclude 10.20.30.9,10.20.30.12</code></td><td>No toca esas direcciones, ni para ver si están encendidas.</td></tr>
+<tr><td><code>-n</code></td><td>No pregunta el nombre de cada dirección al DNS. En una red sin DNS ahorra mucho tiempo.</td></tr>
+</tbody></table></div>
+<p class="note warn">Quitar del informe un equipo excluido no basta: ya lo habrías tocado. Hay que decírselo a nmap <b>antes</b>, con <code>--exclude</code>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué diferencia hay entre un puerto abierto, cerrado y filtrado.</li>
+<li>Sabes cuántos puertos mira nmap si no le dices nada.</li>
+<li>Sabes escanear un grupo de direcciones dejando fuera las excluidas.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Escaneo e inventario"><a href="../index.html">← 03 · Escaneo e inventario</a><a href="../temas/02-servicios-versiones-y-cuentas.html">Escaneo 2 · Servicios, versiones y cuentas →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interceptar 4 · HTTPS y certificados · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+<header>
+<p class="eyebrow">RA3 · Interceptar 4 de 4</p>
+<h1>HTTPS y certificados</h1>
+<p class="lead">HTTPS es HTTP dentro de una conexión cifrada. Pero cifrar no basta: también hay que saber que al otro lado está la web de verdad.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e2.html">E2</a></span></div>
+</header>
+
+<section class="seccion" id="certificado">
+<h2>El certificado dice quién es</h2>
+<p>Si cifraras la conversación con el intermediario, no habrías ganado nada. Por eso la web enseña primero su <b>certificado</b>, un documento que dice «esta es la clave de <code>tienda.example</code>».</p>
+<p>Cualquiera puede escribir un certificado. El que vale lo ha firmado una <b>autoridad de certificación</b>, que antes comprueba que el dominio es tuyo. Tu sistema y tu navegador traen la lista de autoridades en las que confían.</p>
+<div class="flow"><span><b>La web</b><br>enseña su certificado</span><i>→</i><span><b>El navegador</b><br>¿es el nombre que he escrito?</span><i>→</i><span><b>El navegador</b><br>¿lo firma una autoridad que conozco?</span><i>→</i><span><b>Se habla cifrado</b></span></div>
+<p>Si una de las dos respuestas es que no, el navegador se para y avisa.</p>
+</section>
+
+<section class="seccion" id="probar">
+<h2>Qué le pasa al intermediario</h2>
+<p>Con el mitmproxy de <a href="../temas/03-arp-y-ataque-de-intermediario.html#cambiar">Interceptar 3</a> en marcha, pide ahora la web con <code>https</code>:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>curl.exe -x http://localhost:8080 https://example.com</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>curl -x http://localhost:8080 https://example.com</code></pre></div>
+<p><code>curl</code> da un error de certificado y no pide la página. mitmproxy ha tenido que enseñar un certificado hecho por él, y ninguna autoridad conocida lo ha firmado.</p>
+<p class="note warn">Por eso no hay que saltarse nunca ese aviso. Con <code>curl -k</code>, o pulsando «continuar de todos modos», le abres la puerta al intermediario.</p>
+<p>Ya puedes parar mitmproxy con <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+</section>
+
+<section class="seccion" id="nginx">
+<h2>Activarlo en nginx</h2>
+<p>nginx es un servidor web que se suele poner delante de una aplicación. Cada bloque <code>server</code> atiende un puerto. Este atiende HTTPS y pasa las peticiones a una aplicación:</p>
+<div class="cmd"><pre><code>server {
+    listen 443 ssl;
+    server_name tienda.example;
+
+    ssl_certificate     /etc/ssl/tienda.crt;
+    ssl_certificate_key /etc/ssl/tienda.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+    }
+}</code></pre></div>
+<p>Son dos ficheros: el <code>.crt</code> es el certificado, que se enseña a todos, y el <code>.key</code> es la clave privada, que no sale del servidor. En Internet, los da gratis <a href="https://letsencrypt.org/es/">Let's Encrypt</a>. Dentro de una organización puede haber una autoridad propia, que se instala en sus equipos.</p>
+</section>
+
+<section class="seccion" id="puerta">
+<h2>Cerrar la puerta de al lado</h2>
+<p>De poco sirve activar HTTPS si la web sigue aceptando datos por el puerto 80. Ahí solo debe quedar un bloque que mande a todos a la dirección cifrada:</p>
+<div class="cmd"><pre><code>server {
+    listen 80;
+    server_name tienda.example;
+    return 301 https://$host$request_uri;
+}</code></pre></div>
+<p>Queda un hueco. Quien escribe <code>tienda.example</code> hace la primera visita sin cifrar, y ahí un intermediario puede quedarse con ella y no dejarle llegar nunca a HTTPS. Para cerrarlo, la web envía una cabecera en sus respuestas cifradas:</p>
+<div class="cmd"><pre><code>add_header Strict-Transport-Security "max-age=31536000" always;</code></pre></div>
+<p>Significa «durante un año (31.536.000 segundos), entra aquí solo con HTTPS». El navegador lo recuerda y ya no vuelve a probar sin cifrar. Se conoce como <b>HSTS</b>. Va dentro del bloque <code>server</code> del puerto 443.</p>
+<p class="note">Solo queda expuesta la primerísima visita. Para quitarla también, los navegadores traen una lista de webs que siempre son HTTPS.</p>
+</section>
+
+<section class="seccion" id="limites">
+<h2>Lo que HTTPS no hace</h2>
+<ul>
+<li><b>No dice que la web sea buena.</b> Una página de phishing también tiene su certificado y su candado.</li>
+<li><b>No esconde con quién hablas.</b> Se sigue viendo la dirección IP y, casi siempre, el nombre de la web.</li>
+<li><b>No arregla la aplicación.</b> Sus fallos siguen ahí, solo que se atacan cifrados.</li>
+</ul>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué dos cosas comprueba el navegador en un certificado.</li>
+<li>Sabes activar HTTPS en nginx y dejar el puerto 80 solo para redirigir.</li>
+<li>Sabes qué hueco cierra HSTS.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../temas/03-arp-y-ataque-de-intermediario.html">← Interceptar 3 · ARP y ataque de intermediario</a><a href="../ejercicios/e2.html">E2 · Modificar una conversación y protegerla →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

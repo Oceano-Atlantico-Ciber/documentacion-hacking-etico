@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Buscar datos sensibles en una captura · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+
+<h1>E1 · Buscar datos sensibles en una captura</h1>
+<p class="lead">El Hospital Valdesol ha grabado un rato de su red de oficinas. Escribe un programa que encuentre todos los usuarios y claves que se pueden leer en la grabación, sin dar falsas alarmas.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-leer-trafico-con-wireshark.html">Interceptar 1</a> y <a href="../temas/02-datos-sensibles-sin-cifrar.html">Interceptar 2</a></dd>
+<dt>Aprendes</dt><dd>A reconocer credenciales en formularios web, en cabeceras y en FTP, y a automatizar la búsqueda.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u4-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u4-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u4-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>buscar_credenciales.py</code></td><td>El programa de la plantilla, con sus tres funciones de búsqueda completadas (paso 3).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code>, <code>.gitignore</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>. <code>captura.pcap</code> y <code>credenciales.json</code> no se suben a Git, porque llevan claves.</td></tr>
+</tbody></table></div>
+<p>Tu programa escribe <code>credenciales.json</code>, una lista como esta:</p>
+<div class="cmd"><pre><code>[
+  {
+    "protocolo": "http",
+    "ip_servidor": "10.20.30.5",
+    "usuario": "ana",
+    "clave": "Mi clave!"
+  },
+  {
+    "protocolo": "ftp",
+    "ip_servidor": "10.20.30.8",
+    "usuario": "luis",
+    "clave": "playa22"
+  }
+]</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u4-e1
+cd ra3/u4-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u4-e1
+cd ra3/u4-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p>La última orden tiene que enseñar <code>Captura lista.</code> Si no sale nada, espera unos segundos y repítela. Ya tienes <code>captura.pcap</code> en <code>ra3/u4-e1</code>, y las órdenes de los pasos 2 y 3 se lanzan desde ahí.</p>
+<p>Lee <code>LEEME.md</code>: dice qué cuenta como hallazgo y qué no.</p>
+
+<h2 class="step"><span class="n">2</span>Busca a mano</h2>
+<p>Abre <code>captura.pcap</code> con Wireshark. Con los filtros de <a href="../temas/01-leer-trafico-con-wireshark.html#filtros">Interceptar 1</a>, localiza al menos una credencial de cada tipo:</p>
+<ul>
+<li>en un formulario,</li>
+<li>en una cabecera <code>Authorization</code>,</li>
+<li>en FTP.</li>
+</ul>
+<p>Fíjate también en lo que se parece pero no vale: formularios sin clave, cabeceras <code>Bearer</code>, la cuenta <code>anonymous</code>.</p>
+
+<h2 class="step"><span class="n">3</span>Completa el programa</h2>
+<p>Abre <code>buscar_credenciales.py</code>. <code>leer_mensajes</code> ya está hecha: usa tshark y devuelve los mensajes como una lista de diccionarios. Encima de ella tienes qué lleva cada uno. Completa las otras tres:</p>
+<div class="tabla"><table><thead><tr><th>Función</th><th>Qué tiene que encontrar</th><th>Teoría</th></tr></thead><tbody>
+<tr><td><code>buscar_en_formularios</code></td><td>Los formularios con un campo de <code>CAMPOS_USUARIO</code> y otro de <code>CAMPOS_CLAVE</code>.</td><td><a href="../temas/02-datos-sensibles-sin-cifrar.html#formulario">Interceptar 2</a></td></tr>
+<tr><td><code>buscar_en_cabeceras</code></td><td>Las cabeceras <code>Authorization</code> de tipo <code>Basic</code>.</td><td><a href="../temas/02-datos-sensibles-sin-cifrar.html#cabecera">Interceptar 2</a></td></tr>
+<tr><td><code>buscar_en_ftp</code></td><td>Cada <code>USER</code> con el <code>PASS</code> de su misma conversación.</td><td><a href="../temas/02-datos-sensibles-sin-cifrar.html#ftp">Interceptar 2</a></td></tr>
+</tbody></table></div>
+<p>Pruébalo desde la carpeta del ejercicio:</p>
+<div class="cmd"><pre><code>docker compose exec auditor python3 buscar_credenciales.py captura.pcap</code></pre></div>
+<p>Abre <code>credenciales.json</code> y compáralo con lo que viste a mano. Tienen que salir 5 o 6.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td><code>not enough values to unpack</code> o <code>UnicodeDecodeError</code></td><td>Has intentado leer algo que no era un usuario y una clave. ¿Era de verdad una cabecera <code>Basic</code>?</td></tr>
+<tr><td>Una clave sale cortada</td><td>Lleva dos puntos dentro. Mira el <code>split</code> de <a href="../temas/02-datos-sensibles-sin-cifrar.html#cabecera">Interceptar 2</a>.</td></tr>
+<tr><td>Un usuario de FTP sale con la clave de otro</td><td>Estás emparejando por orden, no por conversación.</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>Lo has lanzado en tu equipo. <code>tshark</code> está dentro del contenedor: usa la orden de arriba.</td></tr>
+<tr><td><code>IndexError</code> o <code>KeyError</code></td><td>Has pedido un campo que ese formulario no lleva.</td></tr>
+</tbody></table></div>
+<p>No escribas en el programa direcciones, usuarios ni claves de tu captura: se va a ejecutar con otras. El corrector marca fallo si falta una credencial, si sobra una o si alguna sale repetida.</p>
+
+<h2 class="step"><span class="n">4</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u4-e1
+git commit -m "feat(ra3-u4-e1): buscador de credenciales"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u4-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u4-e1</code></pre></div>
+<p>Tardan menos de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas y, además, prueba tu programa con otra captura y con una en la que no hay nada que encontrar. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u4-e1/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">5</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">6</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u4-e1 -m "RA3 u4-e1 resuelto"
+git push origin entrega-ra3-u4-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u4-e1 -m "RA3 u4-e1 resuelto"
+git push --force origin entrega-ra3-u4-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../temas/02-datos-sensibles-sin-cifrar.html">← Interceptar 2 · Datos sensibles sin cifrar</a><a href="../temas/03-arp-y-ataque-de-intermediario.html">Interceptar 3 · ARP y ataque de intermediario →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

@@ -6,14 +6,43 @@ cuando lo entregado no permite seguir. Lo esperado sale del laboratorio de cada 
 
 from __future__ import annotations
 
+import json
+import sys
 from typing import Callable, Iterator
 
 import preparar as p
 
 from .base import Caso, Fallo
+from .captura import buscador_mal
+from .escalada import arreglar_mal, escalar_mal
+from .explotacion import arreglo_mal, explotar_mal
+from .intermediario import ataque_mal, defensa_mal
+from .inventario import inventario_mal
+from .montaje import azar
 from .servidor import revisar
 
+sys.path.insert(0, str(p.LABORATORIO / "fuentes"))
+import correo  # noqa: E402  (el mismo simulador que usa el alumno en su laboratorio)
+
 Comprobacion = Callable[[Caso], Iterator[str]]
+
+
+def _json(c: Caso, nombre: str) -> dict:
+    try:
+        datos = json.loads(c.leer(nombre))
+    except json.JSONDecodeError as e:
+        raise Fallo(f"{nombre} no es JSON válido (línea {e.lineno}): {e.msg}. Revisa las comas y las comillas")
+    if not isinstance(datos, dict):
+        raise Fallo(f"{nombre} tiene que ser un objeto JSON, como la plantilla")
+    return datos
+
+
+def _texto(valor: object) -> str:
+    return valor.strip() if isinstance(valor, str) else ""
+
+
+def _dominio(valor: object) -> str:
+    return _texto(valor).lower().rstrip(".")
 
 
 # --- U1 · Linux y redes ---------------------------------------------------------------------------
@@ -83,4 +112,107 @@ def u1_e1(c: Caso) -> Iterator[str]:
     yield from revision_mal(c.leer("revisar_servidor.sh"), p.u1_e1_servidor(p._azar(c.usuario, "u1-e1")), "revisar_servidor.sh, en tu servidor")
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1}
+# --- U2 · Reconocimiento e ingeniería social ------------------------------------------------------
+
+def _comparar(donde: str, que: tuple[str, str], dados: set[str], buenos: set[str], por_que: Callable[[str], str]) -> Iterator[str]:
+    """Lo que falta, solo contado; lo que sobra, con su motivo."""
+    if faltan := len(buenos - dados):
+        yield f"{donde}: {f'falta 1 {que[0]}' if faltan == 1 else f'faltan {faltan} {que[1]}'}"
+    for x in sorted(dados - buenos)[:5]:
+        yield f"{donde}: sobra «{x[:80]}»: {por_que(x)}"
+
+
+def u2_e1_informacion(c: Caso) -> Iterator[str]:
+    fichero = "informacion_publica.json"
+    datos, real = _json(c, fichero), p.u2_e1_hospital(c.usuario)
+    subdominios, correos, programas = (datos.get(k) for k in ("subdominios", "correos", "programas"))
+    if not all(isinstance(x, list) for x in (subdominios, correos, programas)) or any(not isinstance(x, dict) for x in subdominios + programas):
+        raise Fallo(f"{fichero} no sigue la plantilla: «subdominios», «correos» y «programas» son listas")
+    buenos = {s["nombre"]: s["direccion_ip"] for s in real["subdominios"]}
+    dados = {_dominio(s.get("nombre")): _texto(s.get("direccion_ip")) for s in subdominios}
+    dados.pop(real["dominio"], None)  # el dominio principal no es un subdominio, pero apuntarlo no es un error
+
+    def por_que(nombre: str) -> str:
+        if nombre in real["retirados"]:
+            return "tuvo un certificado, pero el DNS ya no lo conoce"
+        if not nombre.endswith("." + real["dominio"]):
+            return "no es un subdominio del hospital"
+        return "no es un nombre concreto" if nombre.startswith("*") else "no sale en ninguna fuente"
+    yield from _comparar(f"{fichero}, «subdominios»", ("subdominio", "subdominios"), set(dados), set(buenos), por_que)
+    for nombre in sorted(dados.keys() & buenos.keys()):
+        if dados[nombre] != buenos[nombre]:
+            yield f"{fichero}: la dirección IP de {nombre} no es la que da el DNS"
+    yield from _comparar(f"{fichero}, «correos»", ("correo", "correos"), {_texto(x).lower() for x in correos}, set(real["correos"]),
+                         lambda x: "no sale en ninguna fuente" if x.endswith("@" + real["dominio"]) else "no es una dirección del hospital")
+    suyos = {x["nombre"].lower(): x for x in real["programas"]}
+    tuyos = {_texto(x.get("nombre")).lower(): _texto(x.get("version")) for x in programas}
+    viejo = real["programa_retirado"]["nombre"].lower()
+    yield from _comparar(f"{fichero}, «programas»", ("programa", "programas"), set(tuyos), set(suyos),
+                         lambda x: "el hospital ya no lo usa" if x == viejo else "no es un programa que use el hospital. Escribe solo el nombre, como sale en la página")
+    for nombre in sorted(tuyos.keys() & suyos.keys()):
+        if tuyos[nombre] != suyos[nombre]["version"]:
+            yield f"{fichero}: la versión de {suyos[nombre]['nombre']} no es la que sale en la fuente"
+
+
+def correo_mal(c: Caso, caso: dict) -> Iterator[str]:
+    """Lo que pasa con cada correo del caso si el hospital publica los registros del alumno."""
+    fichero = "registros_correo.json"
+    datos, registros = _json(c, fichero), {}
+    for clave, nombre in (("spf", caso["dominio"]), ("dmarc", f"_dmarc.{caso['dominio']}")):
+        registro = datos.get(clave)
+        if not isinstance(registro, dict) or not _texto(registro.get("valor")):
+            raise Fallo(f"{fichero}: falta el valor de «{clave}»")
+        registros[clave] = _texto(registro["valor"])
+        if _dominio(registro.get("nombre")) != nombre:
+            yield f"{fichero}: el registro de «{clave}» no está en el nombre que miran los servidores de correo"
+    try:
+        for r in correo.probar(registros, caso):
+            if r["pasa"] != r["debe"]:
+                yield f"{fichero}: {r['que'][0].lower() + r['que'][1:]}: acaba {r['pasa'].replace('spam', 'en spam')} y tiene que acabar {r['debe']}"
+    except correo.RegistroMal as e:
+        yield f"{fichero}: {e}"
+
+
+def u2_e1(c: Caso) -> Iterator[str]:
+    yield from u2_e1_informacion(c)
+    yield from correo_mal(c, p.u2_e1_hospital(c.usuario)["correo"])
+
+
+# --- U3 · Escaneo e inventario --------------------------------------------------------------------
+
+def u3_e1(c: Caso) -> Iterator[str]:
+    suyo = p._azar(c.usuario, "u3-e1")
+    p.prefijo_red(suyo)  # la red de la comprobación tiene otras direcciones, y el resto igual que en el laboratorio
+    yield from inventario_mal(c.leer("inventariar.py"), suyo, "inventariar.py, en una red como la tuya")
+
+
+# --- U4 · Interceptar y modificar tráfico ---------------------------------------------------------
+
+def u4_e1(c: Caso) -> Iterator[str]:
+    yield from buscador_mal(c.leer("buscar_credenciales.py"), [("buscar_credenciales.py, con tu captura", p.u4_e1_trafico(p._azar(c.usuario, "u4-e1")))])
+
+
+def u4_e2(c: Caso) -> Iterator[str]:
+    modificar, nginx = c.leer("modificar.py"), c.leer("nginx.conf")
+    yield from ataque_mal(modificar, p.u4_e2_cambios(c.usuario), "modificar.py")
+    yield from defensa_mal(nginx)
+
+
+# --- U5 · Explotación y escalada de privilegios ---------------------------------------------------
+
+def u5_e1(c: Caso) -> Iterator[str]:
+    explotar, dockerfile, conf = (c.leer(n) for n in ("explotar.py", "Dockerfile", "web.conf"))
+    cambios = p.u5_e1_cambios(p._azar(c.usuario, "u5-e1"))
+    yield from explotar_mal(explotar, cambios, "explotar.py")
+    yield from arreglo_mal(dockerfile, conf, cambios)
+
+
+def u5_e2(c: Caso) -> Iterator[str]:
+    escalar, arreglar = c.leer("escalar.sh"), c.leer("arreglar.sh")
+    # Los mismos fallos que tiene el alumno, con otra prueba que leer.
+    datos = {**p.u5_e2_servidor(p._azar(c.usuario, "u5-e2")), "prueba": p._prueba(azar)}
+    yield from escalar_mal(escalar, datos, "escalar.sh")
+    yield from arreglar_mal(arreglar, datos, "arreglar.sh")
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1, "u3-e1": u3_e1, "u4-e1": u4_e1, "u4-e2": u4_e2, "u5-e1": u5_e1, "u5-e2": u5_e2}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconocimiento 1 · Buscar en fuentes públicas · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">02 · Reconocimiento e ingeniería social</a></nav>
+<header>
+<p class="eyebrow">RA3 · Reconocimiento 1 de 3</p>
+<h1>Buscar en fuentes públicas</h1>
+<p class="lead">Antes de atacar, se investiga. Mucha información de una organización es pública: está en el DNS, en sus certificados y en documentos que ha colgado ella misma. Buscarla no deja rastro en sus equipos.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="pasivo">
+<h2>Mirar sin tocar</h2>
+<p>En <a href="../../../01-hacking-etico/03-ataques/temas/01-fases-de-un-ataque.html">Ataques 1</a> viste que el reconocimiento puede ser pasivo o activo. En esta unidad solo haces el <b>pasivo</b>: preguntas a otros, nunca a los equipos del objetivo.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="Tú preguntas a las fuentes públicas, que ya tienen los datos del hospital. No hay ninguna conexión directa entre tú y los equipos del hospital">
+<defs><marker id="fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="fpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja-acento" x="0" y="60" width="150" height="64" rx="8"/><text class="tit" x="75" y="97" text-anchor="middle">Tú</text><rect class="caja" x="270" y="10" width="200" height="46" rx="8"/><text class="tit" x="370" y="38" text-anchor="middle">DNS</text><rect class="caja" x="270" y="70" width="200" height="46" rx="8"/><text class="tit" x="370" y="98" text-anchor="middle">Certificados</text><rect class="caja" x="270" y="130" width="200" height="46" rx="8"/><text class="tit" x="370" y="158" text-anchor="middle">Buscadores</text><rect class="caja" x="570" y="60" width="150" height="64" rx="8"/><text class="tit" x="645" y="97" text-anchor="middle">Hospital</text><path class="linea-acento" d="M152 84L264 36M152 92H264M152 100L264 150" marker-end="url(#fpa)"/><path class="linea-acento" d="M152 84L264 36" marker-end="url(#fpa)"/><path class="linea-acento" d="M152 92H264" marker-end="url(#fpa)"/><path class="linea discontinua" d="M568 84L474 36M568 92H474M568 100L474 150"/>
+</svg>
+<figcaption>El hospital publicó esos datos hace tiempo. Tú se los pides a quien los guarda.</figcaption>
+</figure>
+<p>Con esa lista, el atacante sabe por dónde empezar. El hospital también la necesita: no se puede proteger un servidor que nadie recuerda que existe.</p>
+</section>
+
+<section class="seccion" id="dns">
+<h2>Preguntar al DNS</h2>
+<p>El <b>DNS</b> dice qué dirección tiene cada nombre. Guarda varios tipos de datos, que se llaman <b>registros</b>:</p>
+<div class="tabla"><table><thead><tr><th>Registro</th><th>Qué dice</th><th>Qué le sirve a un auditor</th></tr></thead><tbody>
+<tr><td><code>A</code></td><td>La dirección IP de un nombre.</td><td>Qué equipos hay.</td></tr>
+<tr><td><code>MX</code></td><td>Qué servidor recibe el correo del dominio.</td><td>Dónde está el correo.</td></tr>
+<tr><td><code>TXT</code></td><td>Textos libres.</td><td>Quién puede enviar correo en su nombre, como verás en <a href="../temas/03-proteger-el-correo.html">Reconocimiento 3</a>.</td></tr>
+</tbody></table></div>
+<p>Abre un contenedor y pregunta por <code>example.com</code>, un dominio reservado para hacer pruebas:</p>
+<div class="cmd"><pre><code>docker run -it --rm alpine:3.22 sh</code></pre></div>
+<div class="cmd"><pre><code>apk add bind-tools
+dig +short example.com
+dig +short MX example.com
+dig +short TXT example.com</code></pre></div>
+<p><code>dig</code> pregunta al DNS y <code>+short</code> deja solo la respuesta. Si no sale nada, ese nombre o ese registro no existe.</p>
+<p>Un <b>subdominio</b> es un nombre que cuelga de un dominio: <code>citas.hospital.example</code> cuelga de <code>hospital.example</code>. El DNS no te da la lista de todos. Hay que saber el nombre para preguntar por él.</p>
+</section>
+
+<section class="seccion" id="certificados">
+<h2>Los certificados dan los nombres</h2>
+<p>Una web con HTTPS necesita un certificado, que lleva escrito el nombre de la web. Casi todos los que se emiten quedan apuntados en unas listas públicas, para que se pueda ver si alguien pide uno falso. Son los <b>registros de transparencia</b>.</p>
+<p>Sirven también para encontrar subdominios. Webs como <a href="https://crt.sh">crt.sh</a> buscan en ellos por dominio:</p>
+<div class="cmd"><pre><code>EMITIDO      NOMBRE
+2024-03-11   www.hospital.example
+2022-06-02   antigua.hospital.example
+2025-01-20   *.hospital.example
+2025-04-08   www.hospital.example.org</code></pre></div>
+<p>No todo lo que sale vale. Hay que comprobarlo:</p>
+<ul>
+<li><b>Puede que ya no exista.</b> La lista guarda certificados viejos. Pregunta al DNS por cada nombre: si no responde, descártalo.</li>
+<li><b>El asterisco no es un nombre.</b> <code>*.hospital.example</code> vale para cualquier subdominio, pero no dice cuáles hay.</li>
+<li><b>Puede ser de otro.</b> Los del hospital terminan en <code>.hospital.example</code>, con el punto delante. <code>www.hospital.example.org</code> termina en <code>.org</code> y <code>mi-hospital.example</code> lleva un guion: son otros dominios.</li>
+</ul>
+<p>Y puede faltar alguno. Un equipo sin HTTPS no sale aquí, pero quizá alguien lo nombró en un foro, o es el que recibe el correo.</p>
+</section>
+
+<section class="seccion" id="documentos">
+<h2>Lo que se escapa en documentos y anuncios</h2>
+<p>Los buscadores encuentran páginas que la organización ha publicado, o en las que otros hablan de ella. Con <code>site:hospital.example</code>, Google enseña solo lo de ese dominio; con <code>filetype:pdf</code>, solo los PDF.</p>
+<div class="tabla"><table><thead><tr><th>Dónde</th><th>Qué se puede escapar</th></tr></thead><tbody>
+<tr><td>Ofertas de empleo</td><td>Los programas que usan, a veces con la versión.</td></tr>
+<tr><td>Foros técnicos</td><td>Una avería contada con el nombre del servidor y el correo de quien pregunta.</td></tr>
+<tr><td>Documentos</td><td>Sus <b>metadatos</b>: quién lo escribió y con qué programa.</td></tr>
+<tr><td>Noticias</td><td>Cambios de proveedor o de sistema.</td></tr>
+</tbody></table></div>
+<p>Lee cada dato en su contexto: un programa que la organización <b>dejó</b> de usar ya no es una pista.</p>
+<p>Las <b>copias guardadas</b> permiten leer una página sin entrar en la web del objetivo. El Archivo de Internet, <a href="https://web.archive.org">web.archive.org</a>, guarda muchas.</p>
+</section>
+
+<section class="seccion" id="limites">
+<h2>Público no quiere decir libre</h2>
+<p>Que un dato esté publicado no permite hacer cualquier cosa con él. El nombre y el correo de una persona son datos personales.</p>
+<ul>
+<li>Busca solo lo que entra en el alcance acordado.</li>
+<li>De las personas, apunta lo imprescindible: el correo de trabajo sí; su familia o sus aficiones, no.</li>
+<li>No pruebes contraseñas ni entres en ningún equipo: eso ya no es reconocimiento pasivo.</li>
+</ul>
+<p>En clase practicas con fuentes simuladas y un hospital inventado.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes preguntar al DNS por una dirección y por el servidor de correo.</li>
+<li>Sabes por qué un nombre que sale en un certificado puede no valer.</li>
+<li>Sabes sacar datos de una página sin entrar en la web del objetivo.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Reconocimiento e ingeniería social"><a href="../index.html">← 02 · Reconocimiento e ingeniería social</a><a href="../temas/02-ingenieria-social-y-phishing.html">Reconocimiento 2 · Ingeniería social y phishing →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

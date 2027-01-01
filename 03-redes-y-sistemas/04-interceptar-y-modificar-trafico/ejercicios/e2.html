@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E2 · Modificar una conversación y protegerla · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">04 · Interceptar y modificar tráfico</a></nav>
+
+<h1>E2 · Modificar una conversación y protegerla</h1>
+<p class="lead">Los médicos del Hospital Valdesol envían sus recetas a una web sin cifrar. Ponte en medio, lee las recetas y cambia la dosis antes de que lleguen. Después activa HTTPS y comprueba que el mismo ataque ya no funciona.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/03-arp-y-ataque-de-intermediario.html">Interceptar 3</a> y <a href="../temas/04-https-y-certificados.html">Interceptar 4</a></dd>
+<dt>Aprendes</dt><dd>A modificar tráfico web con mitmproxy y a proteger una web con HTTPS.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u4-e2/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u4-e2</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u4-e2/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>modificar.py</code></td><td>Tu guion de mitmproxy, que lee y cambia las recetas (paso 3).</td></tr>
+<tr><td><code>nginx.conf</code></td><td>La configuración de la web con HTTPS (paso 4).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>atacar.sh</code>, <code>.gitattributes</code>, <code>.gitignore</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u4-e2
+cd ra3/u4-e2
+docker compose up -d
+docker compose logs empleado</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u4-e2
+cd ra3/u4-e2
+docker compose up -d
+docker compose logs empleado</code></pre></div>
+<p>La primera vez tarda unos minutos. La última orden tiene que enseñar las recetas que envía el empleado, una cada pocos segundos. Las órdenes de los pasos siguientes se lanzan desde <code>ra3/u4-e2</code>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 150" role="img" aria-label="El laboratorio tiene tres equipos en la misma red: el empleado, tu puesto de intermediario y la web de recetas">
+<defs><marker id="lb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="lba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja discontinua" x="4" y="4" width="712" height="142" rx="10"/><text class="peq" x="360" y="26" text-anchor="middle">red del hospital, sin salida a Internet</text><rect class="caja" x="30" y="50" width="180" height="66" rx="8"/><text class="tit" x="120" y="78" text-anchor="middle">empleado</text><text class="peq" x="120" y="98" text-anchor="middle">envía recetas</text><rect class="caja-acento" x="270" y="50" width="180" height="66" rx="8"/><text class="tit" x="360" y="78" text-anchor="middle">intermediario</text><text class="peq" x="360" y="98" text-anchor="middle">tu puesto</text><rect class="caja" x="510" y="50" width="180" height="66" rx="8"/><text class="tit" x="600" y="78" text-anchor="middle">web</text><text class="peq" x="600" y="98" text-anchor="middle">usa tu nginx.conf</text>
+</svg>
+<figcaption>La web se llama <code>web.hospital-valdesol.example</code> dentro de esta red.</figcaption>
+</figure>
+<p>Lee <code>LEEME.md</code>: dice qué tienes que demostrar, con tu dosis y tu aviso.</p>
+
+<h2 class="step"><span class="n">2</span>Ponte en medio</h2>
+<p>Mira la tabla de ARP del empleado y cuál es tu propia MAC:</p>
+<div class="cmd"><pre><code>docker compose exec empleado ip neigh
+docker compose exec intermediario ip -br link show eth0</code></pre></div>
+<p>El empleado solo conoce a la web, con su MAC de verdad.</p>
+<p>Abre <code>atacar.sh</code> y lee sus comentarios. Hace lo que viste en <a href="../temas/03-arp-y-ataque-de-intermediario.html#medio">Interceptar 3</a>. Lánzalo:</p>
+<div class="cmd"><pre><code>docker compose exec intermediario bash atacar.sh empleado web.hospital-valdesol.example</code></pre></div>
+<p>No enseña nada mientras funciona. En otra terminal, en la misma carpeta, repite la primera orden: la dirección de la web sale ahora con tu MAC.</p>
+<p>Para el ataque con <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+
+<h2 class="step"><span class="n">3</span>Lee y cambia las recetas</h2>
+<p>Completa <code>modificar.py</code> con lo de <a href="../temas/03-arp-y-ataque-de-intermediario.html#cambiar">Interceptar 3</a>. Las recetas son envíos <code>POST</code> a <code>/recetas</code>, con los campos <code>paciente</code>, <code>medicamento</code> y <code>dosis</code>.</p>
+<div class="tabla"><table><thead><tr><th>Función</th><th>Qué tiene que hacer</th></tr></thead><tbody>
+<tr><td><code>request</code></td><td>Añadir a <code>leido.txt</code> lo que escribió el médico y después cambiar la dosis por <code>DOSIS_FALSA</code>.</td></tr>
+<tr><td><code>response</code></td><td>Insertar <code>AVISO</code> en la página que contesta la web, justo antes de <code>&lt;/body&gt;</code>, sin quitar lo que ya tenía.</td></tr>
+</tbody></table></div>
+<p>Para añadir una línea a un fichero sin borrar lo anterior, ábrelo con <code>"a"</code>:</p>
+<div class="cmd"><pre><code>with open("notas.txt", "a", encoding="utf-8") as f:
+    f.write("otra línea\n")</code></pre></div>
+<p>Lanza otra vez <code>atacar.sh</code> y, desde otra terminal, mira los dos lados:</p>
+<div class="cmd"><pre><code>docker compose logs --tail 6 empleado
+docker compose logs --tail 3 web</code></pre></div>
+<p>El médico cree que ha enviado una dosis y a la web ha llegado la tuya. En la respuesta que ve el médico está tu aviso.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td>Sale un error de Python donde lanzaste el ataque</td><td>Es de tu <code>modificar.py</code>. La última línea dice qué ha pasado.</td></tr>
+<tr><td>El empleado ve el aviso también en otras páginas</td><td>No has mirado <code>flow.request.path</code>.</td></tr>
+<tr><td><code>leido.txt</code> lleva la dosis falsa</td><td>La has cambiado antes de apuntarla.</td></tr>
+<tr><td>No cambia nada</td><td>Guarda el fichero y vuelve a lanzar <code>atacar.sh</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">4</span>Activa HTTPS</h2>
+<p>Para el ataque. Cambia <code>nginx.conf</code> con lo que viste en <a href="../temas/04-https-y-certificados.html#nginx">Interceptar 4</a>, en «Activarlo en nginx» y «Cerrar la puerta de al lado»:</p>
+<ul>
+<li>La web atiende por HTTPS en el puerto 443. El certificado está en <code>/certificados/web.crt</code> y su clave en <code>/certificados/web.key</code>. Los ha firmado la autoridad del hospital, y el navegador del empleado la conoce.</li>
+<li>El puerto 80 solo redirige.</li>
+<li>Las respuestas cifradas llevan <code>Strict-Transport-Security</code>.</li>
+</ul>
+<p>La aplicación sigue donde estaba, en <code>http://127.0.0.1:8000</code>. Reinicia la web y mira si arranca y si el empleado sigue trabajando:</p>
+<div class="cmd"><pre><code>docker compose restart web
+docker compose logs --tail 3 web
+docker compose logs --tail 4 empleado</code></pre></div>
+<p>Si <code>nginx.conf</code> tiene un error, sale en los mensajes de <code>web</code> con el número de línea. Cuando todo va bien, el empleado dice <code>Envío por https</code>.</p>
+<p class="note">Desde ese momento, el navegador del empleado recuerda que esta web es solo HTTPS. Si quieres volver a probar <code>modificar.py</code> con la web sin cifrar, recupera el <code>nginx.conf</code> de antes y reinicia los dos: <code>docker compose restart web empleado</code>.</p>
+
+<h2 class="step"><span class="n">5</span>Repite el ataque</h2>
+<p>Lanza <code>atacar.sh</code> igual que antes y mira los mensajes del empleado. Ahora tienen que decir:</p>
+<div class="cmd"><pre><code>No envío la receta: el certificado no es del hospital.</code></pre></div>
+<p>El intermediario todavía puede molestar, pero ya no lee ni cambia ninguna receta. Para el ataque y comprueba que el empleado vuelve a trabajar.</p>
+<p>El corrector repite todo esto entre dos equipos nuevos. Marca fallo si:</p>
+<ul class="falla">
+<li>Con la web sin cifrar, tu guion no lee, no cambia o no inserta lo que pide <code>LEEME.md</code>.</li>
+<li>Tu guion cambia algo más, o el empleado no puede trabajar durante el ataque.</li>
+<li>Con tu <code>nginx.conf</code>, el empleado no puede enviar recetas cuando no hay ataque.</li>
+<li>Con tu <code>nginx.conf</code>, se puede enviar una receta sin cifrar o el ataque todavía funciona.</li>
+</ul>
+
+<h2 class="step"><span class="n">6</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u4-e2
+git commit -m "feat(ra3-u4-e2): ataque de intermediario y HTTPS"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u4-e2</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u4-e2</code></pre></div>
+<p>Tardan alrededor de un minuto y medio. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas, con otras recetas. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u4-e2/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">7</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">8</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u4-e2 -m "RA3 u4-e2 resuelto"
+git push origin entrega-ra3-u4-e2</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u4-e2 -m "RA3 u4-e2 resuelto"
+git push --force origin entrega-ra3-u4-e2</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Interceptar y modificar tráfico"><a href="../temas/04-https-y-certificados.html">← Interceptar 4 · HTTPS y certificados</a><a href="../index.html">04 · Interceptar y modificar tráfico →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

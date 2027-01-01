@@ -1,0 +1,31 @@
+name: ra3-u3-e1
+
+services:
+  # Tu puesto. Trabajas desde aquí, con nmap y Python.
+  auditor:
+    build: laboratorio/auditor
+    init: true
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.200
+    volumes:
+      - .:/practica
+
+  # Los equipos del hospital. Lo que tiene cada uno, lo descubres tú.
+  red:
+    build: laboratorio/red
+    init: true
+    cap_add: [NET_ADMIN]
+    networks:
+      hospital:
+        ipv4_address: @PREFIJO@.201
+    volumes:
+      - ./laboratorio/red/red.dat:/laboratorio/red.dat:ro
+
+networks:
+  hospital:
+    internal: true # sin salida a Internet
+    ipam:
+      config:
+        - subnet: @PREFIJO@.0/24
+          gateway: @PREFIJO@.254

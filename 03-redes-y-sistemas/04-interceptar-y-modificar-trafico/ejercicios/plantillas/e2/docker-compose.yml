@@ -1,0 +1,40 @@
+name: ra3-u4-e2
+
+services:
+  # Una persona del hospital, que envía una receta cada pocos segundos.
+  empleado:
+    build: laboratorio/empleado
+    init: true
+    networks: [hospital]
+    volumes:
+      - certificados:/certificados:ro
+    depends_on: [web]
+
+  # La web de recetas. Usa tu nginx.conf.
+  web:
+    build: laboratorio/web
+    init: true
+    networks:
+      hospital:
+        aliases: [web.hospital-valdesol.example]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certificados:/certificados
+
+  # Tu puesto.
+  intermediario:
+    build: laboratorio/intermediario
+    init: true
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks: [hospital]
+    volumes:
+      - .:/practica
+
+networks:
+  hospital:
+    internal: true # sin salida a Internet
+
+volumes:
+  certificados:

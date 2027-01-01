@@ -1,0 +1,9 @@
+{
+  "subdominios": [
+    { "nombre": "", "direccion_ip": "" }
+  ],
+  "correos": [""],
+  "programas": [
+    { "nombre": "", "version": "" }
+  ]
+}

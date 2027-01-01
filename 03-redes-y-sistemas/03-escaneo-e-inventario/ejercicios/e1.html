@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Programar el inventario de una red · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">03 · Escaneo e inventario</a></nav>
+
+<h1>E1 · Programar el inventario de una red</h1>
+<p class="lead">El Hospital Valdesol no sabe con seguridad qué equipos tiene conectados. Escribe un programa que recorra su red y apunte qué hay, qué cuentas se pueden averiguar y qué fallos conocidos tiene, sin tocar los equipos excluidos.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-equipos-y-puertos-con-nmap.html">Escaneo 1</a>, <a href="../temas/02-servicios-versiones-y-cuentas.html">Escaneo 2</a> y <a href="../temas/03-de-la-version-a-la-vulnerabilidad.html">Escaneo 3</a></dd>
+<dt>Aprendes</dt><dd>A lanzar nmap desde un programa, a leer su informe y a relacionar versiones con fallos conocidos.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u3-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u3-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u3-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>inventariar.py</code></td><td>El programa de la plantilla, con sus cuatro funciones completadas (paso 3).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>alcance.json</code>, <code>avisos.json</code>, <code>nombres.txt</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>. <code>inventario.json</code> se puede quedar: no cuenta.</td></tr>
+</tbody></table></div>
+<p>Tu programa escribe <code>inventario.json</code>. En una red con un solo equipo quedaría así:</p>
+<div class="cmd"><pre><code>{
+  "equipos": [
+    {
+      "direccion_ip": "10.20.30.9",
+      "servicios": [
+        {
+          "puerto": 21,
+          "programa": "vsftpd",
+          "version": "2.3.4",
+          "vulnerabilidades": ["CVE-2011-2523"]
+        },
+        {
+          "puerto": 25,
+          "programa": "Exim smtpd",
+          "version": "4.98",
+          "vulnerabilidades": []
+        }
+      ]
+    }
+  ],
+  "cuentas": ["laura", "soporte"]
+}</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u3-e1
+cd ra3/u3-e1
+docker compose up -d
+docker compose logs red</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u3-e1
+cd ra3/u3-e1
+docker compose up -d
+docker compose logs red</code></pre></div>
+<p>La última orden tiene que enseñar <code>Red en marcha.</code> Si no sale nada, espera unos segundos y repítela. Las órdenes de los pasos 2 y 3 se lanzan desde <code>ra3/u3-e1</code>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 210" role="img" aria-label="Tu puesto de auditor está en la red interna del hospital, con los equipos permitidos, los excluidos y los de otra organización">
+<defs><marker id="iv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="iva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja discontinua" x="200" y="4" width="520" height="200" rx="10"/><text class="peq" x="460" y="26" text-anchor="middle">red interna, sin salida a Internet</text><rect class="caja" x="0" y="72" width="150" height="64" rx="8"/><text class="tit" x="75" y="99" text-anchor="middle">Tu carpeta</text><text class="peq" x="75" y="119" text-anchor="middle">ra3/u3-e1</text><rect class="caja-acento" x="222" y="72" width="150" height="64" rx="8"/><text class="tit" x="297" y="99" text-anchor="middle">Auditor</text><text class="peq" x="297" y="119" text-anchor="middle">nmap y Python</text><rect class="caja-ok" x="490" y="40" width="210" height="44" rx="8"/><text class="tit" x="595" y="67" text-anchor="middle">Equipos permitidos</text><rect class="caja-peligro" x="490" y="96" width="210" height="44" rx="8"/><text class="tit" x="595" y="123" text-anchor="middle">Equipos excluidos</text><rect class="caja-peligro" x="490" y="152" width="210" height="44" rx="8"/><text class="tit" x="595" y="179" text-anchor="middle">Fuera del alcance</text><path class="linea-acento" d="M152 104H218" marker-end="url(#iva)"/><path class="linea-acento" d="M374 96L486 64" marker-end="url(#iva)"/><path class="linea-peligro discontinua" d="M374 106L480 118M374 114L480 170"/>
+</svg>
+<figcaption>Tu carpeta aparece dentro del auditor, en <code>/practica</code>.</figcaption>
+</figure>
+<p>Abre <code>LEEME.md</code> y <code>alcance.json</code>: dicen qué puedes tocar y qué no.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Haz esto</th></tr></thead><tbody>
+<tr><td>Docker dice <code>Pool overlaps with other one</code></td><td>Otra red de tu equipo usa esas direcciones. Apaga los laboratorios que no uses con <code>docker compose down</code>, o borra las redes sin usar con <code>docker network prune</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">2</span>Explora a mano</h2>
+<p>Entra en tu puesto de auditor:</p>
+<div class="cmd"><pre><code>docker compose exec auditor bash</code></pre></div>
+<p>Con lo que has visto en <a href="../temas/01-equipos-y-puertos-con-nmap.html#red">Escaneo 1</a> y <a href="../temas/02-servicios-versiones-y-cuentas.html#version">Escaneo 2</a>, busca qué equipos permitidos están encendidos y qué servicios tienen. Después abre alguna de las webs (<code>curl -i http://DIRECCION:PUERTO/</code>) y mira cómo se presenta.</p>
+<p>La red apunta quién toca lo que no debe. Desde otra terminal, en <code>ra3/u3-e1</code>:</p>
+<div class="cmd"><pre><code>docker compose logs red</code></pre></div>
+<p>Si sale un <code>AVISO</code>, tu orden ha llegado a un equipo no permitido. Corrígela y vuelve a crear la red para borrar los avisos antiguos: <code>docker compose up -d --force-recreate red</code>.</p>
+
+<h2 class="step"><span class="n">3</span>Completa el programa</h2>
+<p>Abre <code>inventariar.py</code> con tu editor. La función <code>main</code> ya está hecha: llama a las demás y guarda el resultado. Completa estas cuatro:</p>
+<div class="tabla"><table><thead><tr><th>Función</th><th>Qué tiene que hacer</th><th>Teoría</th></tr></thead><tbody>
+<tr><td><code>escanear</code></td><td>Lanzar nmap sobre todas las direcciones de <code>ips_permitidas</code>, sin tocar las de <code>ips_excluidas</code>. Tiene que encontrar servicios en <b>cualquier</b> puerto, con su versión.</td><td><a href="../temas/01-equipos-y-puertos-con-nmap.html#red">Escaneo 1</a></td></tr>
+<tr><td><code>leer_equipos</code></td><td>Apuntar cada puerto abierto en <code>servicios</code>, con <code>puerto</code> (un número), <code>programa</code> y <code>version</code>, tal como los escribe nmap.</td><td><a href="../temas/02-servicios-versiones-y-cuentas.html#xml">Escaneo 2</a></td></tr>
+<tr><td><code>buscar_vulnerabilidades</code></td><td>Devolver la lista de <code>id</code> de los avisos que afectan a esa versión de ese programa.</td><td><a href="../temas/03-de-la-version-a-la-vulnerabilidad.html#programa">Escaneo 3</a></td></tr>
+<tr><td><code>buscar_cuentas</code></td><td>Preguntar por cada nombre y devolver los que existen.</td><td><a href="../temas/02-servicios-versiones-y-cuentas.html#cuentas">Escaneo 2</a></td></tr>
+</tbody></table></div>
+<p><code>subprocess.run</code> recibe la orden como una lista, con cada parte por separado: <code>["nmap", "-sn", "10.20.30.0/24"]</code>. Para unir una lista con comas, <code>",".join(lista)</code>; para meter una lista dentro de otra, <code>*lista</code>.</p>
+<p>Pruébalo desde tu puesto de auditor:</p>
+<div class="cmd"><pre><code>python3 inventariar.py
+cat inventario.json</code></pre></div>
+<p>Con la red completa tarda menos de un minuto. Tienen que salir 4 equipos.</p>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td>Tarda más de un minuto</td><td>Puede que nmap esté preguntando nombres a un DNS que no existe. Mira la tabla de opciones de <a href="../temas/01-equipos-y-puertos-con-nmap.html#red">Escaneo 1</a>.</td></tr>
+<tr><td><code>'NoneType' object has no attribute 'get'</code></td><td>Has buscado una etiqueta que no está. ¿Le has pedido a nmap las versiones?</td></tr>
+<tr><td><code>returned non-zero exit status</code></td><td>nmap no ha entendido la orden. Escríbela en la terminal, con espacios en lugar de comas, y lee el error.</td></tr>
+<tr><td>No sale ninguna cuenta</td><td>¿Ha encontrado tu programa un <code>Exim smtpd</code>? Si es que sí, recuerda que <code>verify</code> da un número: compáralo con <code>250</code>, no con <code>"250"</code>.</td></tr>
+</tbody></table></div>
+<p>No escribas en el programa direcciones, puertos ni cuentas de tu red: se va a ejecutar en otra. El corrector marca fallo si:</p>
+<ul class="falla">
+<li>El programa toca una dirección excluida o que no está en <code>ips_permitidas</code>.</li>
+<li>Falta o sobra un equipo, un servicio, una cuenta o una vulnerabilidad.</li>
+<li>Tarda más de 3 minutos.</li>
+</ul>
+
+<h2 class="step"><span class="n">4</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u3-e1
+git commit -m "feat(ra3-u3-e1): programa de inventario"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u3-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u3-e1</code></pre></div>
+<p>Tardan alrededor de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas y, además, ejecuta tu programa en otra red. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u3-e1/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">5</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">6</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u3-e1 -m "RA3 u3-e1 resuelto"
+git push origin entrega-ra3-u3-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u3-e1 -m "RA3 u3-e1 resuelto"
+git push --force origin entrega-ra3-u3-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Escaneo e inventario"><a href="../temas/03-de-la-version-a-la-vulnerabilidad.html">← Escaneo 3 · De la versión a la vulnerabilidad</a><a href="../index.html">03 · Escaneo e inventario →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

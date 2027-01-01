@@ -1,0 +1,26 @@
+name: ra3-u5-e1
+
+services:
+  # La web del hospital. Se construye con tu Dockerfile y tu web.conf.
+  web:
+    build: .
+    networks: [hospital]
+    configs:
+      - source: prueba
+        target: /srv/prueba.txt
+
+  # Tu puesto. Esta carpeta aparece dentro, en /practica.
+  atacante:
+    build: laboratorio/atacante
+    init: true
+    networks: [hospital]
+    volumes:
+      - .:/practica
+
+configs:
+  prueba:
+    content: "@PRUEBA@\n"
+
+networks:
+  hospital:
+    internal: true # sin salida a Internet: la web tiene un fallo grave a propósito

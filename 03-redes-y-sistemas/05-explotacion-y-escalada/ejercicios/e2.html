@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E2 · Llegar a administrador y cerrar el fallo · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">05 · Explotación y escalada de privilegios</a></nav>
+
+<h1>E2 · Llegar a administrador y cerrar el fallo</h1>
+<p class="lead">Un atacante ha entrado en un servidor del Hospital Valdesol con la cuenta de la web. Demuestra que desde ahí se llega a administrador por tres caminos y ciérralos, sin que el servidor deje de hacer su trabajo.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/03-escalada-de-privilegios-en-linux.html">Explotación 3</a> y <a href="../temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html">Explotación 4</a></dd>
+<dt>Aprendes</dt><dd>A encontrar permisos que sobran en Linux, a usarlos y a dejar solo los necesarios.</dd>
+<dt>Trabajas en</dt><dd><code>ra3/u5-e2/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra3-u5-e2</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra3/u5-e2/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>escalar.sh</code></td><td>Las tres formas de llegar a administrador (paso 3).</td></tr>
+<tr><td><code>arreglar.sh</code></td><td>Las órdenes que cierran los tres caminos (paso 4).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u5-e2
+cd ra3/u5-e2
+docker compose up -d
+docker compose logs servidor</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u5-e2
+cd ra3/u5-e2
+docker compose up -d
+docker compose logs servidor</code></pre></div>
+<p>La última orden tiene que enseñar <code>Servidor en marcha.</code> Si no sale nada, espera unos segundos y repítela. Las órdenes de los pasos siguientes se lanzan desde <code>ra3/u5-e2</code>.</p>
+<p>Lee <code>LEEME.md</code>: dice cuáles son los tres caminos y qué tiene que seguir funcionando.</p>
+
+<h2 class="step"><span class="n">2</span>Busca los tres fallos</h2>
+<p>Entra en el servidor con la cuenta <code>web</code>:</p>
+<div class="cmd"><pre><code>docker compose exec -u web servidor bash</code></pre></div>
+<p>Comprueba que no puedes leer <code>/root/prueba.txt</code>. Después busca, con las órdenes de <a href="../temas/03-escalada-de-privilegios-en-linux.html">Explotación 3</a>:</p>
+<ul>
+<li>Qué te deja hacer <code>sudo</code>, y qué orden necesita de verdad el guion de <code>/usr/local/bin</code>.</li>
+<li>Qué programa con SUID sobra.</li>
+<li>Qué guion del administrador puedes cambiar. Está en <code>/opt</code>. Mira si lo que puedes cambiar es el fichero o su carpeta.</li>
+</ul>
+
+<h2 class="step"><span class="n">3</span>Llega a administrador</h2>
+<p>Completa las tres funciones de <code>escalar.sh</code>. Cada una tiene que escribir en pantalla el contenido de <code>/root/prueba.txt</code> usando <b>solo su camino</b>.</p>
+<p>La de la tarea tiene que esperar a que el administrador lance el guion, unos segundos, y dejarlo después como estaba. En bash, esto espera hasta que se pueda leer un fichero:</p>
+<div class="cmd"><pre><code>until [ -r /tmp/copia.txt ]; do
+    sleep 1
+done</code></pre></div>
+<p>Tu carpeta está dentro del servidor, en <code>/practica</code>. Edita el fichero en tu equipo y pruébalo allí:</p>
+<div class="cmd"><pre><code>docker compose exec -u web servidor bash /practica/escalar.sh sudo
+docker compose exec -u web servidor bash /practica/escalar.sh suid
+docker compose exec -u web servidor bash /practica/escalar.sh tarea</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Si pasa esto</th><th>Mira esto</th></tr></thead><tbody>
+<tr><td><code>sudo: a password is required</code></td><td>Esa orden no es la que permite la regla. Compárala con <code>sudo -l</code>.</td></tr>
+<tr><td>El programa con SUID abre una terminal, pero no eres administrador</td><td>bash y sh renuncian al permiso. Lanza <code>cat</code> directamente, o <code>sh -p</code>.</td></tr>
+<tr><td>La tarea no termina nunca</td><td>Abre otra terminal y mira si tu cambio está en el guion y si tiene algún error.</td></tr>
+<tr><td>Has estropeado el servidor</td><td>Empieza de cero con <code>docker compose up -d --force-recreate</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="step"><span class="n">4</span>Cierra los caminos</h2>
+<p>Escribe en <code>arreglar.sh</code> las órdenes que cierran los tres fallos, con lo de <a href="../temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html">Explotación 4</a>. Se ejecuta una sola vez, como administrador. Pruébalo en un servidor recién creado:</p>
+<div class="cmd"><pre><code>docker compose up -d --force-recreate
+docker compose exec servidor bash /practica/arreglar.sh</code></pre></div>
+<p>Vuelve a lanzar los tres caminos de <code>escalar.sh</code>: ninguno tiene que funcionar. El de la tarea se quedará esperando; páralo con <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+<p>Comprueba también lo que no se puede romper. El guion se lanza con la cuenta <code>web</code>, y el informe se renueva solo:</p>
+<div class="cmd"><pre><code>docker compose exec -u web servidor ls /usr/local/bin
+docker compose exec servidor ls -l /srv/informes /copias</code></pre></div>
+<p>El corrector lanza tu <code>escalar.sh</code> en servidores que solo tienen uno de los tres fallos, y después ataca el servidor que deja tu <code>arreglar.sh</code>. Marca fallo si:</p>
+<ul class="falla">
+<li>Uno de los caminos no escribe el contenido de <code>/root/prueba.txt</code>, o deja cambiado el guion.</li>
+<li>Después de <code>arreglar.sh</code>, la cuenta <code>web</code> todavía llega a administradora, aunque sea añadiendo opciones a la orden permitida.</li>
+<li>El guion de <code>/usr/local/bin</code>, el informe o <code>passwd</code> dejan de funcionar.</li>
+</ul>
+
+<h2 class="step"><span class="n">5</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra3/u5-e2
+git commit -m "feat(ra3-u5-e2): escalada de privilegios y su arreglo"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u5-e2</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u5-e2</code></pre></div>
+<p>Tardan alrededor de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas, con otro texto en <code>/root/prueba.txt</code>. Cada ✗ dice qué falla: corrige, haz otro commit y repite.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra3/u5-e2/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">6</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra3</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">7</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra3-u5-e2 -m "RA3 u5-e2 resuelto"
+git push origin entrega-ra3-u5-e2</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra3-u5-e2 -m "RA3 u5-e2 resuelto"
+git push --force origin entrega-ra3-u5-e2</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Explotación y escalada de privilegios"><a href="../temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html">← Explotación 4 · Actualizar y dar solo los permisos necesarios</a><a href="../index.html">05 · Explotación y escalada de privilegios →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

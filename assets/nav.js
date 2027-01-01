@@ -189,6 +189,50 @@
           ["E1 · Revisar un servidor Linux", "03-redes-y-sistemas/01-linux-y-redes/ejercicios/e1.html"],
         ]],
       ]],
+      ["02 · Reconocimiento e ingeniería social", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/index.html", [
+        ["Temas", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/index.html#temas", [
+          ["Reconocimiento 1 · Buscar en fuentes públicas", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/temas/01-buscar-en-fuentes-publicas.html"],
+          ["Reconocimiento 2 · Ingeniería social y phishing", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/temas/02-ingenieria-social-y-phishing.html"],
+          ["Reconocimiento 3 · Proteger el correo: SPF, DKIM y DMARC", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/temas/03-proteger-el-correo.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/index.html#ejercicios", [
+          ["E1 · Investigar un hospital con fuentes públicas", "03-redes-y-sistemas/02-reconocimiento-e-ingenieria-social/ejercicios/e1.html"],
+        ]],
+      ]],
+      ["03 · Escaneo e inventario", "03-redes-y-sistemas/03-escaneo-e-inventario/index.html", [
+        ["Temas", "03-redes-y-sistemas/03-escaneo-e-inventario/index.html#temas", [
+          ["Escaneo 1 · Equipos y puertos con nmap", "03-redes-y-sistemas/03-escaneo-e-inventario/temas/01-equipos-y-puertos-con-nmap.html"],
+          ["Escaneo 2 · Servicios, versiones y cuentas", "03-redes-y-sistemas/03-escaneo-e-inventario/temas/02-servicios-versiones-y-cuentas.html"],
+          ["Escaneo 3 · De la versión a la vulnerabilidad", "03-redes-y-sistemas/03-escaneo-e-inventario/temas/03-de-la-version-a-la-vulnerabilidad.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/03-escaneo-e-inventario/index.html#ejercicios", [
+          ["E1 · Programar el inventario de una red", "03-redes-y-sistemas/03-escaneo-e-inventario/ejercicios/e1.html"],
+        ]],
+      ]],
+      ["04 · Interceptar y modificar tráfico", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/index.html", [
+        ["Temas", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/index.html#temas", [
+          ["Interceptar 1 · Leer tráfico con Wireshark", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/temas/01-leer-trafico-con-wireshark.html"],
+          ["Interceptar 2 · Datos sensibles sin cifrar", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/temas/02-datos-sensibles-sin-cifrar.html"],
+          ["Interceptar 3 · ARP y ataque de intermediario", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/temas/03-arp-y-ataque-de-intermediario.html"],
+          ["Interceptar 4 · HTTPS y certificados", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/temas/04-https-y-certificados.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/index.html#ejercicios", [
+          ["E1 · Buscar datos sensibles en una captura", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/ejercicios/e1.html"],
+          ["E2 · Modificar una conversación y protegerla", "03-redes-y-sistemas/04-interceptar-y-modificar-trafico/ejercicios/e2.html"],
+        ]],
+      ]],
+      ["05 · Explotación y escalada de privilegios", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html", [
+        ["Temas", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html#temas", [
+          ["Explotación 1 · Buscar y entender un exploit", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/01-buscar-y-entender-un-exploit.html"],
+          ["Explotación 2 · Qué es Metasploit y cuándo se usa", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/02-metasploit.html"],
+          ["Explotación 3 · Escalada de privilegios en Linux", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/03-escalada-de-privilegios-en-linux.html"],
+          ["Explotación 4 · Actualizar y dar solo los permisos necesarios", "03-redes-y-sistemas/05-explotacion-y-escalada/temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html"],
+        ]],
+        ["Ejercicios", "03-redes-y-sistemas/05-explotacion-y-escalada/index.html#ejercicios", [
+          ["E1 · Entrar en un servidor sin actualizar", "03-redes-y-sistemas/05-explotacion-y-escalada/ejercicios/e1.html"],
+          ["E2 · Llegar a administrador y cerrar el fallo", "03-redes-y-sistemas/05-explotacion-y-escalada/ejercicios/e2.html"],
+        ]],
+      ]],
       ["Entrega del RA3", "03-redes-y-sistemas/index.html#entrega"],
     ]],
     ["RA4 · Sistemas comprometidos", "04-sistemas-comprometidos/index.html"],

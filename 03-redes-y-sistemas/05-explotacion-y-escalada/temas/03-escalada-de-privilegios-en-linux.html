@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explotación 3 · Escalada de privilegios en Linux · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA3</a> · <a href="../index.html">05 · Explotación y escalada de privilegios</a></nav>
+<header>
+<p class="eyebrow">RA3 · Explotación 3 de 4</p>
+<h1>Escalada de privilegios en Linux</h1>
+<p class="lead">Quien entra por una web cae en una cuenta con pocos permisos. Pasar de ahí a administrador se llama escalar privilegios, y casi siempre se hace aprovechando un descuido, no un fallo de programación.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e2.html">E2</a></span></div>
+</header>
+
+<section class="seccion" id="practicar">
+<h2>Un equipo para probar</h2>
+<p>Crea un contenedor con una cuenta normal, <code>ana</code>, y dos descuidos hechos a propósito:</p>
+<div class="cmd"><pre><code>docker run -it --name permisos debian:13-slim bash</code></pre></div>
+<div class="cmd"><pre><code>apt-get update &amp;&amp; apt-get install -y sudo
+useradd -m -s /bin/bash ana
+echo "secreto" &gt; /root/secreto.txt
+chmod 700 /root
+echo "ana ALL=(root) NOPASSWD: /usr/bin/awk" &gt; /etc/sudoers.d/ana
+chmod 440 /etc/sudoers.d/ana
+chmod u+s /usr/bin/xargs
+su - ana</code></pre></div>
+<p>Ya eres <code>ana</code>. Comprueba que <code>cat /root/secreto.txt</code> dice <code>Permission denied</code>. Cuando acabes los temas 3 y 4, bórralo con <code>docker rm -f permisos</code>.</p>
+</section>
+
+<section class="seccion" id="sudo">
+<h2>Un permiso de sudo que da de más</h2>
+<p><code>sudo</code> deja lanzar órdenes concretas como administrador. Lo primero que se mira al entrar en un equipo es qué te deja hacer a ti:</p>
+<div class="cmd"><pre><code>sudo -l</code></pre></div>
+<div class="cmd"><pre><code>User ana may run the following commands:
+    (root) NOPASSWD: /usr/bin/awk</code></pre></div>
+<p><code>awk</code> sirve para trabajar con tablas de texto. Parece inofensivo, pero sabe lanzar otros programas. Si <code>awk</code> es administrador, lo que lance también:</p>
+<div class="cmd"><pre><code>sudo awk 'BEGIN { system("cat /root/secreto.txt") }'</code></pre></div>
+<p>Les pasa a muchos programas normales: editores, compresores, buscadores de ficheros. <a href="https://gtfobins.github.io/">GTFOBins</a> es una lista de todos, con la orden exacta para cada uno. Busca ahí el programa y mira el apartado <b>Sudo</b>.</p>
+</section>
+
+<section class="seccion" id="suid">
+<h2>Un programa que siempre es administrador</h2>
+<p>Un programa se ejecuta con los permisos de quien lo lanza. Hay una excepción: si tiene el permiso <b>SUID</b>, se ejecuta con los de su dueño. <code>passwd</code> lo necesita, porque para cambiar tu contraseña tiene que escribir en un fichero del administrador.</p>
+<p>Se ve como una <code>s</code> donde iría la <code>x</code>. Esta orden los busca todos:</p>
+<div class="cmd"><pre><code>find / -perm -4000 -type f 2&gt;/dev/null</code></pre></div>
+<p>Una instalación normal de Debian tiene unos cuantos: <code>passwd</code>, <code>su</code>, <code>sudo</code>, <code>mount</code>, <code>umount</code>, <code>chsh</code>, <code>chfn</code>, <code>gpasswd</code> y <code>newgrp</code>. <b>Lo que sobra es lo interesante.</b> Aquí sobra <code>xargs</code>, que también sabe lanzar programas:</p>
+<div class="cmd"><pre><code>xargs -a /dev/null cat /root/secreto.txt</code></pre></div>
+<p>En GTFOBins están en el apartado <b>SUID</b>.</p>
+</section>
+
+<section class="seccion" id="tareas">
+<h2>Una tarea del administrador que tú puedes cambiar</h2>
+<p>Los servidores lanzan guiones cada cierto tiempo: copias, limpiezas, informes. Si el administrador lanza un guion y tú puedes escribir en él, tú decides qué hace el administrador.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 120" role="img" aria-label="La cuenta normal cambia el guion, el administrador lo lanza como siempre y se ejecuta lo que ella ha escrito">
+<defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="taa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs><rect class="caja-acento" x="0" y="30" width="180" height="62" rx="8"/><text class="tit" x="90" y="56" text-anchor="middle">ana</text><text class="peq" x="90" y="76" text-anchor="middle">escribe en el guion</text><rect class="caja-peligro" x="270" y="30" width="180" height="62" rx="8"/><text class="tit" x="360" y="56" text-anchor="middle">informe.sh</text><text class="peq" x="360" y="76" text-anchor="middle">lo puede cambiar ana</text><rect class="caja" x="540" y="30" width="180" height="62" rx="8"/><text class="tit" x="630" y="56" text-anchor="middle">administrador</text><text class="peq" x="630" y="76" text-anchor="middle">lo lanza cada minuto</text><path class="linea-acento" d="M182 61H264" marker-end="url(#taa)"/><path class="linea" d="M538 61H456" marker-end="url(#ta)"/>
+</svg>
+<figcaption>El administrador no sabe que el guion ha cambiado.</figcaption>
+</figure>
+<p>Como el guion lo lanza otro, tú no ves lo que escribe. Lo habitual es pedirle que deje una copia donde sí puedas leerla:</p>
+<div class="cmd"><pre><code>cp /root/secreto.txt /tmp/copia.txt; chmod 644 /tmp/copia.txt</code></pre></div>
+<p>Estas órdenes buscan ficheros y carpetas en los que puedes escribir, sin mirar las carpetas del sistema que siempre salen:</p>
+<div class="cmd"><pre><code>find / -writable -type f -not -path "/proc/*" -not -path "/sys/*" 2&gt;/dev/null
+find / -writable -type d -not -path "/proc/*" 2&gt;/dev/null</code></pre></div>
+<p class="note">Mira también la <b>carpeta</b>. Si puedes escribir en ella, puedes borrar un guion que no es tuyo y poner otro con el mismo nombre, aunque el fichero esté protegido.</p>
+</section>
+
+<section class="seccion" id="orden">
+<h2>Por orden</h2>
+<p>Con una cuenta nueva, se repasa siempre lo mismo: <code>id</code> para saber quién eres, <code>sudo -l</code>, los SUID, lo que puedes cambiar y qué se lanza solo. Programas como <b>LinPEAS</b> lo miran todo de una vez, pero su informe tiene cientos de líneas y hay que saber leerlo.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué enseña <code>sudo -l</code>.</li>
+<li>Sabes reconocer un programa con SUID que sobra.</li>
+<li>Sabes por qué importa quién puede escribir en una carpeta, y no solo en el guion.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Explotación y escalada de privilegios"><a href="../ejercicios/e1.html">← E1 · Entrar en un servidor sin actualizar</a><a href="../temas/04-actualizar-y-dar-solo-los-permisos-necesarios.html">Explotación 4 · Actualizar y dar solo los permisos necesarios →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
