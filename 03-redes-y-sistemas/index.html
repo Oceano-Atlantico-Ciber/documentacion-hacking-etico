@@ -12,20 +12,60 @@
 
 <h1>Redes y sistemas</h1>
 <p class="lead"><b>RA3</b> · Ataca y defiende redes y sistemas en un entorno de prueba: llega a información y a equipos ajenos, y aprende a cerrarles el paso.</p>
+
+<h2>Cómo trabajamos este bloque</h2>
+<p>El Hospital Valdesol te encarga ahora revisar su red por dentro. Primero aprendes a moverte por un servidor Linux. Después buscas información, haces el inventario de la red, interceptas tráfico y entras en un servidor sin actualizar. En casi todas las prácticas, al final arreglas lo que has atacado.</p>
+<p>Los equipos del hospital son contenedores de Docker, en una red interna que no sale a Internet ni llega a la de tu casa o de clase. Trabajas siempre con ellos y <b>nunca contra equipos de otros</b>.</p>
+
+<h2 id="unidades">Unidades</h2>
+<div class="cards">
+<a class="card" href="01-linux-y-redes/index.html"><b>01 · Linux y redes</b> · base<span>Ficheros y permisos, usuarios y servicios, direcciones y puertos. Práctica: revisar un servidor Linux.</span></a>
+</div>
+<p>Se irán publicando a medida que avancemos:</p>
+<ul>
+<li>02 · Reconocimiento e ingeniería social</li>
+<li>03 · Escaneo e inventario</li>
+<li>04 · Interceptar y modificar tráfico</li>
+<li>05 · Explotación y escalada de privilegios</li>
+<li>06 · Defensa y auditoría final</li>
+</ul>
+
+<h2>Criterios de evaluación</h2>
+<ol type="a">
+<li>Recopilar información sobre la red y los sistemas objetivo mediante técnicas pasivas. <i>(unidad 02)</i></li>
+<li>Crear un inventario de equipos, cuentas de usuario y posibles vulnerabilidades mediante técnicas activas. <i>(unidades 03 y 06)</i></li>
+<li>Interceptar tráfico de red de terceros para buscar información sensible. <i>(unidades 04 y 06)</i></li>
+<li>Realizar un ataque de intermediario, leyendo, insertando y modificando el tráfico entre dos extremos. <i>(unidad 04)</i></li>
+<li>Comprometer sistemas remotos explotando sus vulnerabilidades. <i>(unidades 05 y 06)</i></li>
+</ol>
+
 <h2>Contenidos básicos</h2>
 <h3>Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros</h3>
 <ul><li>Fase de reconocimiento (footprinting).</li><li>Fase de escaneo (fingerprinting).</li><li>Monitorización de tráfico.</li><li>Interceptación de comunicaciones utilizando distintas técnicas.</li><li>Manipulación e inyección de tráfico.</li><li>Herramientas de búsqueda y explotación de vulnerabilidades.</li><li>Ingeniería social. Phishing.</li><li>Escalada de privilegios.</li></ul>
-<h2>En Floci, la copia simulada de AWS</h2>
-<p>Reconoces y haces inventario de la cuenta simulada de AWS: los buckets de S3 (almacenes de ficheros en la nube), los usuarios y permisos de IAM, los servicios expuestos y el tráfico entre ellos.</p>
 
-<h2>Entrega</h2>
-<p>Cada ejercicio se entrega con su propia etiqueta anotada, la que indica su enunciado, en la carpeta <code>redes-y-sistemas/</code> de tu repositorio. Las normas son las de la <a href="../index.html#entregas">portada</a>.</p>
-
-<h2>Temas</h2>
-<p>Se irán publicando a medida que avancemos.</p>
+<h2 id="entrega">Entrega</h2>
+<p>Las prácticas van en la carpeta <code>ra3/</code> de tu repositorio de entregas, en <code>main</code>. Cada una empieza con <code>preparar.py</code>, que deja su plantilla en <code>ra3/&lt;ejercicio&gt;/</code>. Lánzalo desde tu repositorio:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/03-redes-y-sistemas/preparar.py u1-e1</code></pre></div>
+<p>Cada alumno tiene su propio laboratorio, que sale de su usuario de GitHub. Antes de etiquetar, <code>pruebas.py</code> pasa las mismas comprobaciones públicas que el corrector:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/03-redes-y-sistemas/pruebas.py u1-e1</code></pre></div>
+<p>El corrector hace esas mismas pruebas y añade otras que no ves. El resultado sale en GitHub, en la comprobación <b>Corrector ra3</b> de tu último commit de <code>main</code>.</p>
+<p>Cada ejercicio se entrega con su etiqueta anotada sobre <code>main</code>. Si corriges algo después, <a href="../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>. No hay fecha límite.</p>
+<div class="tabla"><table><thead><tr><th>Unidad</th><th>Ejercicio</th><th>Carpeta</th><th>Etiqueta</th><th>Necesita</th></tr></thead><tbody>
+<tr><td>01</td><td><a href="01-linux-y-redes/ejercicios/e1.html">E1 · Revisar un servidor Linux</a></td><td><code>ra3/u1-e1/</code></td><td><code>entrega-ra3-u1-e1</code></td><td>Docker Desktop</td></tr>
+</tbody></table></div>
+<p>Ficheros: <a href="preparar.py"><code>preparar.py</code></a> y <a href="pruebas.py"><code>pruebas.py</code></a>. No subas al repositorio contraseñas, claves ni ficheros <code>.env</code>.</p>
 
 <footer><span>Hacking ético · Módulo profesional 5025</span></footer>
 </main>
 <script src="../assets/nav.js" defer></script>
+<script src="../assets/copiar.js" defer></script>
 </body>
 </html>
