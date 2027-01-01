@@ -1,6 +1,6 @@
 // Lo genera docente-hacking-etico/tablero/generar.py tras cada corrección. No se edita a mano.
 window.ENTREGAS = {
- "actualizado": "2027-01-01T21:57+00:00",
+ "actualizado": "2027-01-01T22:46+00:00",
  "bloques": [
   {
    "nombre": "Git",
@@ -1900,7 +1900,8 @@ window.ENTREGAS = {
     "u2-e1",
     "u3-e1",
     "u4-e1",
-    "u4-e2"
+    "u4-e2",
+    "u6-e1"
    ],
    "alumnos": {
     "adrian47gg": {
@@ -1908,105 +1909,120 @@ window.ENTREGAS = {
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "agracia90": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "alfaro-cmd": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "dayx33": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "hugocampos646": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "igormillan": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "jancand": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "juanadiego": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "lord999w": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "manuelciordiamartinez-glitch": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "pabloba1710": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "robertoespiago-jpg": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "rubenalondiaz2-hash": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "umbreon0197": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     },
     "vladukrisp-ctrl": {
      "u1-e1": "sin",
      "u2-e1": "sin",
      "u3-e1": "sin",
      "u4-e1": "sin",
-     "u4-e2": "sin"
+     "u4-e2": "sin",
+     "u6-e1": "sin"
     }
    },
    "detalle": {}
