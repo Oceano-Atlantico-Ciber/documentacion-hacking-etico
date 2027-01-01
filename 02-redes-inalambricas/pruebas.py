@@ -79,7 +79,7 @@ def main(argv: list[str]) -> int:
             except Fallo as e:
                 fallos.append(str(e))
             except SinRadio:
-                print("  ! este equipo no puede simular la Wi-Fi: modo_tarjeta.sh lo probará el corrector")
+                print("  ! este equipo no puede simular la Wi-Fi: lo que usa la tarjeta lo probará el corrector")
             except Exception as e:  # un fallo de las pruebas no es un fallo tuyo
                 fallos.append(f"las pruebas no han podido terminar ({e}); avisa al docente")
         if fallos:

@@ -7,12 +7,13 @@ cuando lo entregado no permite seguir. Lo esperado sale de las redes de cada alu
 from __future__ import annotations
 
 import json
+import secrets
 from typing import Callable, Iterator
 
 import preparar as p
 
 from .base import Caso, Fallo
-from .wifi import probar_modos
+from .wifi import probar_modos, probar_red
 
 Comprobacion = Callable[[Caso], Iterator[str]]
 
@@ -76,4 +77,53 @@ def u1_e1(c: Caso) -> Iterator[str]:
                             [("monitor", 6), ("adhoc", None), ("infraestructura", None), ("monitor", 11)])
 
 
-COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1}
+# --- U2 · Atacar y proteger una Wi-Fi -------------------------------------------------------------
+
+VARIABLE = "${CLAVE_WIFI}"
+
+
+def u2_e1_acceso(c: Caso) -> Iterator[str]:
+    acceso, real = _json(c, "acceso.json"), p.u2_e1_redes(c.usuario)[0]
+    if acceso.get("nombre") != real["nombre"]:
+        yield "acceso.json: «nombre» no es el de la red que te autoriza a atacar LEEME.md"
+    if _mac(acceso.get("bssid")) != real["bssid"]:
+        yield "acceso.json: «bssid» no es el del punto de acceso de esa red"
+    if acceso.get("canal") != real["canal"] or isinstance(acceso.get("canal"), bool):
+        yield "acceso.json: «canal» no es el número del canal en el que emite"
+    codigo = acceso.get("codigo_intranet")
+    if not isinstance(codigo, str) or codigo.strip().upper() != real["intranet"]["codigo"]:
+        yield "acceso.json: «codigo_intranet» no es el que enseña la intranet de tu laboratorio"
+
+
+def u2_e1_hostapd(c: Caso) -> Iterator[str]:
+    conf, real = c.leer("hostapd.conf"), p.u2_e1_redes(c.usuario)[0]
+    opciones = [tuple(x.strip() for x in linea.split("=", 1)) for linea in conf.splitlines()
+                if "=" in linea and not linea.lstrip().startswith("#")]
+    claves = [v for k, v in opciones if k in ("wpa_passphrase", "sae_password", "wpa_psk")]
+    if not claves or any(v != VARIABLE for v in claves):
+        yield f"hostapd.conf: la contraseña no se escribe aquí; deja {VARIABLE} y ponla en .env"
+        return
+    r = probar_red(conf, secrets.token_hex(12))
+    if not r["arranca"]:
+        yield f"hostapd.conf: el punto de acceso no arranca: {' / '.join(r['error'])[:300]}"
+        return
+    if r["nombre"] != real["nombre"] or r["canal"] != real["canal"]:
+        yield "hostapd.conf: el hospital quiere el mismo nombre de red y el mismo canal"
+    if not r["wpa3"]:
+        yield "hostapd.conf: un equipo con WPA3 y la contraseña correcta no consigue entrar"
+    if r["wpa2"]:
+        yield "hostapd.conf: todavía entran equipos con WPA2, así que se puede capturar su saludo y probar contraseñas"
+    if r["wpa3_sin_pmf"]:
+        yield "hostapd.conf: entra un equipo sin PMF; el punto de acceso tiene que exigirlo"
+    if r.get("desconecta"):
+        yield "hostapd.conf: el ataque de desconexión todavía echa a los equipos"
+
+
+def u2_e1(c: Caso) -> Iterator[str]:
+    yield from u2_e1_acceso(c)
+    if (c.carpeta / ".env").exists():
+        yield "has subido .env, con la contraseña nueva: sácalo del repositorio y cambia la contraseña"
+    yield from u2_e1_hostapd(c)
+
+
+COMPROBACIONES: dict[str, Comprobacion] = {"u1-e1": u1_e1, "u2-e1": u2_e1}
