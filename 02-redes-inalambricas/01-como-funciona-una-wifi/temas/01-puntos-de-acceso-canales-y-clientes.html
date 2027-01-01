@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi 1 · Puntos de acceso, canales y clientes · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">01 · Cómo funciona una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Wi-Fi 1 de 3 · Criterio c</p>
+<h1>Puntos de acceso, canales y clientes</h1>
+<p class="lead">Una Wi-Fi es una red que va por radio. Aquí aprendes qué piezas tiene, cómo se identifica cada una y por qué cualquiera que esté cerca puede oírla.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="piezas">
+<h2>Las piezas de una red Wi-Fi</h2>
+<p>El <b>punto de acceso</b> (AP, por <i>access point</i>) es el aparato que crea la red. En casa suele ir dentro del router. Cada portátil, móvil o impresora que se conecta a él es un <b>cliente</b>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 230" role="img" aria-label="Un punto de acceso llamado CLINICA-SOL en el canal 6 con dos clientes, un portátil y un móvil. Un auditor que está cerca oye lo que se mandan sin estar conectado">
+<defs><marker id="pz-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="pz-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="20" width="190" height="64" rx="8"/><text class="tit" x="95" y="46" text-anchor="middle">Portátil (cliente)</text><text class="mono peq" x="95" y="68" text-anchor="middle">06:1f:22:90:4a:0c</text>
+<rect class="caja" x="530" y="20" width="190" height="64" rx="8"/><text class="tit" x="625" y="46" text-anchor="middle">Móvil (cliente)</text><text class="mono peq" x="625" y="68" text-anchor="middle">06:77:c1:05:be:31</text>
+<rect class="caja-acento" x="255" y="6" width="210" height="98" rx="8"/><text class="tit" x="360" y="34" text-anchor="middle">Punto de acceso</text><text class="mono" x="360" y="56" text-anchor="middle">CLINICA-SOL</text><text class="mono peq" x="360" y="76" text-anchor="middle">02:5e:10:aa:31:07</text><text class="peq" x="360" y="92" text-anchor="middle">canal 6</text>
+<path class="linea" d="M192 52H253" marker-start="url(#pz-f)" marker-end="url(#pz-f)"/><path class="linea" d="M467 52H528" marker-start="url(#pz-f)" marker-end="url(#pz-f)"/>
+<path class="linea-acento discontinua" d="M360 104V156" marker-end="url(#pz-fa)"/><text class="tenue peq" x="372" y="132">la radio llega a todos los que están cerca</text>
+<rect class="caja-ok" x="235" y="158" width="250" height="60" rx="8"/><text class="tit" x="360" y="183" text-anchor="middle">Auditor</text><text class="peq" x="360" y="203" text-anchor="middle">no está conectado, pero los oye</text>
+</svg>
+<figcaption>En un cable solo oye quien está enchufado. En una Wi-Fi, todo el que está cerca.</figcaption>
+</figure>
+<p>Cada mensaje que se mandan se llama <b>trama</b>. Lleva apuntado quién la envía y para quién es.</p>
+</section>
+
+<section class="seccion" id="nombres">
+<h2>Nombre, BSSID y MAC</h2>
+<div class="tabla"><table><thead><tr><th>Dato</th><th>Qué identifica</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td><b>SSID</b> o nombre</td><td>La red, tal como la ves en la lista del móvil. Lo elige quien la configura y se puede repetir.</td><td><code>CLINICA-SOL</code></td></tr>
+<tr><td><b>MAC</b></td><td>Una tarjeta de red. Son seis parejas de cifras y letras de la <code>a</code> a la <code>f</code>.</td><td><code>06:1f:22:90:4a:0c</code></td></tr>
+<tr><td><b>BSSID</b></td><td>Un punto de acceso concreto. Es la MAC de su tarjeta Wi-Fi.</td><td><code>02:5e:10:aa:31:07</code></td></tr>
+</tbody></table></div>
+<p>Un edificio grande tiene muchos puntos de acceso con el mismo nombre: un solo SSID y varios BSSID. También al revés: cualquiera puede montar un punto de acceso con el nombre de otro. Por eso en una auditoría se apunta siempre el <b>BSSID</b>, y no solo el nombre.</p>
+<p class="note">Una MAC se puede cambiar. Muchos móviles usan una inventada en cada red para que no se los pueda seguir de un sitio a otro.</p>
+</section>
+
+<section class="seccion" id="canales">
+<h2>Bandas y canales</h2>
+<p>La Wi-Fi usa varias <b>bandas</b> de radio, y cada banda se divide en <b>canales</b>, como las emisoras de una radio. Un punto de acceso emite en un canal y sus clientes lo usan también.</p>
+<div class="tabla"><table><thead><tr><th>Banda</th><th>Alcance</th><th>Velocidad</th><th>Canales</th></tr></thead><tbody>
+<tr><td><b>2,4 GHz</b></td><td>El mayor: atraviesa mejor las paredes</td><td>La más baja</td><td>Del 1 al 13 en España. Los canales contiguos se pisan, así que se suelen usar el 1, el 6 y el 11.</td></tr>
+<tr><td><b>5 GHz</b></td><td>Menor</td><td>Alta</td><td>Muchos más, del 36 en adelante</td></tr>
+<tr><td><b>6 GHz</b></td><td>El menor</td><td>La más alta</td><td>Solo en equipos recientes</td></tr>
+</tbody></table></div>
+<p>Una tarjeta escucha <b>un solo canal a la vez</b>. Si te quedas en el 6, no te enteras de una red que emite en el 11. Para encontrarlas todas hay que ir saltando de canal en canal, y eso lo hacen solas las herramientas de auditoría.</p>
+<div class="flow"><span>Canal 1</span><i>→</i><span>Canal 7</span><i>→</i><span>Canal 13</span><i>→</i><span>…</span><i>→</i><span>y vuelta a empezar</span></div>
+</section>
+
+<section class="seccion" id="balizas">
+<h2>Cómo se anuncia una red</h2>
+<p>El punto de acceso repite unas diez veces por segundo una trama llamada <b>baliza</b> (<i>beacon</i>). Dice su nombre, su BSSID, su canal y qué protección usa. Gracias a ella aparece la red en la lista de tu móvil, y gracias a ella un auditor puede hacer un inventario sin conectarse a nada.</p>
+<p>Se puede configurar una red para que no diga su nombre en la baliza. No la protege: el nombre se sigue viendo cuando un cliente se conecta.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes distinguir un punto de acceso de un cliente.</li>
+<li>Sabes por qué se apunta el BSSID y no solo el nombre de la red.</li>
+<li>Sabes por qué hay que recorrer los canales para encontrar todas las redes.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Cómo funciona una Wi-Fi"><a href="../index.html">← 01 · Cómo funciona una Wi-Fi</a><a href="02-modos-de-la-tarjeta.html">Wi-Fi 2 · Modos de la tarjeta →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

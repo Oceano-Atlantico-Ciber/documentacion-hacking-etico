@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi 3 · Leer una captura de tráfico · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">01 · Cómo funciona una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Wi-Fi 3 de 3 · Criterio c</p>
+<h1>Leer una captura de tráfico</h1>
+<p class="lead">Con la tarjeta en modo monitor, airodump-ng ordena lo que se oye en dos tablas: las redes y los clientes. Aquí aprendes a leerlas y a decidir qué puedes apuntar.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="visible">
+<h2>Qué se ve aunque la red tenga contraseña</h2>
+<p>La contraseña protege el <b>contenido</b> de los mensajes. Las direcciones van siempre a la vista, porque cada equipo tiene que saber si la trama es para él.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 130" role="img" aria-label="Una trama Wi-Fi tiene dos partes: la cabecera, con el BSSID y la MAC del cliente, que se lee siempre, y el contenido, que va cifrado si la red tiene contraseña">
+<rect class="caja-peligro" x="0" y="10" width="330" height="76" rx="8"/><text class="tit" x="165" y="38" text-anchor="middle">Cabecera</text><text class="peq" x="165" y="62" text-anchor="middle">BSSID del punto de acceso y MAC del cliente</text>
+<rect class="caja-ok" x="340" y="10" width="380" height="76" rx="8"/><text class="tit" x="530" y="38" text-anchor="middle">Contenido</text><text class="peq" x="530" y="62" text-anchor="middle">la página que visitas, el mensaje que envías…</text>
+<text class="peligro fuerte peq" x="165" y="110" text-anchor="middle">se lee siempre</text><text class="bien fuerte peq" x="530" y="110" text-anchor="middle">cifrado si la red tiene contraseña</text>
+</svg>
+<figcaption>Sin saber la contraseña se puede averiguar qué equipos hay en una red, pero no lo que dicen.</figcaption>
+</figure>
+</section>
+
+<section class="seccion" id="redes">
+<h2>La tabla de redes</h2>
+<p>airodump-ng va saltando de canal y añade una fila por cada punto de acceso que oye:</p>
+<div class="cmd"><pre><code>airodump-ng wlan0</code></pre></div>
+<div class="cmd"><pre><code> BSSID              PWR  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ 02:5E:10:AA:31:07  -41       52       87    3   6   54   WPA2 CCMP   PSK  CLINICA-SOL
+ 02:9C:44:0B:E2:15  -78       19        0    0  11   54   OPN              BAR-PACO</code></pre></div>
+<div class="tabla"><table><thead><tr><th>Columna</th><th>Qué dice</th></tr></thead><tbody>
+<tr><td><code>BSSID</code></td><td>La MAC del punto de acceso.</td></tr>
+<tr><td><code>PWR</code></td><td>Con qué fuerza llega. Cuanto más cerca de cero, más fuerte: <code>-41</code> llega mejor que <code>-78</code>.</td></tr>
+<tr><td><code>Beacons</code></td><td>Cuántas balizas ha oído.</td></tr>
+<tr><td><code>#Data</code></td><td>Cuántas tramas con datos ha oído. Si sube, alguien está usando la red.</td></tr>
+<tr><td><code>CH</code></td><td>El canal en el que emite.</td></tr>
+<tr><td><code>ENC</code>, <code>CIPHER</code>, <code>AUTH</code></td><td>La protección. <code>OPN</code> es una red abierta, sin contraseña.</td></tr>
+<tr><td><code>ESSID</code></td><td>El nombre de la red. <code>&lt;length: 0&gt;</code> o parecido es una red que no dice su nombre.</td></tr>
+</tbody></table></div>
+<p class="note">No confundas <code>CH</code> de la tabla con el <code>CH</code> de la primera línea de la pantalla. El de arriba cambia todo el rato: es el canal que airodump-ng escucha en ese momento.</p>
+</section>
+
+<section class="seccion" id="clientes">
+<h2>La tabla de clientes</h2>
+<p>Debajo sale una fila por cada cliente:</p>
+<div class="cmd"><pre><code> BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ 02:5E:10:AA:31:07  06:1F:22:90:4A:0C  -45    0 -54      0       61
+ 02:5E:10:AA:31:07  06:77:C1:05:BE:31  -52    0 -54      2       26
+ (not associated)   06:B0:3D:18:6F:92  -70    0 - 1      0        4         CASA-ANA</code></pre></div>
+<ul>
+<li><code>STATION</code> es la MAC del cliente, y <code>BSSID</code>, la del punto de acceso al que está conectado. Busca ese BSSID en la tabla de redes y sabrás en qué red está. Aquí, <b>CLINICA-SOL</b> tiene dos clientes.</li>
+<li><code>(not associated)</code> es un equipo que no está conectado a ninguna red.</li>
+<li><code>Probes</code> son las redes que ese equipo va buscando por su nombre.</li>
+</ul>
+<p>Un cliente solo aparece cuando manda algo. Que no salga ninguno no demuestra que la red esté vacía: espera un rato antes de apuntar que no tiene clientes.</p>
+</section>
+
+<section class="seccion" id="guardar">
+<h2>Guardar la captura</h2>
+<p>Con <code>-c</code> se queda en un canal y con <code>-w</code> guarda lo que oye, para estudiarlo después con calma:</p>
+<div class="cmd"><pre><code>airodump-ng -c 6 -w captura wlan0
+airodump-ng -r captura-01.cap</code></pre></div>
+<p>La primera orden crea varios ficheros que empiezan por <code>captura-01</code>. La segunda abre el <code>.cap</code> y enseña las mismas tablas sin usar la tarjeta. El mismo fichero se puede abrir con Wireshark.</p>
+</section>
+
+<section class="seccion" id="inventario">
+<h2>Del aire al inventario</h2>
+<p>El primer resultado de una auditoría inalámbrica es la lista de lo que se oye. Sirve para encontrar redes que nadie recordaba o puntos de acceso que alguien ha montado por su cuenta.</p>
+<p>La radio no se para en la pared, así que también oirás a los vecinos. De las redes de tu cliente apuntas todo, también sus equipos conectados. De las ajenas, lo justo para reconocerlas y dejarlas fuera: nombre, BSSID y canal. No tienes permiso para recoger datos de sus clientes, y una MAC puede ser un <b>dato personal</b>.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué se puede leer de una red aunque tenga contraseña.</li>
+<li>Sabes averiguar en qué red está cada cliente.</li>
+<li>Sabes qué puedes apuntar de una red que no es de tu cliente.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Cómo funciona una Wi-Fi"><a href="02-modos-de-la-tarjeta.html">← Wi-Fi 2 · Modos de la tarjeta</a><a href="../ejercicios/e1.html">E1 · Inventariar las redes de un hospital →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

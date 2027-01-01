@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 · Inventariar las redes de un hospital · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">01 · Cómo funciona una Wi-Fi</a></nav>
+
+<h1>E1 · Inventariar las redes de un hospital</h1>
+<p class="lead">El Hospital Valdesol quiere saber qué redes Wi-Fi se oyen en su edificio. Prepara tu tarjeta para escuchar y apunta qué redes hay y quién está conectado a las del hospital.</p>
+<dl class="ficha">
+<dt>Teoría</dt><dd><a href="../temas/01-puntos-de-acceso-canales-y-clientes.html">Wi-Fi 1</a>, <a href="../temas/02-modos-de-la-tarjeta.html">Wi-Fi 2</a> y <a href="../temas/03-leer-una-captura.html">Wi-Fi 3</a></dd>
+<dt>Aprendes</dt><dd>A cambiar el modo de una tarjeta Wi-Fi y a hacer un inventario de redes respetando el alcance.</dd>
+<dt>Criterios</dt><dd>a, c</dd>
+<dt>Trabajas en</dt><dd><code>ra2/u1-e1/</code></dd>
+<dt>Etiqueta</dt><dd><code>entrega-ra2-u1-e1</code> sobre <code>main</code></dd>
+<dt>Necesitas</dt><dd>Docker Desktop en marcha. No hace falta ninguna tarjeta Wi-Fi: las redes son simuladas.</dd>
+</dl>
+
+<h2>Qué entregas</h2>
+<p>En <code>ra2/u1-e1/</code>:</p>
+<div class="tabla"><table><thead><tr><th>Fichero</th><th>Qué lleva</th></tr></thead><tbody>
+<tr><td><code>modo_tarjeta.sh</code></td><td>El guion de la plantilla, con los modos ad-hoc y monitor completados (paso 2).</td></tr>
+<tr><td><code>inventario.json</code></td><td>Todas las redes que se oyen en tu laboratorio (paso 4).</td></tr>
+<tr><td>El resto</td><td><code>docker-compose.yml</code>, <code>LEEME.md</code>, <code>.gitattributes</code> y <code>laboratorio/</code>, tal como los deja <code>preparar.py</code>.</td></tr>
+</tbody></table></div>
+<p>Con otras redes, <code>inventario.json</code> se parece a esto:</p>
+<div class="cmd"><pre><code>{
+  "redes": [
+    {
+      "nombre": "CLINICA-SOL",
+      "bssid": "02:5e:10:aa:31:07",
+      "canal": 6,
+      "en_alcance": true,
+      "macs_clientes": ["06:1f:22:90:4a:0c", "06:77:c1:05:be:31"]
+    },
+    {
+      "nombre": "BAR-PACO",
+      "bssid": "02:9c:44:0b:e2:15",
+      "canal": 11,
+      "en_alcance": false,
+      "macs_clientes": []
+    }
+  ]
+}</code></pre></div>
+
+<h2 class="step"><span class="n">1</span>Prepara el laboratorio</h2>
+<p>Desde tu repositorio de entregas, con Docker Desktop en marcha:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+py ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u1-e1
+cd ra2/u1-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+python3 ../documentacion-hacking-etico/02-redes-inalambricas/preparar.py u1-e1
+cd ra2/u1-e1
+docker compose up -d
+docker compose logs auditor</code></pre></div>
+<p>La última orden tiene que enseñar <code>Laboratorio en marcha: tu tarjeta es wlan0.</code> Si no sale nada, espera unos segundos y repítela. Las órdenes de los pasos 2 y 3 se lanzan desde <code>ra2/u1-e1</code>.</p>
+<figure>
+<svg class="diagrama" viewBox="0 0 720 190" role="img" aria-label="En tu equipo hay un contenedor, auditor, con una tarjeta Wi-Fi simulada llamada wlan0. Oye por radio las redes del hospital y las de los vecinos, y comparte contigo la carpeta ra2/u1-e1">
+<defs><marker id="lw-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker><marker id="lw-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="0" y="60" width="180" height="64" rx="8"/><text class="tit" x="90" y="87" text-anchor="middle">Tu carpeta</text><text class="mono" x="90" y="108" text-anchor="middle">ra2/u1-e1</text>
+<path class="linea" d="M182 92H258" marker-start="url(#lw-f)" marker-end="url(#lw-f)"/>
+<rect class="caja-acento" x="260" y="48" width="190" height="88" rx="8"/><text class="tit" x="355" y="76" text-anchor="middle">auditor</text><text class="peq" x="355" y="98" text-anchor="middle">tu puesto, con la tarjeta</text><text class="mono" x="355" y="120" text-anchor="middle">wlan0</text>
+<rect class="caja-ok" x="530" y="10" width="190" height="64" rx="8"/><text class="tit" x="625" y="38" text-anchor="middle">Redes del hospital</text><text class="peq" x="625" y="58" text-anchor="middle">dentro de tu alcance</text>
+<rect class="caja" x="530" y="112" width="190" height="64" rx="8"/><text class="tit" x="625" y="140" text-anchor="middle">Redes de vecinos</text><text class="peq" x="625" y="160" text-anchor="middle">fuera de tu alcance</text>
+<path class="linea-acento discontinua" d="M530 46L452 78" marker-end="url(#lw-fa)"/><path class="linea-acento discontinua" d="M530 140L452 108" marker-end="url(#lw-fa)"/>
+</svg>
+<figcaption>Todo ocurre dentro de tu equipo: ninguna orden toca una Wi-Fi real.</figcaption>
+</figure>
+<p>Abre <code>LEEME.md</code>: ahí pone qué redes te autoriza a revisar el hospital. Apúntate sus nombres, que los necesitas en el paso 4.</p>
+
+<h3 id="sin-radio">Si tu equipo no puede simular la Wi-Fi</h3>
+<p>En <b>Mac</b>, <code>docker compose up -d</code> termina con un error que nombra al <code>simulador</code>: el Linux que usa Docker Desktop allí no trae Wi-Fi. En <b>Windows</b>, si te pasa lo mismo, cierra Docker Desktop, actualiza WSL y vuelve a abrirlo:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>wsl --update</code></pre></div>
+<p>Si sigue fallando, o si usas Mac, puedes hacer la práctica igual:</p>
+<ul>
+<li>En el paso 2, completa el guion, pero no lo pruebes: lo hará el corrector.</li>
+<li>En el paso 3, usa la captura ya preparada. Tiene las mismas redes y los mismos clientes.</li>
+</ul>
+
+<h2 class="step"><span class="n">2</span>Completa el guion que cambia el modo</h2>
+<p>Un <b>script</b> o guion es un fichero con órdenes que se ejecutan seguidas. Abre <code>modo_tarjeta.sh</code> con tu editor. Recibe la tarjeta, el modo y, solo en modo monitor, el canal. El modo infraestructura ya está hecho:</p>
+<div class="cmd"><pre><code>  infraestructura)
+    ip link set "$tarjeta" down
+    iw dev "$tarjeta" set type managed
+    ip link set "$tarjeta" up
+    ;;</code></pre></div>
+<p><code>$tarjeta</code> y <code>$canal</code> valen lo que escribas al lanzarlo. Completa los otros dos modos con lo que viste en <a href="../temas/02-modos-de-la-tarjeta.html#iw">Wi-Fi 2</a>:</p>
+<ul>
+<li>En <code>adhoc)</code> y en <code>monitor)</code>, borra las líneas <code>echo</code> y <code>exit 1</code> y escribe las órdenes. Deja el <code>;;</code> del final.</li>
+<li>En <code>monitor)</code>, la tarjeta tiene que quedar además en el canal que se pida.</li>
+</ul>
+<p>Guárdalo y prueba los tres modos en este orden. Después de cada cambio, mira cómo ha quedado la tarjeta:</p>
+<div class="cmd"><pre><code>docker compose exec auditor bash modo_tarjeta.sh wlan0 infraestructura
+docker compose exec auditor iw dev wlan0 info</code></pre></div>
+<div class="cmd"><pre><code>docker compose exec auditor bash modo_tarjeta.sh wlan0 monitor 6
+docker compose exec auditor iw dev wlan0 info</code></pre></div>
+<div class="cmd"><pre><code>docker compose exec auditor bash modo_tarjeta.sh wlan0 adhoc
+docker compose exec auditor iw dev wlan0 info</code></pre></div>
+<p>El guion no escribe nada si va bien. <code>iw</code> enseña bastantes líneas; fíjate solo en estas:</p>
+<div class="tabla"><table><thead><tr><th>Modo pedido</th><th>Tiene que salir</th></tr></thead><tbody>
+<tr><td><code>infraestructura</code></td><td><code>type managed</code></td></tr>
+<tr><td><code>monitor 6</code></td><td><code>type monitor</code> y una línea que empieza por <code>channel 6</code></td></tr>
+<tr><td><code>adhoc</code></td><td><code>type IBSS</code></td></tr>
+</tbody></table></div>
+<p>Si sale <code>Resource busy</code>, estás cambiando el modo sin apagar antes la tarjeta.</p>
+
+<h2 class="step"><span class="n">3</span>Escucha las redes</h2>
+<p>Pon la ventana de la terminal a pantalla completa: si en vez del nombre de la red solo ves <code>HVAL</code>, todavía es estrecha. Pon la tarjeta en modo monitor y abre airodump-ng, que va saltando solo de canal en canal:</p>
+<div class="cmd"><pre><code>docker compose exec auditor bash modo_tarjeta.sh wlan0 monitor 1
+docker compose exec auditor airodump-ng wlan0</code></pre></div>
+<p>Si tu equipo no puede simular la Wi-Fi, abre la captura preparada en lugar de esas dos órdenes:</p>
+<div class="cmd"><pre><code>docker compose run --rm sin-radio</code></pre></div>
+<p>Espera <b>medio minuto</b> o, con la captura preparada, hasta que arriba ponga <code>Finished reading input file</code>. Arriba van saliendo las redes y, debajo, los clientes. Cómo se lee cada columna está en <a href="../temas/03-leer-una-captura.html#redes">Wi-Fi 3</a>. Copia las dos tablas o haz una captura de pantalla. Para salir, pulsa <b>q</b> dos veces.</p>
+
+<h2 class="step"><span class="n">4</span>Escribe el inventario</h2>
+<p>Apunta en <code>inventario.json</code> <b>todas</b> las redes que se oyen, una por cada punto de acceso, en el orden que quieras. Copia el bloque de la plantilla tantas veces como haga falta, separado por comas:</p>
+<div class="tabla"><table><thead><tr><th>Clave</th><th>Qué pones</th></tr></thead><tbody>
+<tr><td><code>nombre</code></td><td>El nombre de la red, igual que sale en <code>ESSID</code>.</td></tr>
+<tr><td><code>bssid</code></td><td>La MAC del punto de acceso. Da igual en mayúsculas o en minúsculas.</td></tr>
+<tr><td><code>canal</code></td><td>El número de la columna <code>CH</code>, sin comillas.</td></tr>
+<tr><td><code>en_alcance</code></td><td><code>true</code> si la red está en la lista de <code>LEEME.md</code>; <code>false</code> si no.</td></tr>
+<tr><td><code>macs_clientes</code></td><td>Las MAC de los clientes conectados a esa red, entre comillas y separadas por comas. Si no tiene ninguno, <code>[]</code>. Si la red está fuera de tu alcance, siempre <code>[]</code>, aunque veas clientes.</td></tr>
+</tbody></table></div>
+<p>El corrector crea su propia tarjeta simulada, le pide varios modos seguidos a tu guion y compara tu inventario con las redes de tu laboratorio. Marca fallo si:</p>
+<ul class="falla">
+<li><code>inventario.json</code> no es un JSON válido o no sigue la plantilla.</li>
+<li>Falta una red, sobra alguna o hay una repetida.</li>
+<li>El nombre, el canal o <code>en_alcance</code> de una red no son los suyos.</li>
+<li>A una red del hospital le falta un cliente o le sobra alguno.</li>
+<li>Has apuntado clientes de una red que no es del hospital.</li>
+<li>Tu guion termina con error, o la tarjeta no queda encendida y en el modo y el canal pedidos. Lo prueba también con una tarjeta que no se llama <code>wlan0</code>, con otros canales y en otro orden.</li>
+</ul>
+
+<h2 class="step"><span class="n">5</span>Pruébalo en tu equipo</h2>
+<p>Primero guarda tu trabajo en un commit: las pruebas solo ven lo que está en commits.</p>
+<div class="cmd"><pre><code>cd ~/hacking-etico/entregas-&lt;tu-usuario&gt;
+git add ra2/u1-e1
+git commit -m "feat(ra2-u1-e1): inventario de redes del hospital"</code></pre></div>
+<p>Después, con Docker Desktop en marcha, pasa las pruebas públicas:</p>
+<p class="so">Windows · PowerShell</p>
+<div class="cmd"><pre><code>py ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u1-e1</code></pre></div>
+<p class="so">macOS / Linux · Terminal</p>
+<div class="cmd"><pre><code>python3 ../documentacion-hacking-etico/02-redes-inalambricas/pruebas.py u1-e1</code></pre></div>
+<p>Tardan menos de un minuto. Tiene que salir <b>✓ pasa las pruebas públicas</b>. El corrector hace las mismas y, además, prueba tu guion con otra tarjeta y otros canales. Cada ✗ dice qué falla: corrige, haz otro commit y repite. Si tu equipo no puede simular la Wi-Fi, sale además un aviso con <code>!</code>: el inventario se comprueba igual y el guion lo probará el corrector.</p>
+<p>Cuando las pase, apaga tu laboratorio:</p>
+<div class="cmd"><pre><code>docker compose -f ra2/u1-e1/docker-compose.yml down</code></pre></div>
+
+<h2 class="step"><span class="n">6</span>Sube y mira el corrector</h2>
+<div class="cmd"><pre><code>git push</code></pre></div>
+<p>En GitHub, abre tu repositorio y pulsa el icono ✓ o ✗ junto a tu último commit de <code>main</code>. Abre <b>Details</b> en la comprobación <b>Corrector ra2</b>: hay una fila por ejercicio, y se actualiza cuando el docente lanza la corrección.</p>
+
+<h2 class="step"><span class="n">7</span>Etiqueta</h2>
+<p>Puedes etiquetar en cuanto pase las pruebas públicas, sin esperar a la corrección. A partir de ahí, el corrector mira lo que hay en la etiqueta:</p>
+<div class="cmd"><pre><code>git tag -a entrega-ra2-u1-e1 -m "RA2 u1-e1 resuelto"
+git push origin entrega-ra2-u1-e1</code></pre></div>
+<p class="note">Si el corrector marca fallos después de etiquetar, corrígelos, súbelos y <a href="../../../00-fundamentos/01-git/temas/03-remotos-y-reescribir-historia.html#mover-etiqueta">mueve la etiqueta</a>:</p>
+<div class="cmd"><pre><code>git tag -fa entrega-ra2-u1-e1 -m "RA2 u1-e1 resuelto"
+git push --force origin entrega-ra2-u1-e1</code></pre></div>
+
+<nav class="ejercicios" aria-label="Páginas de Cómo funciona una Wi-Fi"><a href="../temas/03-leer-una-captura.html">← Wi-Fi 3 · Leer una captura de tráfico</a><a href="../index.html">01 · Cómo funciona una Wi-Fi →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</main>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>
