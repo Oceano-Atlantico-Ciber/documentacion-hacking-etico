@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad Wi-Fi 3 · Proteger la red: WPA3, PMF y contraseñas · Hacking ético</title>
+<link rel="stylesheet" href="../../../assets/estilo.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../../../index.html">Hacking ético</a> · <a href="../../index.html">RA2</a> · <a href="../index.html">02 · Atacar y proteger una Wi-Fi</a></nav>
+<header>
+<p class="eyebrow">RA2 · Seguridad Wi-Fi 3 de 3 · Criterios b, f</p>
+<h1>Proteger la red: WPA3, PMF y contraseñas</h1>
+<p class="lead">Ya sabes cómo cae una red. Ahora la configuras para que ni el ataque de desconexión ni el de diccionario funcionen.</p>
+<div class="meta"><span>Ejercicio: <a href="../ejercicios/e1.html">E1</a></span></div>
+</header>
+
+<section class="seccion" id="medidas">
+<h2>Qué medida para cada ataque</h2>
+<div class="tabla"><table><thead><tr><th>Ataque</th><th>Lo que lo permite</th><th>Medida</th></tr></thead><tbody>
+<tr><td>Desconectar a los clientes</td><td>Los avisos de desconexión no van firmados</td><td><b>PMF</b> obligatorio</td></tr>
+<tr><td>Probar contraseñas con una captura</td><td>La firma del saludo de WPA2</td><td><b>WPA3</b>, sin aceptar WPA2</td></tr>
+<tr><td>Adivinar la contraseña</td><td>Es corta o tiene palabras conocidas</td><td>Una contraseña <b>larga y al azar</b></td></tr>
+<tr><td>Seguir dentro con la contraseña antigua</td><td>Nadie la ha cambiado</td><td><b>Cambiarla</b> después de la auditoría</td></tr>
+</tbody></table></div>
+<p><b>PMF</b> son las siglas en inglés de «tramas de gestión protegidas». Con PMF, el cliente comprueba que el aviso de desconexión viene de verdad de su punto de acceso. Si es falso, no le hace caso.</p>
+<p class="note">PMF solo no basta. En una red WPA2 con PMF ya no puedes echar a los clientes, pero sí esperar a que alguien se conecte, capturar el saludo y probar contraseñas.</p>
+</section>
+
+<section class="seccion" id="hostapd">
+<h2>Configurar un punto de acceso</h2>
+<p><b>hostapd</b> es el programa que convierte una tarjeta de Linux en un punto de acceso. Lo usan muchos routers por dentro. Se configura con un fichero de líneas <code>opción=valor</code>, sin espacios alrededor del <code>=</code>:</p>
+<div class="cmd"><pre><code>interface=wlan0
+ssid=CLINICA-SOL
+hw_mode=g
+channel=6
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=${CLAVE_WIFI}</code></pre></div><div class="tabla"><table><thead><tr><th>Opción</th><th>Qué decide</th></tr></thead><tbody>
+<tr><td><code>ssid</code> y <code>channel</code></td><td>El nombre de la red y su canal.</td></tr>
+<tr><td><code>hw_mode=g</code></td><td>La banda de 2,4 GHz.</td></tr>
+<tr><td><code>wpa=2</code></td><td>Usar la norma RSN. Es la misma en WPA2 y en WPA3, así que <b>no cambia</b> al pasar a WPA3.</td></tr>
+<tr><td><code>wpa_key_mgmt</code></td><td>Cómo se comprueba la contraseña. <code>WPA-PSK</code> es WPA2-Personal y <code>SAE</code> es WPA3-Personal. Con los dos, separados por un espacio, es el modo mixto.</td></tr>
+<tr><td><code>rsn_pairwise=CCMP</code></td><td>El cifrado de los datos, AES. Vale para los dos.</td></tr>
+<tr><td><code>ieee80211w</code></td><td>PMF: <code>0</code> apagado, <code>1</code> para quien pueda y <code>2</code> obligatorio. Si no está, es <code>0</code>.</td></tr>
+<tr><td><code>wpa_passphrase</code></td><td>La contraseña, de 8 a 63 caracteres.</td></tr>
+</tbody></table></div>
+<p>WPA3 exige PMF: si pones <code>SAE</code> y te olvidas de <code>ieee80211w</code>, los equipos que cumplen la norma no consiguen entrar. Otros sí entran, pero sin protección contra la desconexión.</p>
+</section>
+
+<section class="seccion" id="contrasena">
+<h2>La contraseña, fuera del fichero</h2>
+<p>La configuración se guarda en Git y la ve más gente. La contraseña, no. Se pone en un fichero <code>.env</code> que Git ignora, y en la configuración se deja solo el nombre de la variable:</p>
+<div class="cmd"><pre><code>CLAVE_WIFI=aqui-va-la-contraseña</code></pre></div>
+<p>hostapd no sabe leer variables: en el laboratorio, otro programa pone la contraseña en su sitio antes de arrancarlo.</p>
+<p>Usa <b>20 caracteres o más</b>, elegidos al azar por un gestor de contraseñas. También valen cinco o seis palabras elegidas al azar, no una frase conocida.</p>
+</section>
+
+<section class="seccion" id="equipos">
+<h2>Equipo rojo y equipo azul</h2>
+<p>En una auditoría así hay dos papeles. El <b>equipo rojo</b> ataca con permiso para encontrar el fallo. El <b>equipo azul</b> defiende: corrige la configuración y vigila. El trabajo no acaba hasta que el rojo <b>repite el mismo ataque</b> y comprueba que ya no funciona.</p>
+<div class="flow"><span>Atacar</span><i>→</i><span>Corregir</span><i>→</i><span>Repetir el ataque</span></div>
+<p>En el ejercicio haces los dos papeles. Si no todos los equipos admiten WPA3, lo habitual es dejarlos en una red aparte, con WPA2, PMF si lo admiten y una contraseña larga al azar, sin acceso a lo importante.</p>
+</section>
+
+<section class="seccion check">
+<h2>Comprobación</h2>
+<ul>
+<li>Sabes qué ataque frena PMF y cuál no.</li>
+<li>Sabes qué dos opciones de hostapd hay que tocar para pasar de WPA2 a WPA3.</li>
+<li>Sabes por qué hay que repetir el ataque después de corregir.</li>
+</ul>
+</section>
+
+<nav class="temas" aria-label="Páginas de Atacar y proteger una Wi-Fi"><a href="02-atacar-una-red-wpa2.html">← Seguridad Wi-Fi 2 · Atacar una red WPA2 con una contraseña débil</a><a href="../ejercicios/e1.html">E1 · Entrar en una red del hospital y protegerla →</a></nav>
+<footer><span>Hacking ético · Módulo profesional 5025</span></footer>
+</div>
+<script src="../../../assets/nav.js" defer></script>
+<script src="../../../assets/copiar.js" defer></script>
+</body>
+</html>

@@ -1,10 +1,11 @@
 """Un contenedor con una tarjeta Wi-Fi simulada, para probar lo que entrega el alumno.
 
-La imagen es siempre la de la plantilla del curso, nunca la que haya en el repositorio del alumno.
+La imagen es siempre la del laboratorio del curso, nunca la que haya en el repositorio del alumno.
 """
 
 from __future__ import annotations
 
+import json
 import time
 from contextlib import contextmanager
 from typing import Iterator, Sequence
@@ -44,11 +45,10 @@ class Tarjeta:
         return tipo, canal, "UP" in enlace.partition("<")[2].partition(">")[0].split(",")
 
 
-@contextmanager
-def tarjeta(nombre: str, guion: str) -> Iterator[Tarjeta]:
-    """Una tarjeta con ese nombre, en un contenedor sin red que tiene el guion en /tmp/modo_tarjeta.sh."""
+def laboratorio() -> str:
+    """La imagen del laboratorio, con el simulador ya cargado."""
     exigir_docker()
-    r = docker("build", "-q", "--label", MARCA, str(p.plantilla("u1-e1") / "laboratorio"), espera=600)
+    r = docker("build", "-q", "--label", MARCA, str(p.LABORATORIO), espera=600)
     if r.codigo:
         raise Fallo(f"no se puede construir el laboratorio de comprobación ({r.motivo}); avisa al docente")
     imagen = r.salida.strip().splitlines()[-1]
@@ -56,6 +56,24 @@ def tarjeta(nombre: str, guion: str) -> Iterator[Tarjeta]:
                imagen, "python3", "/laboratorio/radio.py")
     if r.codigo:
         raise SinRadio(r.salida.strip())
+    return imagen
+
+
+def probar_red(hostapd: str, clave: str) -> dict:
+    """Lo que consigue cada equipo, y el atacante, con una red que usa ese hostapd.conf y esa contraseña."""
+    r = docker("run", "--rm", "--init", *LIMITES, "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW", "--network", "none",
+               "-e", f"CONF={hostapd}", "-e", f"CLAVE_WIFI={clave}", laboratorio(), "sh", "-c",
+               'printf %s "$CONF" > /tmp/hostapd.conf && exec timeout 60 python3 /laboratorio/probar_red.py /tmp/hostapd.conf --json', espera=90)
+    try:
+        return json.loads(r.salida.strip().splitlines()[-1])
+    except (IndexError, ValueError):
+        raise Fallo(f"no se ha podido probar la red ({r.motivo}); avisa al docente")
+
+
+@contextmanager
+def tarjeta(nombre: str, guion: str) -> Iterator[Tarjeta]:
+    """Una tarjeta con ese nombre, en un contenedor sin red que tiene el guion en /tmp/modo_tarjeta.sh."""
+    imagen = laboratorio()
     r = docker("run", "-d", "--init", *LIMITES, "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW", "--network", "none",
                "-w", "/laboratorio", "-e", f"GUION={guion}", imagen,
                "sh", "-c", 'printf %s "$GUION" > /tmp/modo_tarjeta.sh && exec python3 -c "$0" "$1"', CREAR, nombre)

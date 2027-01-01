@@ -147,6 +147,16 @@
           ["E1 · Inventariar las redes de un hospital", "02-redes-inalambricas/01-como-funciona-una-wifi/ejercicios/e1.html"],
         ]],
       ]],
+      ["02 · Atacar y proteger una Wi-Fi", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/index.html", [
+        ["Temas", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/index.html#temas", [
+          ["Seguridad Wi-Fi 1 · Cifrados: de la red abierta a WPA3", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/temas/01-cifrados-de-una-wifi.html"],
+          ["Seguridad Wi-Fi 2 · Atacar una red WPA2 con una contraseña débil", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/temas/02-atacar-una-red-wpa2.html"],
+          ["Seguridad Wi-Fi 3 · Proteger la red: WPA3, PMF y contraseñas", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/temas/03-proteger-la-red.html"],
+        ]],
+        ["Ejercicios", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/index.html#ejercicios", [
+          ["E1 · Entrar en una red del hospital y protegerla", "02-redes-inalambricas/02-atacar-y-proteger-una-wifi/ejercicios/e1.html"],
+        ]],
+      ]],
       ["Entrega del RA2", "02-redes-inalambricas/index.html#entrega"],
       ["Material de consulta", "02-redes-inalambricas/index.html#material", [
         ["Guía del laboratorio", "02-redes-inalambricas/temas/guia-laboratorio.html"],

@@ -1,6 +1,6 @@
 """Pone en el aire las redes del laboratorio y deja una tarjeta libre, wlan0, para el auditor.
 
-Las redes viven en un espacio de red aparte: el auditor solo puede conocerlas escuchando.
+Las redes viven en un espacio de red aparte: el auditor solo puede conocerlas por radio.
 """
 
 from __future__ import annotations
@@ -11,7 +11,9 @@ import secrets
 import socket
 import subprocess
 import sys
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import radio
@@ -31,6 +33,32 @@ def punto_de_acceso(tarjeta: str, red: dict) -> None:
         lineas += ["wpa=2", "wpa_key_mgmt=WPA-PSK", "rsn_pairwise=CCMP", f"wpa_passphrase={clave}"]
     conf.write_text("\n".join(lineas) + "\n")
     orden("hostapd", "-B", str(conf))
+    if intranet := red.get("intranet"):
+        servir_intranet(tarjeta, **intranet)
+
+
+def servir_intranet(tarjeta: str, prefijo: str, codigo: str) -> None:
+    """Quien entra en la red recibe una dirección y puede abrir la intranet en la .1."""
+    orden("ip", "address", "add", f"{prefijo}.1/24", "dev", tarjeta)
+    conf, prestadas = TMP / "dhcp.conf", TMP / "dhcp.prestadas"
+    prestadas.touch()
+    conf.write_text(f"interface {tarjeta}\nstart {prefijo}.50\nend {prefijo}.99\nlease_file {prestadas}\n"
+                    f"option subnet 255.255.255.0\noption lease 3600\n")
+    subprocess.Popen(["udhcpd", "-f", str(conf)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    class Intranet(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            pagina = f"Intranet del Hospital Valdesol\nCódigo de la intranet: {codigo}\n".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(pagina)))
+            self.end_headers()
+            self.wfile.write(pagina)
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    threading.Thread(target=ThreadingHTTPServer((f"{prefijo}.1", 80), Intranet).serve_forever, daemon=True).start()
 
 
 def cliente(tarjeta: str, mac: str, red: dict) -> None:
@@ -61,7 +89,7 @@ def main() -> None:
     redes = json.loads(base64.b64decode(Path("/laboratorio/redes.dat").read_text()))
     for red in redes:
         if not red["abierta"]:
-            red["clave"] = secrets.token_hex(16)  # en esta práctica no hace falta entrar en ninguna red
+            red.setdefault("clave", secrets.token_hex(16))  # las que no hay que atacar tienen una clave cualquiera
     TMP.mkdir(parents=True, exist_ok=True)
     libre, *resto = radio.crear(1 + len(redes) + sum(len(r["macs_clientes"]) for r in redes))
     if libre != "wlan0":

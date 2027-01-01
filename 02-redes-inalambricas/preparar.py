@@ -23,8 +23,9 @@ from typing import Callable, Mapping
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = "ra2"
-UNIDADES = {"u1": "01-como-funciona-una-wifi"}
-EJERCICIOS = ("u1-e1",)
+UNIDADES = {"u1": "01-como-funciona-una-wifi", "u2": "02-atacar-y-proteger-una-wifi"}
+EJERCICIOS = ("u1-e1", "u2-e1")
+LABORATORIO = AQUI / "laboratorio"  # la Wi-Fi simulada, común a todas las prácticas
 
 
 def etiqueta(ejercicio: str) -> str:
@@ -49,6 +50,15 @@ def _copiar(ejercicio: str, *nombres: str) -> dict[str, str]:
     return {n: _leer(ejercicio, n) for n in nombres}
 
 
+def _laboratorio(redes: list[dict]) -> dict[str, str]:
+    ficheros = {f"laboratorio/{f.name}": f.read_text(encoding="utf-8") for f in (LABORATORIO / "Dockerfile", *sorted(LABORATORIO.glob("*.py")))}
+    return {**ficheros, "laboratorio/redes.dat": base64.b64encode(json.dumps(redes).encode()).decode() + "\n"}
+
+
+def _mac(azar: random.Random, inicio: str) -> str:
+    return ":".join([inicio] + [f"{azar.randrange(256):02x}" for _ in range(5)])
+
+
 # --- U1 · Cómo funciona una Wi-Fi -----------------------------------------------------------------
 
 CERRADAS = ("PERSONAL", "EQUIPOS", "URGENCIAS", "LABORATORIO", "FARMACIA", "ADMINISTRACION")
@@ -58,7 +68,7 @@ VECINOS = ("CAFETERIA-LUNA", "TALLER-RIOS", "FAMILIA-SOTO", "GIMNASIO-NORTE", "H
 def u1_e1_redes(usuario: str) -> list[dict]:
     """Las redes que se oyen: dos del hospital con contraseña, la de invitados y dos de vecinos."""
     azar = _azar(usuario, "u1-e1")
-    mac = lambda inicio: ":".join([inicio] + [f"{azar.randrange(256):02x}" for _ in range(5)])  # noqa: E731
+    mac = lambda inicio: _mac(azar, inicio)  # noqa: E731
     nombres = [f"HVALDESOL-{n}" for n in (*azar.sample(CERRADAS, 2), "INVITADOS")] + azar.sample(VECINOS, 2)
     clientes = azar.sample((0, 1, 2), 2) + [azar.randint(1, 2), 1, 0]
     redes = [{"nombre": n, "bssid": mac("02"), "canal": canal, "en_alcance": n.startswith("HVALDESOL-"),
@@ -72,14 +82,54 @@ def u1_e1(usuario: str) -> Mapping[str, str]:
     redes = u1_e1_redes(usuario)
     nombres = "\n".join(f"- `{n}`" for n in sorted(r["nombre"] for r in redes if r["en_alcance"]))
     return {
-        **_copiar("u1-e1", ".gitattributes", "docker-compose.yml", "modo_tarjeta.sh", "inventario.json",
-                  "laboratorio/Dockerfile", "laboratorio/radio.py", "laboratorio/hospital.py", "laboratorio/captura.py"),
-        "laboratorio/redes.dat": base64.b64encode(json.dumps(redes).encode()).decode() + "\n",
+        **_copiar("u1-e1", ".gitattributes", "docker-compose.yml", "modo_tarjeta.sh", "inventario.json"),
+        **_laboratorio(redes),
         "LEEME.md": _leer("u1-e1", "LEEME.md").format(nombres=nombres),
     }
 
 
-ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1}
+# --- U2 · Atacar y proteger una Wi-Fi -------------------------------------------------------------
+
+PALABRAS = ("hospital", "valdesol", "farmacia", "urgencias", "enfermeria", "medicina", "quirofano", "planta", "pediatria",
+            "laboratorio", "bienvenido", "password", "contrasena", "administrador", "wireless", "internet", "primavera",
+            "verano", "otono", "invierno", "madrid", "barcelona", "sevilla", "valencia", "futbol", "princesa", "chocolate",
+            "mariposa", "estrella", "guitarra")
+FINALES = ("123", "1234", "12345", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "01", "007", "99", "!",
+           "123!", "2025!", "2026!", "wifi", "_wifi", "000", "321", "abc", "1")
+
+
+def u2_e1_diccionario(usuario: str) -> list[str]:
+    """Contraseñas que usa la gente: una palabra, a veces con mayúscula, y un final corriente. WPA pide 8 o más."""
+    claves = [p + f for palabra in PALABRAS for p in (palabra, palabra.capitalize()) for f in FINALES if len(p + f) >= 8]
+    _azar(usuario, "u2-e1-diccionario").shuffle(claves)
+    return claves
+
+
+def u2_e1_redes(usuario: str) -> list[dict]:
+    """La red del hospital que se ataca, con una clave del diccionario, y la de un vecino."""
+    azar = _azar(usuario, "u2-e1")
+    diccionario = u2_e1_diccionario(usuario)
+    canales = azar.sample(range(1, 12), 2)
+    codigo = "-".join("".join(azar.choices("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", k=4)) for _ in range(3))
+    red = lambda nombre, canal, clientes: {"nombre": nombre, "bssid": _mac(azar, "02"), "canal": canal, "abierta": False,  # noqa: E731
+                                           "macs_clientes": [_mac(azar, "06") for _ in range(clientes)]}
+    hospital = {**red(f"HVALDESOL-{azar.choice(CERRADAS)}", canales[0], 2), "clave": diccionario[azar.randrange(len(diccionario) // 2, len(diccionario))],
+                "intranet": {"prefijo": f"10.{azar.randrange(20, 250)}.{azar.randrange(1, 250)}", "codigo": codigo}}
+    return [hospital, red(azar.choice(VECINOS), canales[1], 1)]
+
+
+def u2_e1(usuario: str) -> Mapping[str, str]:
+    redes = u2_e1_redes(usuario)
+    datos = {k: redes[0][k] for k in ("nombre", "canal")}
+    return {
+        **_copiar("u2-e1", ".gitattributes", ".gitignore", "docker-compose.yml", "acceso.json"),
+        **_laboratorio(redes),
+        **{n: _leer("u2-e1", n).format(**datos) for n in ("LEEME.md", "hostapd.conf")},
+        "diccionario.txt": "\n".join(u2_e1_diccionario(usuario)) + "\n",
+    }
+
+
+ESCENARIOS: dict[str, Callable[[str], Mapping[str, str]]] = {"u1-e1": u1_e1, "u2-e1": u2_e1}
 
 
 # --- Aplicación en el repositorio del alumno ------------------------------------------------------
