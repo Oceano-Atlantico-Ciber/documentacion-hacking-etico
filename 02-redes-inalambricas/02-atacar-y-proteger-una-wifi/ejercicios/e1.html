@@ -122,7 +122,7 @@ wpa_supplicant -B -i wlan0 -c /tmp/wifi.conf</code></pre></div>
 <div class="cmd"><pre><code>docker compose run --rm probar</code></pre></div>
 <p>Esta orden pone en marcha otra red con tu <code>hostapd.conf</code>, intenta entrar de tres formas y repite el ataque de desconexión. La primera vez tarda un poco más, porque prepara la imagen. Al final sale el nombre de la red y, con la configuración actual, tres ✗:</p>
 <div class="cmd"><pre><code>✗ Un equipo con WPA3 no puede entrar.
-✓ Un equipo sin PMF no puede entrar.
+✓ Un equipo con WPA3, pero sin PMF, no puede entrar.
 ✗ Un equipo con WPA2 puede entrar.
 ✗ El ataque de desconexión echa a los equipos.</code></pre></div>
 <p>Cambia <code>hostapd.conf</code> con lo que viste en <a href="../temas/03-proteger-la-red.html#hostapd">Seguridad Wi-Fi 3</a> para que la red:</p>

@@ -94,7 +94,7 @@ def main(argv: list[str]) -> int:
     print(f"Red «{r['nombre']}» en el canal {r['canal']}\n")
     for bien, si_bien, si_mal in (
             (r["wpa3"], "Un equipo con WPA3 puede entrar.", "Un equipo con WPA3 no puede entrar."),
-            (not r["wpa3_sin_pmf"], "Un equipo sin PMF no puede entrar.", "Un equipo sin PMF puede entrar."),
+            (not r["wpa3_sin_pmf"], "Un equipo con WPA3, pero sin PMF, no puede entrar.", "Un equipo con WPA3, pero sin PMF, puede entrar."),
             (not r["wpa2"], "Un equipo con WPA2 no puede entrar.", "Un equipo con WPA2 puede entrar."),
             (not r.get("desconecta"), "El ataque de desconexión no echa a nadie.", "El ataque de desconexión echa a los equipos.")):
         print(f"  ✓ {si_bien}" if bien else f"  ✗ {si_mal}")
