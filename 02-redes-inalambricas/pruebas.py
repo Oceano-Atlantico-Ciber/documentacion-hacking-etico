@@ -71,6 +71,8 @@ def main(argv: list[str]) -> int:
             print(f"{ej.upper()} · {que} · comprobando…", flush=True)
             if ref == etiqueta and git("diff", "--name-only", etiqueta, "main", "--", f"{p.RAIZ}/{ej}", cwd=raiz):
                 print("  ! main tiene cambios que la etiqueta no incluye: para que cuenten, mueve la etiqueta")
+            if git("status", "--porcelain", "--", f"{p.RAIZ}/{ej}", cwd=raiz):
+                print("  ! tienes cambios sin guardar en un commit: no se comprueban")
             fallos: list[str] = []
             try:
                 fallos.extend(COMPROBACIONES[ej](Caso(usuario, copia, ej)))
