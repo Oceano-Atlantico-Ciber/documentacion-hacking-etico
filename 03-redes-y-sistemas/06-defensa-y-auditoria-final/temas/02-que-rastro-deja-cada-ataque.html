@@ -19,10 +19,10 @@
 <section class="seccion" id="linea">
 <h2>Leer una línea</h2>
 <p>nginx escribe una línea por petición en <code>/var/log/nginx/access.log</code>:</p>
-<div class="cmd"><pre><code>10.20.30.71 - - [12/Jan/2027:10:17:50 +0000] "GET /privado/lista.txt HTTP/1.1" 200 840 "-" "Mozilla/5.0"</code></pre></div>
+<div class="cmd"><pre><code>10.20.30.71 - - [14/Dec/2026:10:17:50 +0000] "GET /privado/lista.txt HTTP/1.1" 200 840 "-" "Mozilla/5.0"</code></pre></div>
 <div class="tabla"><table><thead><tr><th>Parte</th><th>Qué es</th></tr></thead><tbody>
 <tr><td><code>10.20.30.71</code></td><td>Quién lo pide.</td></tr>
-<tr><td><code>12/Jan/2027:10:17:50</code></td><td>Cuándo.</td></tr>
+<tr><td><code>14/Dec/2026:10:17:50</code></td><td>Cuándo.</td></tr>
 <tr><td><code>GET /privado/lista.txt</code></td><td>Qué pide.</td></tr>
 <tr><td><code>200</code></td><td>Qué le contesta la web.</td></tr>
 <tr><td><code>840</code></td><td>Cuántos bytes le envía.</td></tr>
@@ -36,7 +36,7 @@
 <div class="tabla"><table><thead><tr><th>Número</th><th>Qué pasó</th></tr></thead><tbody>
 <tr><td><code>200</code></td><td>Lo entregó.</td></tr>
 <tr><td><code>301</code></td><td>Lo mandó a otra dirección, por ejemplo a la misma carpeta con <code>/</code> al final.</td></tr>
-<tr><td><code>403</code></td><td>Existe, pero no se lo dio.</td></tr>
+<tr><td><code>403</code></td><td>No le dejó. No dice si existe o no.</td></tr>
 <tr><td><code>404</code></td><td>No existe.</td></tr>
 </tbody></table></div>
 <p>Con eso se distinguen tres historias:</p>

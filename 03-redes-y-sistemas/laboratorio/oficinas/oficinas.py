@@ -22,6 +22,13 @@ def escribir(ruta: str, texto: str) -> None:
     f.write_text(texto, encoding="utf-8")
 
 
+def tamano(linea: str) -> str:
+    """Lo que ocupa de verdad esa respuesta, para que el registro cuadre con las visitas de ahora."""
+    _, _, _, _, _, _, ruta, _, estado, *_ = linea.split()
+    f = Path("/srv/web" + ruta + ("index.html" if ruta.endswith("/") else ""))
+    return {"404": "146", "301": "162"}.get(estado) or str(f.stat().st_size if f.is_file() else 311)  # si no hay página, es la lista de la carpeta
+
+
 def web(d: dict) -> list[str]:
     bloque = (f"    location /{d['carpeta']}/ {{\n        autoindex on;\n    }}\n" if d["fallo_web"] == "listado-abierto" else
               f"    location /{d['carpeta']}/ {{\n        # Página del puesto de administración.\n    }}\n")
@@ -33,7 +40,7 @@ def web(d: dict) -> list[str]:
         escribir(f"/srv/web/{d['carpeta']}/{d['fichero_web']}", d["contenidos"]["web"])
     else:
         escribir(f"/srv/web/{d['carpeta']}/index.html", PAGINA.format("Administración", f"<pre>\n{d['contenidos']['web']}</pre>"))
-    escribir("/var/log/nginx/access.log", "".join(x + "\n" for x in d["registro"]))
+    escribir("/var/log/nginx/access.log", "".join(x.replace("@BYTES@", tamano(x)) + "\n" for x in d["registro"]))
     return ["nginx", "-g", "daemon off;"]
 
 

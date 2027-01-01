@@ -53,7 +53,7 @@
 <p>Se carga y se consulta así, como administrador:</p>
 <div class="cmd"><pre><code>nft -f reglas.nft
 nft list ruleset</code></pre></div>
-<p>Si te equivocas, <code>nft flush ruleset</code> quita todas las reglas. Dentro de un guion, las reglas se pueden escribir en el mismo fichero. Ahí bash cambia las variables por su valor:</p>
+<p>Si te equivocas, <code>nft delete table inet filtro</code> quita tu tabla. No uses <code>nft flush ruleset</code>: borra todas, también las que Docker necesita para que funcionen los nombres de los equipos. Dentro de un guion, las reglas se pueden escribir en el mismo fichero. Ahí bash cambia las variables por su valor:</p>
 <div class="cmd"><pre><code>nft -f - &lt;&lt;FIN
 table inet filtro {
   …
@@ -88,6 +88,8 @@ FIN</code></pre></div>
 pkill -HUP vsftpd                # vsftpd vuelve a leer el suyo</code></pre></div>
 <p>Para cambiar una línea desde un guion se usa <code>sed -i</code>. Esto cambia un texto por otro dentro de un fichero:</p>
 <div class="cmd"><pre><code>sed -i 's/write_enable=YES/write_enable=NO/' /etc/vsftpd/vsftpd.conf</code></pre></div>
+<p>Para <b>añadir</b> algo detrás de un texto se usa <code>&amp;</code>, que vale por el texto encontrado. Si en él hay barras, separa las partes con <code>|</code>:</p>
+<div class="cmd"><pre><code>sed -i "s|location /informes/ {|&amp; allow 10.20.30.50; deny all;|" /etc/nginx/http.d/default.conf</code></pre></div>
 <p>Si en el cambio hay una variable, usa comillas dobles: <code>"s/antes/allow $CLIENTE;/"</code>. Con las simples, bash no la cambia por su valor.</p>
 <p>Un arreglo se comprueba siempre dos veces: desde donde <b>no</b> se debe poder entrar y desde donde <b>sí</b>.</p>
 </section>

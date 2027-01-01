@@ -380,7 +380,7 @@ def u6_e1_red(azar: random.Random, prefijo: str) -> dict:
     hora, registro = azar.randint(8, 18) * 3600, []
     for ip, r, estado in visitas[:i] + suyas + visitas[i:]:
         hora += azar.randint(5, 300)
-        registro.append(f'{ip} - - [12/Jan/2027:{hora // 3600:02}:{hora // 60 % 60:02}:{hora % 60:02} +0000] "GET {r} HTTP/1.1" {estado} {azar.randint(150, 900)} "-" "Mozilla/5.0"')
+        registro.append(f'{ip} - - [14/Dec/2026:{hora // 3600:02}:{hora // 60 % 60:02}:{hora % 60:02} +0000] "GET {r} HTTP/1.1" {estado} @BYTES@ "-" "Mozilla/5.0"')
     return {"numeros": dict(zip(equipos, numeros)), "gravedad": gravedad, "pruebas": pruebas, "fallo_web": fallo_web, "carpeta": carpeta, "fichero_web": fichero,
             "fichero_ftp": azar.choice(("LEEME.txt", "listado.txt", "notas.txt")), "clave_redis": azar.choice(("informe:diario", "resumen:semana", "copia:noche")),
             "clave_ftp": f"{azar.choice(PALABRAS_CLAVE)}-{azar.randint(1000, 9999)}", "intruso": intruso, "registro": registro,

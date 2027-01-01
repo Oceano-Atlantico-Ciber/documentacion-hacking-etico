@@ -80,6 +80,7 @@ done</code></pre></div>
 <p>Sal de tu puesto con <code>exit</code> y mira el registro de la web:</p>
 <div class="cmd"><pre><code>docker compose exec web cat /var/log/nginx/access.log</code></pre></div>
 <p>Con lo que has visto en <a href="../temas/02-que-rastro-deja-cada-ataque.html#respuesta">Defensa 2</a>, busca qué dirección <b>consiguió</b> lo mismo que tú sin tener permiso. No es la tuya, que acaba en <code>.200</code>, ni la del puesto de administración. Escríbela en <code>ip_intruso</code>.</p>
+<p class="note">En un caso real avisarías al hospital en ese momento y, si lo que se ha visto es una contraseña, habría que cambiarla. Aquí no se entrega.</p>
 
 <h2 class="step"><span class="n">4</span>Cierra los fallos</h2>
 <p>Completa las tres partes de <code>arreglar.sh</code>, con lo de <a href="../temas/01-separar-redes-y-filtrar-conexiones.html">Defensa 1</a>. Los ficheros que vas a cambiar se pueden leer así:</p>
